@@ -229,8 +229,15 @@
 
 ## 9. 推送与回滚
 
-- 推送：本阶段改动作为一个有意义的 commit 推到 `dev/v2-rebuild` 分支（上一 commit `6622740`，推送前 head 已核实为 `6622740a19b50320a09def400b12f88535efe49c`，与同步记录一致；远端模块仍为 worker 2 之前的基线——`kelee.one` Map Local 仍在、`DOMAIN,ads.google.com,REJECT` 仍无，属预期基线，无他人新写入）。本次推送的 commit SHA：（推送后填写，见同步记录与 `list_commits` 读回）。
+- 推送：本阶段改动作为一个有意义的 commit 推到 `dev/v2-rebuild` 分支（上一 commit `6622740`，推送前 head 已核实为 `6622740a19b50320a09def400b12f88535efe49c`，与同步记录一致；远端模块仍为 worker 2 之前的基线——`kelee.one` Map Local 仍在、`DOMAIN,ads.google.com,REJECT` 仍无，属预期基线，无他人新写入）。本次推送的 commit SHA：`c378df3c42a746206561a73ddd61092c05ad838f`（读回核实：分支 head 已为该 commit，模块与 Sources.json 的 git blob SHA 与本地逐字节一致）。
 - 推送范围（13 个文件）：`Van-ADBlock.sgmodule`、`Audit/Sources.json`、`Audit/coverage-matrix.json`、`THIRD_PARTY_NOTICES.md`、`scripts/youtube.request.js`、`Audit/phase4-module-fixes.md`、`Audit/phase4-base-reconstruction.md`、`Audit/phase4-splash-proposals.md`、`Audit/phase4-didi-rewrite.md`、`Audit/phase4-httpdns-audit.md`、`Audit/phase4-privacy-classification.md`、`Audit/Reports/phase4-config-migration-2026-12-10.md`、`Audit/Reports/phase4-report-2026-12-10.md`。
 - 未推送（本地留存）：`build.py`、`check.py`、`sources/`（含 `sources/youtube.request.js`；仓库内以 `scripts/` 为 JS 跟踪副本，`check.py` 校验两者字节一致）、`reference/`（含 `base-ad-domains-v2.txt` 与 `base-ad-domains-v2-rejected.tsv`）、`build.log`、`mitm-dropped.txt`、`scenes/` 场景文件（`在家.conf`、`出门.conf`、`设计说明.md`）。原因：上述文件/目录从未进入本仓库（远端 `dev/v2-rebuild` 根目录无 `build.py`、`check.py`、`sources/`、`reference/`、`build.log`、`mitm-dropped.txt`、`scenes/`），其仓库归属未经核实；前三个阶段亦只推送了模块、审计报告、台账与 `scripts/`，未推送构建管线与参考列表。是否把构建管线与参考列表纳入仓库（使仓库自包含、可复现）是待后续阶段决定的事项，不是本次整合擅自扩大的范围。`scenes/` 场景文件不在 `sr-moudules` 仓库内，另行安置。
 - 推送后读回核实（`list_commits` / `get_file_contents`）。
+
+## 10. 协作口径：云端与 Mac 侧两边怎么写（Van 2026-12-10 11:37 定）
+
+- 同一个仓库、两种写法：本地 Mac 的 agent 也参与 `sr-moudules`，到 Mac 上 pull 下来、远程走同一个 GitHub 仓库协作。分工是：**云端这边（第四阶段整合）在 `dev/v2-rebuild` 上直接写**；**Mac 侧从 `dev/v2-rebuild` 另开自己的分支、走 PR 给 Van 审**，不直接动 main、不直接推 `dev/v2-rebuild`。
+- 约束两边一样：不 force push、不改历史、不发未经审核版本、不建境外 `.conf`。
+- 推送纪律：同一个分支上现在有了第二个写手，push 前必须先查 HEAD（用 connector 查 `dev/v2-rebuild` 当前 HEAD）。若 HEAD 已不是推送前核实的基线（即对方已推了东西），不要强行覆盖：先把远端新状态拉下来核对、把自己的改动合到最新基线上再推；合并不了或有冲突解决不了的，停下来汇报，不要 force push、不要重写历史。
+- 本次执行情况：阶段改动推送（`c378df3c`）前 HEAD 核实为 `6622740`，与基线一致，未发现 Mac 侧写入；本段为协作变化同步后增补，随后以单独 commit 推送（SHA 见同步记录）。
 - 回滚：任一改动均可单点回滚——删 `PHASE4_V2_ADDITIONS` 的对应行即撤增补；删剔除集即恢复被删规则；4 条隐私功能域的删除可单独回滚（见 §6.2 第 8 项）；场景文件改动仅为注释文字，不影响行为。上一版模块 SHA256 `86077fce6e1c81f0f08cef12f10a5c5d388368b0ee8086ecdde937b7ea6f0e79`（重建前备份存 `/tmp/Van-ADBlock-pre-phase4v2.sgmodule`，仅供本次对照）。
