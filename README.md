@@ -20,6 +20,11 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.s
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
 ```
 
+### 当前使用形态（2026-12-10，第十阶段）
+
+- **目前只用合集**：dev 分支去重后 3,887 行版已装机试用；拆分三模块暂不上机（2026-12-10 定）。合集与三模块是同一内容，二选一，**不要同时启用**（规则与脚本会跑两遍）。
+- 想试拆分形态时：先停用/删除合集，再按 Base → AppCleanup → YouTube 的顺序依次添加。
+
 仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八阶段的去重与拆分。
 
 ## 文件
@@ -139,6 +144,33 @@ yghsh.cebbank.com、yunbusiness.ccb.com、zjmbank.js96008.com
 ```
 
 注意：`*.bcebos.com`（百度云 CDN）**不在**剔除之列——它是百度对象存储，不是光大银行（`ceb` 关键字会误伤它，已特意排除在关键词之外）。
+
+## 故障排查、回滚与维护（第十阶段补齐，任务书 §17.7）
+
+### CA 证书要求
+
+MITM 生效的前提是在 Shadowrocket 内安装并信任 CA 证书（Shadowrocket → 配置 → 证书）。证书由 Shadowrocket 本地生成，**不在仓库里**。证书未信任时，MITM host 不解密、响应脚本拿不到明文，净化失效但不断网。
+
+### 故障排查
+
+- 模块加载失败：检查 raw 链接能否打开、仓库是否公开；删掉重装一次。
+- 广告复现：确认对应模块已启用、MITM 证书已信任；开屏类看 Base/合集，App 内广告看 AppCleanup/合集里的对应专项。
+- App 打不开或功能异常：先停用对应 App 的专项（拆分形态）或停用合集定位；登录/支付/验证码问题优先怀疑 MITM 误伤——但支付类 host 已全部排除在 MITM 外（76 个银行/支付/金融/微信安全域名），先看是不是 App 自身问题。
+- 发热/耗电异常：先停用脚本最多的专项（小红书 12 条脚本、微博 4 条），观察是否恢复；已知拼多多超大响应在 Mock 中耗时 25.9 秒（1.52MB，超 timeout=5），修复提案见 `Audit/phase9-failopen.md` P1，未实施。
+
+### 独立禁用
+
+拆分形态下三模块可各自独立停用：停 Base 只丢通用广告层，App 专项照常；停 AppCleanup 只丢 App 专项净化；停 YouTube 只影响油管。合集形态只有启用/停用两种状态，停用即退回仅场景主配置。
+
+### 版本回滚（三条路径，详见 `Audit/phase9-degradation.md` §7）
+
+1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，4,052 行，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
+2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版（3,887 行）→ 同上做最小回归抽查。
+3. 全停：停用全部模块 → 网络退回仅场景主配置；分流、Tailscale、EasyTier、NAS 访问均不受影响；定位清楚后再恢复。
+
+### 后续维护流程
+
+上游变化 → 固定上游 Commit SHA → 生成差异 → 授权核查 → 安全审计 → Shadowrocket 适配 → 去重与冲突检测 → 性能及回归测试 → 生成候选 PR → 人工审核 → 真机验收 → 发布正式版本。只允许自动检测更新，**禁止自动部署未经审核的上游资源**、禁止自动合并、禁止自动发布。GitHub Actions 须最小权限、固定 Action SHA、不向不可信代码提供 Secret。
 
 ## 已知外部依赖
 

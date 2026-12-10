@@ -1,10 +1,10 @@
 {
   "counts": {
-    "abandoned_license": 4,
-    "abandoned_security": 2,
-    "failed": 1,
+    "abandoned_license": 2,
+    "abandoned_security": 1,
+    "failed": 0,
     "implemented": 13,
-    "not_supported_yet": 22,
+    "not_supported_yet": 26,
     "partial": 10,
     "total_entries": 52
   },
