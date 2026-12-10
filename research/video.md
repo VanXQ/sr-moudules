@@ -269,3 +269,13 @@
 - https://github.com/ajayyy/SponsorBlock （仓库页、README）
 - https://wiki.sponsor.ajay.app/index.php?title=API_Docs （SponsorBlock API 文档：skipSegments 与 hash-prefix 隐私查询）
 - https://github.com/alexcding/proxy-rules/blob/HEAD/docs/youtube.md （Maasea 构建产物时间戳佐证：request 2026/7/12、response 2026/7/19）
+
+---
+
+## 11. 勘误（第六阶段实测，2026-12-10）
+
+以下三处以 `scripts/youtube.response.js` 构建产物实测为准（`Audit/phase6-youtube-response-audit.md` §7.3），本文 §2 的相应表述作废：
+
+- D1 — §2.3 写的 `miniPlayer.miniPlayerRender` 在构建中不存在。实际字段是 `playabilityStatus.pictureInPictureRender`（字段 21）与 `backgroundPlayerRender`（字段 11），全文无 `miniPlayer` 字符串。
+- D2 — Shorts 删除标准是 `isAd`，不是 §2.2 所写的“无 overlay”。
+- D3 — browse 遍历的是 `richItemContents`，不是 §2.2 所写的 `richGridContents`。
