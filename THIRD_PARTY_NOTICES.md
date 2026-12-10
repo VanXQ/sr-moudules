@@ -2,7 +2,7 @@
 
 本仓库自有代码使用 MIT 许可证（见 `LICENSE`）。本文件逐项保留所参考、收录或改写的上游资源的许可证与来源信息。上游许可证各归各；本仓库的 MIT 许可证不覆盖任何上游授权。
 
-**执行口径（Van 2026-12-10 10:59 定版）**：GPL/AGPL 许可证的代码一律不并入本仓库，重写代替。标注“仅参考、不得原样并入”的条目只作为需求、差集对照或方法论参考，不得将其代码、规则列表原样并入生产模块。完整溯源表见 `Audit/Sources.json`（38 条，含每项的原始作者、原始仓库、原始文件路径、上游 Commit SHA、文件 SHA256、许可证、改动说明与已知限制）。
+**执行口径（Van 2026-12-10 10:59 定版）**：GPL/AGPL 许可证的代码一律不并入本仓库，重写代替。标注“仅参考、不得原样并入”的条目只作为需求、差集对照或方法论参考，不得将其代码、规则列表原样并入生产模块。完整溯源表见 `Audit/Sources.json`（40 条，含每项的原始作者、原始仓库、原始文件路径、上游 Commit SHA、文件 SHA256、许可证、改动说明与已知限制）。
 
 ## 已并入（许可证与 MIT 仓库兼容）
 
@@ -45,7 +45,7 @@
 ### TG-Twilight/AWAvenue-Ads-Rule — GNU General Public License v3.0
 - 来源：https://github.com/TG-Twilight/AWAvenue-Ads-Rule（HEAD `b70d71b65b83e0c152641bb6bb4dcf5375e286b7`）
 - 涉及：`reference/AWAvenue.list`
-- 仅作差集对照与缺口补齐的参考来源（148 条缺口已补入 `Van-ADBlock.sgmodule`），文件本身不并入。
+- 仅作差集对照与缺口补齐的参考来源（148 条缺口已补入 `Van-ADBlock.sgmodule`），文件本身不并入。phase4（2026-12-10）：v2 B 节 328 行经本列表交叉验证（anti-AD 同时包含），仅作对照、不并入原文。
 
 ### fmz200/wool_scripts — GNU General Public License v3.0
 - 来源：https://github.com/fmz200/wool_scripts（HEAD `3e778e676b8850862f4dd6501f0931e2ab3dc5b5`）
@@ -71,8 +71,9 @@
 - 仅取接口清单与 MITM 主机名表作核查清单，独立重写。Workers 版把几乎全部 Bilibili API 流量（含鉴权头）重定向到第三方，不可原样采用。
 
 ### privacy-protection-tools/anti-AD — MIT License
-- 来源：https://github.com/privacy-protection-tools/anti-AD（HEAD `593d3d7ac36a5c386b24d4f3b88ca0598dc25b52`）
-- 仅研究参考；无文件并入。
+- 来源：https://github.com/privacy-protection-tools/anti-AD（HEAD `593d3d7ac36a5c386b24d4f3b88ca0598dc25b52`）；文件 `anti-ad-surge.txt`（头部 `#VER=20261208140942`，102,453 条，全 DOMAIN-SUFFIX；SHA256 `263423a0abded3380c5abb0942021e6e065dc48d48b302081888c6765b2604b4`；git blob SHA `974cccffa50332bf38ade696dbb239f78d4d2709`；获取日期 2026-12-10）
+- phase4（2026-12-10）已并入 614 行：经 `reference/base-ad-domains-v2.txt` B 节（anti-AD × AWAvenue 交叉验证，328 行）与 C 节（anti-AD 仅有，287 行，减去与 worker 2 的 DOMAIN 决定冲突的 `DOMAIN-SUFFIX,ads.google.com` 1 行）进入 `Van-ADBlock.sgmodule` [Rule]。MIT 许可证允许并入；原始列表文件本身未存入仓库（仅记录 SHA256 与 commit，见 `Audit/Sources.json`）。
+- 注意：anti-AD 的 easylist 把 `ads.google.com` 列为例外（广告主后台入口）；本项目仍按底本配置口径以最窄 `DOMAIN,ads.google.com,REJECT` 拦截（见 `Audit/Reports/phase4-report-2026-12-10.md`），是否继续拦截待 Van 定。
 
 ### Sub-Store — GNU Affero General Public License v3.0
 - 仅作外部工具使用，不可并入本仓库。
