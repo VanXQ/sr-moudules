@@ -1,0 +1,482 @@
+[
+ {
+  "module": "ADBlock",
+  "name": "抖音信息流去广告",
+  "type": "http-response",
+  "pattern": "^https?:\\/\\/.+?\\.(amemv|snssdk)\\.com\\/aweme\\/v\\d\\/(feed|aweme\\/post|follow\\/feed|nearby\\/feed|search\\/item|general\\/search\\/single|hot\\/search\\/video\\/list)\\/",
+  "requires_body": "1",
+  "max_size": "0",
+  "timeout": "-",
+  "file": "douyin-adblock.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "youtube.response",
+  "type": "http-response",
+  "pattern": "^https:\\/\\/youtubei\\.googleapis\\.com\\/(youtubei\\/v1\\/(browse|next|player|search|reel\\/reel_watch_sequence|guide|account\\/get_setting|get_watch|log_event|config))(\\?(.*))?$",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.response.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "youtube.request.init",
+  "type": "http-request",
+  "pattern": "^https?:\\/\\/[\\w-]+\\.googlevideo\\.com\\/initplayback.+&ack.*",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.request.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "youtube.request.log_event",
+  "type": "http-request",
+  "pattern": "^https:\\/\\/youtubei\\.googleapis\\.com\\/youtubei\\/v1\\/log_event",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.request.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除淘宝开屏广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/guide-acs\\.m\\.taobao\\.com(?::443)?\\/gw\\/mtop\\.taobao\\.(cloudvideo\\.video\\.query|wireless\\.home\\.splash\\.awesome\\.get)(?:\\/|\\?|$)",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "taobao.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除淘宝开屏广告 2",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/poplayer\\.template\\.alibaba\\.com(?::443)?\\/[\\w-]+\\.json(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "taobao.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "jd-adblock",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/api\\.m\\.jd\\.com(?::443)?\\/client\\.action(?:\\?|$)",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "jd.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除扫码取件页面商品推荐及弹窗",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/m\\.pinduoduo\\.net(?::443)?\\/mdkd\\/package\\/?\\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "pinduoduo.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除图片和实况照片水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/note\\/(?:imagefeed|live_photo\\/save)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除整体配置 ui",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/system\\/service\\/ui\\/config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除开屏广告 config",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/system_service\\/config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除开屏广告 splash_config",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v2\\/system_service\\/splash_config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除详情页小部件、关注页感兴趣的人",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v2\\/(?:note\\/widgets|user\\/followings\\/followfeed)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除信息流广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v4\\/followfeed\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除详情页感兴趣的人",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v5\\/recommend\\/user\\/follow_recommend\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除评论区实况照片水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v1\\/interaction\\/comment\\/video\\/download|v5\\/note\\/comment\\/list)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除图片和视频水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v2\\/note\\/feed|v3\\/note\\/videofeed)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除信息流广告 2",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|rec)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v6\\/homefeed\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除搜索页广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|so)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v10\\/search\\/notes\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "移除视频水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|rec|www)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v4\\/note\\/videofeed|v10\\/note\\/video\\/save)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "微博去广告",
+  "type": "http-response",
+  "pattern": "^https?://m?api\\.weibo\\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(unread_hot_timeline|extend|video_mixtimeline)|profile/(me|statuses)|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|\\!/live/media_homelist|comments/build_comments|container/get_item|search/(finder|container_timeline|container_discover))",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "微博去广告1",
+  "type": "http-response",
+  "pattern": "^https?://(sdk|wb)app\\.uve\\.weibo\\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_launch.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "微博去广告2",
+  "type": "http-response",
+  "pattern": "^https://api.weibo.cn/2/!/client/light_skin",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "ADBlock",
+  "name": "微博去广告3",
+  "type": "http-response",
+  "pattern": "^https://new.vip.weibo.cn/littleskin/preview",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "抖音信息流去广告",
+  "type": "http-response",
+  "pattern": "^https?:\\/\\/.+?\\.(amemv|snssdk)\\.com\\/aweme\\/v\\d\\/(feed|aweme\\/post|follow\\/feed|nearby\\/feed|search\\/item|general\\/search\\/single|hot\\/search\\/video\\/list)\\/",
+  "requires_body": "1",
+  "max_size": "0",
+  "timeout": "-",
+  "file": "douyin-adblock.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除淘宝开屏广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/guide-acs\\.m\\.taobao\\.com(?::443)?\\/gw\\/mtop\\.taobao\\.(cloudvideo\\.video\\.query|wireless\\.home\\.splash\\.awesome\\.get)(?:\\/|\\?|$)",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "taobao.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除淘宝开屏广告 2",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/poplayer\\.template\\.alibaba\\.com(?::443)?\\/[\\w-]+\\.json(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "taobao.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "jd-adblock",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/api\\.m\\.jd\\.com(?::443)?\\/client\\.action(?:\\?|$)",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "jd.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除扫码取件页面商品推荐及弹窗",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/m\\.pinduoduo\\.net(?::443)?\\/mdkd\\/package\\/?\\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "pinduoduo.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除图片和实况照片水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/note\\/(?:imagefeed|live_photo\\/save)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除整体配置 ui",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/system\\/service\\/ui\\/config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除开屏广告 config",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v1\\/system_service\\/config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除开屏广告 splash_config",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v2\\/system_service\\/splash_config\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除详情页小部件、关注页感兴趣的人",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v2\\/(?:note\\/widgets|user\\/followings\\/followfeed)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除信息流广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v4\\/followfeed\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除详情页感兴趣的人",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v5\\/recommend\\/user\\/follow_recommend\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除评论区实况照片水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v1\\/interaction\\/comment\\/video\\/download|v5\\/note\\/comment\\/list)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除图片和视频水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/edith\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v2\\/note\\/feed|v3\\/note\\/videofeed)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除信息流广告 2",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|rec)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v6\\/homefeed\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除搜索页广告",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|so)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/v10\\/search\\/notes\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "移除视频水印",
+  "type": "http-response",
+  "pattern": "(?i)^https:\\/\\/(?:edith|rec|www)\\.xiaohongshu\\.com(?::443)?\\/api\\/sns\\/(?:v4\\/note\\/videofeed|v10\\/note\\/video\\/save)\\/?(?:\\?[^#]*)?$",
+  "requires_body": "true",
+  "max_size": "2097152",
+  "timeout": "5",
+  "file": "xiaohongshu.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "微博去广告",
+  "type": "http-response",
+  "pattern": "^https?://m?api\\.weibo\\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(unread_hot_timeline|extend|video_mixtimeline)|profile/(me|statuses)|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|\\!/live/media_homelist|comments/build_comments|container/get_item|search/(finder|container_timeline|container_discover))",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "微博去广告1",
+  "type": "http-response",
+  "pattern": "^https?://(sdk|wb)app\\.uve\\.weibo\\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_launch.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "微博去广告2",
+  "type": "http-response",
+  "pattern": "^https://api.weibo.cn/2/!/client/light_skin",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "AppCleanup",
+  "name": "微博去广告3",
+  "type": "http-response",
+  "pattern": "^https://new.vip.weibo.cn/littleskin/preview",
+  "requires_body": "1",
+  "max_size": "-",
+  "timeout": "-",
+  "file": "weibo_main.js"
+ },
+ {
+  "module": "YouTube",
+  "name": "youtube.response",
+  "type": "http-response",
+  "pattern": "^https:\\/\\/youtubei\\.googleapis\\.com\\/(youtubei\\/v1\\/(browse|next|player|search|reel\\/reel_watch_sequence|guide|account\\/get_setting|get_watch|log_event|config))(\\?(.*))?$",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.response.js"
+ },
+ {
+  "module": "YouTube",
+  "name": "youtube.request.init",
+  "type": "http-request",
+  "pattern": "^https?:\\/\\/[\\w-]+\\.googlevideo\\.com\\/initplayback.+&ack.*",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.request.js"
+ },
+ {
+  "module": "YouTube",
+  "name": "youtube.request.log_event",
+  "type": "http-request",
+  "pattern": "^https:\\/\\/youtubei\\.googleapis\\.com\\/youtubei\\/v1\\/log_event",
+  "requires_body": "1",
+  "max_size": "-1",
+  "timeout": "-",
+  "file": "youtube.request.js"
+ }
+]
