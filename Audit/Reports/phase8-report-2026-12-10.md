@@ -109,7 +109,7 @@
 ## 9. 推送记录
 
 - 内容 commit：`4feca7122ec73a1ffd15a49c7833628d4d511e87`
-- 报告 commit：`<SHA>`（待填：推送后补记）
+- 报告 commit：见同步记录（本报告的推送 commit SHA 见本地同步记录，不在正文内自引）
 - 分支：`dev/v2-rebuild`（推送前 HEAD `db70d56e`，已核实；无 Mac 侧写入、无冲突、无 force push、无合并）
 - 协作：云端在 `dev/v2-rebuild` 上直接写；Mac 本地 agent 从 `dev/v2-rebuild` 另开分支、走 PR 给 Van 审（Van 2026-12-10 11:37 定）。本次推送前已查远端 HEAD，无 Mac 侧写入。
 
