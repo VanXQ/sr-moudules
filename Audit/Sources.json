@@ -17,7 +17,9 @@
   "iab0x00/ProxyRules": "b35fe21e5e916c9895baab2311e5b65e9d38a96f",
   "osuphi/shadowrocket-startup-ads": "85ce016b6ad54663018efe1b54b7bd66c93808ca",
   "privacy-protection-tools/anti-AD": "593d3d7ac36a5c386b24d4f3b88ca0598dc25b52",
-  "zmqcherish/proxy-script": "1d9f51bc9a0077d81998bb503ee6158ca83faa73"
+  "zmqcherish/proxy-script": "1d9f51bc9a0077d81998bb503ee6158ca83faa73",
+  "DualSubs/Universal": "c30268c8c1b52ba2aa41907a7b6cb6dffbc36aca",
+  "DualSubs/YouTube": "037dce00e0082012df49f89840f9d64feaae38d9"
  },
  "unverified": [
   "RuCu6/Loon：list_commits 与 get_file_contents 均返回 404 Not Found（2026-12-10 核查）。该仓库不可达（可能已删除/改名/设为私有）。ukix-xiaohongshu.js 头部引用的 https://raw.githubusercontent.com/RuCu6/Loon/main/Scripts/xiaohongshu.js 因此无法溯源验证，记 unverified。",
