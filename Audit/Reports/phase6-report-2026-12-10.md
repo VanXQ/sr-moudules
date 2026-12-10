@@ -214,7 +214,8 @@ ads.google.com 是否继续拦、Apple 遥测 2 条保留、e.crashlytics 定性
 
 ## 9. 推送与回滚
 
-- 推送：本阶段改动作为有意义的 commit 推到 `dev/v2-rebuild` 分支（推送前 HEAD 已核实为 `1c3b5ee8`，与基线一致，未发现 Mac 侧写入；新增路径经远端核实均不存在，`coverage-matrix.json` 与 `research/video.md` 的远端内容经 blob SHA 核实与本地改前备份一致）。本次推送的 commit SHA 见同步记录（读回核实：分支 head 已为该 commit，父 commit 为 `1c3b5ee8`）。
+- 推送：本阶段改动作为有意义的 commit 推到 `dev/v2-rebuild` 分支（推送前 HEAD 已核实为 `1c3b5ee8`，与基线一致，未发现 Mac 侧写入；新增路径经远端核实均不存在，`coverage-matrix.json` 与 `research/video.md` 的远端内容经 blob SHA 核实与本地改前内容逐字节一致）。本次推送的 commit SHA：`f486ceef588991fa2669e31f7c3369782b5fa6dd`（读回核实：分支 head 已为该 commit，父 commit 为 `1c3b5ee8`；远端模块 blob SHA `d2bcacfa…` 与本地一致）。
+- 随后以单独 commit 推送本报告（补 §9 的 SHA），该 commit SHA 见同步记录。
 - 回滚：模块可回滚到上一版 SHA256 `e8e704730d7217f9a55c1be49ac1db0470bada3c65bd9c642989be0d25d64a56`（4,052 行）；任一提案/审计文件均可单独删除回滚；`coverage-matrix.json` 的 6 条 notes 更新可单独还原；`research/video.md` 的 §11 勘误可单独删除；`build.py` 的清理步骤可单独删除（删除后重建即回到 4,052 行版）。
 
 ## 10. 协作口径：云端与 Mac 侧两边怎么写（Van 2026-12-10 11:37 定）
