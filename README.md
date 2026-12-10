@@ -1,22 +1,35 @@
 # Van 去广告 · Shadowrocket 自写模块
 
-自用去广告合集 v1。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
+自用去广告合集。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
+
+第八阶段（2026-12-10）起拆为 3 个模块（合集保留为兼容件，见下）。启用顺序：**Base → AppCleanup → YouTube**。
 
 ## 安装
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 粘贴：
+Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（dev 分支，第八阶段最新版）：
 
 ```
-https://raw.githubusercontent.com/VanXQ/sr-moudules/main/Van-ADBlock.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanup.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。
+合集（兼容件，去重后，3,887 行）：
+
+```
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
+```
+
+仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八阶段的去重与拆分。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| `Van-ADBlock.sgmodule` | 合并模块（3,873 行，约 261 KB） |
+| `Van-Base.sgmodule` | 基础模块（3,047 行，约 175 KB）：通用广告域名/平台过滤 + 开屏/通用 URL Rewrite + [Header Rewrite] 1 条 + Map Local 5 条 + MITM 749 |
+| `Van-AppCleanup.sgmodule` | App 净化模块（821 行，约 75 KB）：10 个 App 的专项净化（Script 21、Body Rewrite 50、Map Local 106）+ MITM 124 |
+| `Van-YouTube.sgmodule` | YouTube 模块（47 行，约 3 KB）：油管 24 条 Rule + 3 条 URL Rewrite + 3 条 Script + MITM 2 |
+| `Van-ADBlock.sgmodule` | 合并模块（3,887 行，约 252 KB）：三模块的并集，兼容件 |
 | `scripts/` | 全部 9 个 `.js`，模块里的 script-path 全部指向这里 |
 | `README.md` | 本文件 |
 
@@ -24,23 +37,24 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/main/Van-ADBlock.sgmodule
 
 | App | 去广告手段 | 备注 |
 |---|---|---|
-| 开屏/通用 | [Rule] 2,894 条 + [URL Rewrite] 2,122 条（adlite + adultramax 全量） | 覆盖几十个 App 的开屏与广告接口 |
+| 开屏/通用 | [Rule] 2,227 条 + [URL Rewrite] 1,441 条（adlite + adultramax 修剪版，第八阶段去重后） | 覆盖几十个 App 的开屏与广告接口 |
 | 抖音 | 1 条 Script（`douyin-adblock.js`，删 `is_ads` 字段）+ Map Local 1 条 | 脚本来自 VanXQ/surge 原样 |
 | 油管 | 3 条 Script（`youtube.response.js` 压缩 bundle + `youtube.request.js`） | 脚本来自 VanXQ/sgmodule（Maasea）原样；见下方说明 |
 | 淘宝 | 2 条 Script（`taobao.js`）+ Map Local 24 条 | 来自 VanXQ/ukix |
 | 京东 | 1 条 Script（`jd.js`）+ Map Local 1 条 | 来自 VanXQ/ukix |
 | 拼多多 | 1 条 Script（`pinduoduo.js`）+ Map Local 21 条 | 来自 VanXQ/ukix |
-| 小红书 | 12 条 Script（`xiaohongshu.js`）+ 35 条 Body Rewrite jq（向晚）+ Map Local 5 条 | 脚本来自 VanXQ/ukix，jq 来自 LOWERTOP 向晚版 |
+| 小红书 | 12 条 Script（`xiaohongshu.js`）+ 31 条 Body Rewrite jq（向晚）+ Map Local 5 条 | 脚本来自 VanXQ/ukix，jq 来自 LOWERTOP 向晚版 |
 | 美团 | Map Local 6 条（开屏） | 来自 VanXQ/ukix |
-| 闲鱼 | 16 条 Body Rewrite jq + Map Local 7 条 | 来自 VanXQ/ukix |
+| 闲鱼 | 14 条 Body Rewrite jq + Map Local 7 条 | 来自 VanXQ/ukix |
 | 滴滴 | 5 条 Body Rewrite jq + Map Local 18 条 | jq 来自 iab0x00/ProxyRules |
-| 携程 | 1 条 Body Rewrite jq + Map Local 2 条 | 来自 LOWERTOP；开关见下方 |
+| 携程 | Map Local 2 条 | 来自 LOWERTOP；第八阶段起 Body Rewrite jq 已删（死代码，见下方） |
 | 微博 | 4 条 Script（`weibo_main.js` + `weibo_launch.js`）+ Map Local 26 条 | 脚本来自 zmqcherish/proxy-script |
 
 模块级开关（装好后在模块详情里改）：
 
 - YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
-- 携程：开屏广告 / 弹窗广告 / 瀑布广告（默认全开）
+
+携程原模块的「开屏广告 / 弹窗广告 / 瀑布广告」三个开关，第八阶段起不再提供——它们驱动的那条 Body Rewrite jq 是死代码（URL Rewrite 在请求阶段已拦截，jq 永收不到响应），行已删除，开关随之移除。合集 `Van-ADBlock.sgmodule` 的头里还留着这 3 个开关（无引用，仅 UI 显示，无害）。
 
 携程原模块还有「追踪埋点 / 携程网关」两个开关，v1 没收——它们驱动的是携程的 [Rule]，v1 没收那段规则，所以开关也一并去掉。
 
@@ -77,9 +91,22 @@ MITM 跟着瘦了 160 个 host：银行/支付/微信安全剔除仍是 76 个�
 | 抖省省 | 抖音官方团购 App，无人写模块。 |
 | 豆包 | 几乎没广告，不需要。 |
 
+## 第八阶段（去重与解耦，2026-12-10）
+
+| 指标 | 第七阶段终态 | 第八阶段 | 变化 |
+|---|---|---|---|
+| 总行数（合集） | 4,047 | 3,887 | −160（零行为变化的删除） |
+| 文件大小（合集） | 274,691 字节 | 258,395 字节 | −16,296 |
+| [Rule] | 2,291 | 2,227 | −64（父级覆盖删除；另 4 条跨模块覆盖保留） |
+| [URL Rewrite] | 1,530 | 1,441 | −88（归一化去重）−1（恒电行，§10.1 合规删除） |
+| [Body Rewrite] | 57 | 50 | −7（死代码：URL Rewrite 已先行拦截） |
+| MITM host | 1,154 | 875 | −279（`host_used` 改为 token 匹配 + http-only 行不计用量；删 290、增 11） |
+
+拆分形态：3 个模块（Base 3,047 行 / AppCleanup 821 行 / YouTube 47 行），合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
+
 ## MITM 说明
 
-- MITM 共 1,155 个 host（含 1 条排除项 `-i.vip.iqiyi.com`），全部带 `%APPEND%`。
+- MITM 共 875 个 host（含 1 条排除项 `-i.vip.iqiyi.com`），全部带 `%APPEND%`。
 - 取并集的口径：上面所有内容实际需要的 hostname，**且至少被一条规则/脚本/rewrite 用到**；用不到的 464 个 host 已剔除（多为 adlite/adultramax 其它 App 的脚本才用的域名，以及裸 IP 段）。
 - 以下 76 个银行/支付/金融/微信安全域名**已从 MITM 里剔除**（即使上游模块里有）：
 
@@ -115,12 +142,12 @@ yghsh.cebbank.com、yunbusiness.ccb.com、zjmbank.js96008.com
 
 ## 已知外部依赖
 
-- Map Local 里有 1 条引用了第三方文件：滴滴小桔充电页面的替换 JS，`https://kelee.one/Resource/JavaScript/XiaojukejiCharge/XiaojukejiCharge_remove_ads.js`。这个文件拉不到本地——kelee.one 对外网 curl 返回 Cloudflare 拦截页，所以没法托管进自己仓库，暂留原地址。Mac 上 Shadowrocket 运行时再拉，大概率能过；如果这条规则失效，只影响滴滴充电页那一个页面，不影响其它。
+- （已删除）Map Local 里曾有 1 条引用第三方文件：滴滴小桔充电页面的替换 JS，`https://kelee.one/Resource/JavaScript/XiaojukejiCharge/XiaojukejiCharge_remove_ads.js`。第四阶段已删除该条（kelee.one 对外网 curl 返回 Cloudflare 拦截页，无法托管进自己仓库，留原地址违反任务书 §10.1）；删除只影响滴滴充电页那一个页面，不影响其它。
 
 ## 诚实说明
 
 - YouTube 的 `youtube.response.js` 是压缩过的 bundle（132 KB，3 行），**原样拿来用、没逐行审过**。它来自已 fork 的 Maasea/sgmodule，版本是上游 2026/7/19 的 Build。
-- [Rule] / [URL Rewrite] 的 3,600 多条规则来自 yfamilys 的 adlite + adultramax，是按域名/URL 拦截的静态规则，本身不执行代码，风险低；但 MITM 范围因此比较大（1,155 个 host），都是广告/统计类域名。
+- [Rule] / [URL Rewrite] 的 3,600 多条规则来自 yfamilys 的 adlite + adultramax，是按域名/URL 拦截的静态规则，本身不执行代码，风险低；但 MITM 范围因此比较大（875 个 host），都是广告/统计类域名。
 - adultramax 的 [Header Rewrite] 只收了 1 条（小餐科技 banner/popup 置空）；另 1 条是 Bilibili grpc 状态微调、与去广告无关，没收。
 
 ## 上游同步规矩
