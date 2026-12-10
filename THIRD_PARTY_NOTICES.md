@@ -1,0 +1,87 @@
+# Third-Party Notices
+
+本仓库自有代码使用 MIT 许可证（见 `LICENSE`）。本文件逐项保留所参考、收录或改写的上游资源的许可证与来源信息。上游许可证各归各；本仓库的 MIT 许可证不覆盖任何上游授权。
+
+**执行口径（Van 2026-12-10 10:59 定版）**：GPL/AGPL 许可证的代码一律不并入本仓库，重写代替。标注“仅参考、不得原样并入”的条目只作为需求、差集对照或方法论参考，不得将其代码、规则列表原样并入生产模块。完整溯源表见 `Audit/Sources.json`（38 条，含每项的原始作者、原始仓库、原始文件路径、上游 Commit SHA、文件 SHA256、许可证、改动说明与已知限制）。
+
+## 已并入（许可证与 MIT 仓库兼容）
+
+### Maasea/sgmodule — Apache License 2.0
+- 来源：https://github.com/Maasea/sgmodule（HEAD `65075cdb388fc5e3094afd7e7314c67b243f3525`，2026-07-19 后无更新）
+- 涉及：`sources/YouTube.Enhance.sgmodule`、`sources/YouTubeAd.sgmodule`、`sources/youtube.request.js`、`sources/youtube.response.js` 及 `scripts/` 下同名副本
+- 注意：`youtube.request.js` 在 initplayback 命中缓存时把请求重定向到作者的 Cloudflare Worker（`init-stream.maasea.workers.dev`）；移植时必须去掉，改为空响应回退 `v1/player` 的 no-worker 路线。`youtube.response.js` 为 132 KB 压缩 bundle，尚未逐行审计。YouTube 音乐后台播放机制上无解，已冻结、不动相关代码。
+
+### Reukix/ukix — MIT License
+- 来源：https://github.com/Reukix/ukix；fork `VanXQ/ukix` 已核实存在（HEAD `4e11acfe2c2c6a7920580eeaecd358d7765067f1`，含 LICENSE）
+- 涉及：`sources/ukix-*.sgmodule`、`sources/ukix-*.js` 及 `scripts/` 下同名副本
+- 注意：`ukix-xiaohongshu.js` 头部引用 `RuCu6/Loon` 的脚本地址，该仓库于 2026-12-10 核查返回 404（不可达），引用链无法验证，记 unverified。
+
+### dmulle12/surge — MIT License
+- 来源：https://github.com/dmulle12/surge（HEAD `9dbacc3ecd75d1a4501cbc462cfed40edf03d346`）；LICENSE 文件已实读：MIT License, Copyright (c) 2026 dmulle12（2026-12-10 核实）
+- 涉及：`sources/douyin-adblock.js`、`sources/douyin-adblock.sgmodule` 及 `scripts/douyin-adblock.js`
+
+### zmqcherish/proxy-script — 无许可证
+- 来源：https://github.com/zmqcherish/proxy-script（HEAD `1d9f51bc9a0077d81998bb503ee6158ca83faa73`）；仓库根目录无 LICENSE 文件（2026-12-10 核实）
+- 涉及：`sources/weibo_launch.js`、`sources/weibo_main.js` 及 `scripts/` 下同名副本
+- 注意：无许可证即无明确复用授权。长期保留须取得作者授权或重写；在此之前仅作过渡收录。
+
+## 仅参考、不得原样并入
+
+### iab0x00/ProxyRules — 无许可证，作者明文禁止转载
+- 来源：https://github.com/iab0x00/ProxyRules（HEAD `b35fe21e5e916c9895baab2311e5b65e9d38a96f`）
+- 涉及：`sources/DiDiClean.sgmodule`（经可莉转载）
+- 作者声明仅供个人学习研究、禁止以任何形式转载分享。只能参考思路、独立重写；且该文件含一条 kelee.one 外部 JS 依赖（Map Local 引用滴滴小桔充电页脚本），kelee.one 对外网返回 Cloudflare 拦截、无法拉取托管，须二选一处理（取得源码托管进自有仓库，或删除该条 Map Local）。
+
+### LOWERTOP/Shadowrocket-First — 无许可证
+- 来源：https://github.com/LOWERTOP/Shadowrocket-First（HEAD `ca7ad4c0874fb60c93e009f213f0c2969e90d5f7`）；该仓为 README 索引仓，模块实体不在仓内，原始文件路径未核实
+- 涉及：`sources/CtripAdBlock.sgmodule`、`sources/Xiangwan-Xiaohongshu.sgmodule`
+- 复用授权不明；长期保留须取得授权或重写。
+
+### blackmatrix7/ios_rule_script — GNU General Public License v2.0
+- 来源：https://github.com/blackmatrix7/ios_rule_script（HEAD `0b6897dc17e0c513d25449c935a9694818e32f0c`）；上游已归档停更（最后推送 2026-10-27）
+- 涉及：`sources/adlite.module`、`sources/weiboad.module`、`reference/adultramax.module`、`reference/AdvertisingLite.list`、`reference/BlockHttpDNS.list`
+- GPL-2.0 与 MIT 路线不兼容。仅作差集对照与缺口补齐的参考来源（54 条缺口已补入 `Van-ADBlock.sgmodule` 的是筛选后的域名本身，文件本身不并入）。
+
+### TG-Twilight/AWAvenue-Ads-Rule — GNU General Public License v3.0
+- 来源：https://github.com/TG-Twilight/AWAvenue-Ads-Rule（HEAD `b70d71b65b83e0c152641bb6bb4dcf5375e286b7`）
+- 涉及：`reference/AWAvenue.list`
+- 仅作差集对照与缺口补齐的参考来源（148 条缺口已补入 `Van-ADBlock.sgmodule`），文件本身不并入。
+
+### fmz200/wool_scripts — GNU General Public License v3.0
+- 来源：https://github.com/fmz200/wool_scripts（HEAD `3e778e676b8850862f4dd6501f0931e2ab3dc5b5`）
+- 仅方法论参考（开屏专项筛选方法、以 App 为单位逐项筛选）；不全量并入，不订阅动态模块。
+
+### osuphi/shadowrocket-startup-ads — GNU General Public License v3.0
+- 来源：https://github.com/osuphi/shadowrocket-startup-ads（HEAD `85ce016b6ad54663018efe1b54b7bd66c93808ca`）；fmz200 开屏子集的派生仓库
+- 仅方法论参考；不并入。
+
+### akiralereal/shadowrocket-toolkit — GNU General Public License v3.0
+- 来源：https://github.com/akiralereal/shadowrocket-toolkit（HEAD `f45de28fe932249503bf4d50a285884bc643ca94`）
+- 仅打包方法参考（本地镜像 + SHA-256 台账 + QUIC 规则 + URL Rewrite 兜底，无 Worker 依赖）；无代码并入。
+
+## 仅作需求参考（无代码、规则并入）
+
+### 可莉插件中心（luestr/ProxyResource，hub.kelee.one）
+- 网站 https://hub.kelee.one/，仓库 https://github.com/luestr/ProxyResource
+- 仓库 CC BY-NC-SA 4.0 只覆盖配置模板；插件本体（`.lpx` + kelee.one 托管的 97 个 JS + 6 个 JQ）不受其覆盖；hub 首页明文禁止爬取本站内容、二次修改及公开分发，另有“Loon 专用，不建议其他工具转换”与“禁止在中国境内平台公开传播或售卖”。
+- 结论：只记需求、全部自研。不复制、转换、转载任何 `.lpx` 与 kelee.one 脚本，不订阅或远程引用 hub 地址。
+
+### Biliverse/ADBlock — Apache License 2.0
+- 来源：https://github.com/Biliverse/ADBlock（HEAD `b0051916843f269d4b377aaf177f0d9e7b12e393`）
+- 仅取接口清单与 MITM 主机名表作核查清单，独立重写。Workers 版把几乎全部 Bilibili API 流量（含鉴权头）重定向到第三方，不可原样采用。
+
+### privacy-protection-tools/anti-AD — MIT License
+- 来源：https://github.com/privacy-protection-tools/anti-AD（HEAD `593d3d7ac36a5c386b24d4f3b88ca0598dc25b52`）
+- 仅研究参考；无文件并入。
+
+### Sub-Store — GNU Affero General Public License v3.0
+- 仅作外部工具使用，不可并入本仓库。
+
+### Script-Hub — GNU General Public License v3.0
+- 仅开发期转换器使用，不进模块。
+
+### VirgilClyne 相关 — MIT / Apache-2.0
+- VirgilClyne/Cloudflare 为 MIT；NSRingo 各子仓（WeatherKit 等）为 Apache-2.0。仅个别独立模块的候选参考，未并入。
+
+### RuCu6/Loon — 许可证未知，仓库不可达
+- `ukix-xiaohongshu.js` 头部引用的来源；2026-12-10 核查返回 404（可能已删除/改名/设为私有），引用链无法验证。待 Van 决定该引用链的处理。
