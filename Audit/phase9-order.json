@@ -1,0 +1,30 @@
+{
+ "rule_drops": 64,
+ "rule_parent_types": {
+  "SUFFIX": 61,
+  "KEYWORD": 3
+ },
+ "rule_drop_modules": {
+  "Base": 55,
+  "App": 9
+ },
+ "rule_reverify_bad": 0,
+ "rule_cross_cover": 0,
+ "urlrw_multi_groups_pre": 85,
+ "urlrw_diff_action_groups": 48,
+ "urlrw_same_action_groups": 37,
+ "urlrw_cross_module_groups": 0,
+ "urlrw_r200_first": 29,
+ "urlrw_action_sequences": {
+  "('reject-200', 'reject')": 29,
+  "('reject-200', 'reject-dict')": 3,
+  "('reject', 'reject-200')": 10,
+  "('reject', 'reject-dict')": 1,
+  "('reject', 'reject-200', 'reject')": 1,
+  "('reject-200', 'reject-img')": 1,
+  "('reject-dict', 'UNKNOWN:eless\\\\.home\\\\.newface\\\\.awesome\\\\.get) - re')": 1,
+  "('reject-dict', 'reject-200', 'reject-dict')": 2
+ },
+ "urlrw_multi_groups_now": 0,
+ "rule_order_sensitive_now": 0
+}

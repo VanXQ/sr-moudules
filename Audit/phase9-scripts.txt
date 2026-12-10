@@ -1,0 +1,102 @@
+Script entries: 48 (collection file)
+- [http-response] 抖音信息流去广告 | file=douyin-adblock.js | requires-body=1 max-size=0 timeout=-
+    pattern: ^https?:\/\/.+?\.(amemv|snssdk)\.com\/aweme\/v\d\/(feed|aweme\/post|follow\/feed|nearby\/feed|search\/item|general\/search\/single|hot\/search\/video\/list)\/
+- [http-response] youtube.response | file=youtube.response.js | requires-body=1 max-size=-1 timeout=-
+    pattern: ^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$
+- [http-request] youtube.request.init | file=youtube.request.js | requires-body=1 max-size=-1 timeout=-
+    pattern: ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*
+- [http-request] youtube.request.log_event | file=youtube.request.js | requires-body=1 max-size=-1 timeout=-
+    pattern: ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event
+- [http-response] 移除淘宝开屏广告 | file=taobao.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/guide-acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)(?:\/|\?|$)
+- [http-response] 移除淘宝开屏广告 2 | file=taobao.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/poplayer\.template\.alibaba\.com(?::443)?\/[\w-]+\.json(?:\?[^#]*)?$
+- [http-response] jd-adblock | file=jd.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$)
+- [http-response] 移除扫码取件页面商品推荐及弹窗 | file=pinduoduo.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$
+- [http-response] 移除图片和实况照片水印 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save)\/?(?:\?[^#]*)?$
+- [http-response] 移除整体配置 ui | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v1\/system\/service\/ui\/config\/?(?:\?[^#]*)?$
+- [http-response] 移除开屏广告 config | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v1\/system_service\/config\/?(?:\?[^#]*)?$
+- [http-response] 移除开屏广告 splash_config | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v2\/system_service\/splash_config\/?(?:\?[^#]*)?$
+- [http-response] 移除详情页小部件、关注页感兴趣的人 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v2\/(?:note\/widgets|user\/followings\/followfeed)\/?(?:\?[^#]*)?$
+- [http-response] 移除信息流广告 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v4\/followfeed\/?(?:\?[^#]*)?$
+- [http-response] 移除详情页感兴趣的人 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v5\/recommend\/user\/follow_recommend\/?(?:\?[^#]*)?$
+- [http-response] 移除评论区实况照片水印 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list)\/?(?:\?[^#]*)?$
+- [http-response] 移除图片和视频水印 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v2\/note\/feed|v3\/note\/videofeed)\/?(?:\?[^#]*)?$
+- [http-response] 移除信息流广告 2 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/(?:edith|rec)\.xiaohongshu\.com(?::443)?\/api\/sns\/v6\/homefeed\/?(?:\?[^#]*)?$
+- [http-response] 移除搜索页广告 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/(?:edith|so)\.xiaohongshu\.com(?::443)?\/api\/sns\/v10\/search\/notes\/?(?:\?[^#]*)?$
+- [http-response] 移除视频水印 | file=xiaohongshu.js | requires-body=true max-size=2097152 timeout=5
+    pattern: (?i)^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v4\/note\/videofeed|v10\/note\/video\/save)\/?(?:\?[^#]*)?$
+- [http-response] 微博去广告 | file=weibo_main.js | requires-body=1 max-size=- timeout=-
+    pattern: ^https?://m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(unread_hot_timeline|extend|video_mixtimeline)|profile/(me|statu
+- [http-response] 微博去广告1 | file=weibo_launch.js | requires-body=1 max-size=- timeout=-
+    pattern: ^https?://(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)
+- [http-response] 微博去广告2 | file=weibo_main.js | requires-body=1 max-size=- timeout=-
+    pattern: ^https://api.weibo.cn/2/!/client/light_skin
+- [http-response] 微博去广告3 | file=weibo_main.js | requires-body=1 max-size=- timeout=-
+    pattern: ^https://new.vip.weibo.cn/littleskin/preview
+
+In-file body-size guards (grep over script source):
+--- douyin-adblock.js (2031 bytes): try/catch=True JSON.parse=True guards=0
+--- jd.js (7118 bytes): try/catch=True JSON.parse=True guards=0
+--- pinduoduo.js (3373 bytes): try/catch=True JSON.parse=True guards=0
+--- taobao.js (3022 bytes): try/catch=True JSON.parse=True guards=0
+--- weibo_launch.js (989 bytes): try/catch=False JSON.parse=True guards=0
+--- weibo_main.js (24568 bytes): try/catch=True JSON.parse=True guards=4
+    length > N: …s = c?.data?.buttons; 			if(btns && btns.length > 0 && btns[0].type == 'follow') { 				addF…
+    length > N: …inedTrending && data.cards && data.cards.length > 0) { 		if (data.cards[0].card_group) { 		…
+    length > N: ….card_group; 		if(cardGroup && cardGroup.length > 0) { 			let newGroup = []; 			for (const …
+    length > N: …is.logs=this.logs.concat(t)}}log(...t){t.length>0&&(this.logs=[...this.logs,...t]),consol…
+--- xiaohongshu.js (16579 bytes): try/catch=True JSON.parse=True guards=24
+    length > N: …value !== "object" || Object.keys(value).length > 0;     }      if (url.includes("/v1/inter…
+    length > N: …che;         if (commitsRsp?.livePhotos?.length > 0 && obj?.data?.video) {           for (c…
+    length > N: …[];       if (obj?.data?.[0]?.note_list?.length > 0) {         for (let item of obj.data[0]…
+    length > N: …ies) && item.share_info.function_entries.length > 0) {             // 视频下载限制             co…
+    length > N: …      }           if (item?.images_list?.length > 0) {             for (let i of item.image…
+    length > N: …; // 读取持久化存储       if (obj?.data?.datas?.length > 0) {         // 原始数据没问题 交换url数据         i…
+--- youtube.request.js (43442 bytes): try/catch=True JSON.parse=True guards=2
+    length > N: …eak}(r.emitDefaultValues||Object.keys(s).length>0)&&(i=s)}else if(e.repeat){g(Array.isArr…
+    length > N: …,s.push(c)}break}(r.emitDefaultValues||s.length>0||r.emitDefaultValues)&&(i=s)}else switc…
+--- youtube.response.js (132973 bytes): try/catch=True JSON.parse=True guards=4
+    body.length compare: …ng),n.next&&Ir(n.next,t.adCache);return{bodyChanged:l.contents.length>0,stateChanged:t.adCache.dirty}}function…
+    length > N: …eak}(n.emitDefaultValues||Object.keys(r).length>0)&&(i=r)}else if(e.repeat){R(Array.isArr…
+    length > N: …,r.push(a)}break}(n.emitDefaultValues||r.length>0||n.emitDefaultValues)&&(i=r)}else switc…
+    length > N: …t.adCache);return{bodyChanged:l.contents.length>0,stateChanged:t.adCache.dirty}}function …
+
+Large-body exposure (module-level max-size):
+- 抖音信息流去广告 (douyin-adblock.js): max-size=0 <-- NO SIZE CAP at module level
+- youtube.response (youtube.response.js): max-size=-1 <-- NO SIZE CAP at module level
+- youtube.request.init (youtube.request.js): max-size=-1 <-- NO SIZE CAP at module level
+- youtube.request.log_event (youtube.request.js): max-size=-1 <-- NO SIZE CAP at module level
+- 移除淘宝开屏广告 (taobao.js): max-size=2097152
+- 移除淘宝开屏广告 2 (taobao.js): max-size=2097152
+- jd-adblock (jd.js): max-size=2097152
+- 移除扫码取件页面商品推荐及弹窗 (pinduoduo.js): max-size=2097152
+- 移除图片和实况照片水印 (xiaohongshu.js): max-size=2097152
+- 移除整体配置 ui (xiaohongshu.js): max-size=2097152
+- 移除开屏广告 config (xiaohongshu.js): max-size=2097152
+- 移除开屏广告 splash_config (xiaohongshu.js): max-size=2097152
+- 移除详情页小部件、关注页感兴趣的人 (xiaohongshu.js): max-size=2097152
+- 移除信息流广告 (xiaohongshu.js): max-size=2097152
+- 移除详情页感兴趣的人 (xiaohongshu.js): max-size=2097152
+- 移除评论区实况照片水印 (xiaohongshu.js): max-size=2097152
+- 移除图片和视频水印 (xiaohongshu.js): max-size=2097152
+- 移除信息流广告 2 (xiaohongshu.js): max-size=2097152
+- 移除搜索页广告 (xiaohongshu.js): max-size=2097152
+- 移除视频水印 (xiaohongshu.js): max-size=2097152
+- 微博去广告 (weibo_main.js): max-size=- <-- NO SIZE CAP at module level
+- 微博去广告1 (weibo_launch.js): max-size=- <-- NO SIZE CAP at module level
+- 微博去广告2 (weibo_main.js): max-size=- <-- NO SIZE CAP at module level
+- 微博去广告3 (weibo_main.js): max-size=- <-- NO SIZE CAP at module level

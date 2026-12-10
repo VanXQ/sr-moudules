@@ -1,0 +1,134 @@
+{
+ "engine": "node v24.22.1 V8 (Linux x86_64)",
+ "note": "Relative V8 timings only; NOT iOS/JavaScriptCore timings.",
+ "results": {
+  "P1 segment-repeat (?:[^#?&]+&)*": {
+   "10": {
+    "inputChars": 102,
+    "medianMs": 0.0006
+   },
+   "100": {
+    "inputChars": 822,
+    "medianMs": 0.004
+   },
+   "1000": {
+    "inputChars": 9822,
+    "medianMs": 0.0469
+   },
+   "5000": {
+    "inputChars": 57822,
+    "medianMs": 0.2762
+   }
+  },
+  "P2 arbitrary-host .+? tc.qq.com": {
+   "10": {
+    "inputChars": 59,
+    "medianMs": 0.0003
+   },
+   "100": {
+    "inputChars": 329,
+    "medianMs": 0.0013
+   },
+   "1000": {
+    "inputChars": 3029,
+    "medianMs": 0.0051
+   },
+   "5000": {
+    "inputChars": 15029,
+    "medianMs": 0.0291
+   }
+  },
+  "P3 xima .* host": {
+   "10": {
+    "inputChars": 48,
+    "medianMs": 0.0005
+   },
+   "100": {
+    "inputChars": 318,
+    "medianMs": 0.0013
+   },
+   "1000": {
+    "inputChars": 3018,
+    "medianMs": 0.012
+   },
+   "5000": {
+    "inputChars": 15018,
+    "medianMs": 0.0621
+   }
+  },
+  "P4 bounded-repeat labels": {
+   "2": {
+    "inputChars": 36,
+    "medianMs": 0.0001
+   },
+   "6": {
+    "inputChars": 48,
+    "medianMs": 0.0003
+   },
+   "12": {
+    "inputChars": 68,
+    "medianMs": 0.0003
+   },
+   "30": {
+    "inputChars": 140,
+    "medianMs": 0.0003
+   }
+  },
+  "P5 control literal-host": {
+   "0": {
+    "inputChars": 36,
+    "medianMs": 0.0001
+   }
+  },
+  "P6 weibo_launch /\\{.*\\}/ with close": {
+   "1000": {
+    "inputChars": 1002,
+    "medianMs": 0.0012
+   },
+   "10000": {
+    "inputChars": 10002,
+    "medianMs": 0.0107
+   },
+   "100000": {
+    "inputChars": 100002,
+    "medianMs": 0.1056
+   },
+   "1000000": {
+    "inputChars": 1000002,
+    "medianMs": 1.087
+   }
+  },
+  "P6b weibo_launch /\\{.*\\}/ no close": {
+   "1000": {
+    "inputChars": 1001,
+    "medianMs": 0.0043
+   },
+   "10000": {
+    "inputChars": 10001,
+    "medianMs": 0.037
+   },
+   "100000": {
+    "inputChars": 100001,
+    "medianMs": 0.3829
+   },
+   "1000000": {
+    "inputChars": 1000001,
+    "medianMs": 3.9783
+   }
+  },
+  "P7 pinduoduo __NEXT_DATA__ absent": {
+   "100": {
+    "inputChars": 1526,
+    "medianMs": 0.0017
+   },
+   "1000": {
+    "inputChars": 15026,
+    "medianMs": 0.0159
+   },
+   "10000": {
+    "inputChars": 150026,
+    "medianMs": 0.1584
+   }
+  }
+ }
+}

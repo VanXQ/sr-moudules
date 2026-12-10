@@ -1,0 +1,93 @@
+# DRAFT -- NOT YET INSTALLED. Proposed location if approved:
+#   .github/workflows/yt-schema-drift.yml  (repo root, VanXQ/sr-moudules)
+#
+# Purpose: weekly, read-only drift detection for the frozen YouTube
+# Protobuf schema (Maasea build 2026/7/19, phase 6 audit S1). It runs the
+# local checker Audit/phase7-proposals/yt_schema_drift_check.py and
+# FAILS VISIBLY when drift is detected. It never deploys, never commits,
+# never merges, never touches the module.
+#
+# Task-book compliance (task book §16):
+# - Minimal permissions: contents: read only. No write, no secrets.
+# - Third-party Actions pinned to FULL COMMIT SHAs (verified 2026-12-10
+#   via the GitHub API; re-verify before merging -- SHAs move when a new
+#   major is cut):
+#     actions/checkout v4          11d5960a326750d5838078e36cf38b85af677262
+#     actions/setup-python v5      a26af69be951a213d495a4c3e4e4022e16d87065
+#     actions/upload-artifact v4   ea165f8d65b6e75b540449e92b4886f43607fa02
+# - No upstream code is executed: the job runs ONLY the in-repo checker.
+#   The checker fetches public YouTube pages / public GitHub API data;
+#   it sends no credentials, cookies or tokens.
+# - No auto-issue / auto-PR step is enabled. If a run fails, a human
+#   opens the follow-up. (An optional issue-creation step is sketched
+#   commented-out below; enabling it needs Van's call because it grants
+#   issues:write.)
+# - A PASS from this workflow does NOT prove the frozen binary schema
+#   still decodes: the checker cannot see Protobuf field numbers /
+#   wire types, field semantics, get_setting / Shorts / onesie paths,
+#   or real-device behaviour (see Audit/phase7-schema-drift.md §4).
+#
+# Cadence: weekly, Monday 03:00 UTC (11:00 CST) + manual dispatch.
+# Failure mode: exit code 1 from the checker fails the job; the drift
+# report JSON is kept as an artifact for 30 days for human triage.
+# Baseline: the checker supports --save-baseline / --compare-baseline,
+# but this workflow does NOT commit a baseline back to the repo (that
+# would need write permission). Baseline comparison, if wanted, is a
+# manual step: download the artifact, diff against the last known-good
+# report in Audit/.
+
+name: YouTube schema drift check (S1)
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Run drift check (read-only, no login)
+        run: |
+          python3 Audit/phase7-proposals/yt_schema_drift_check.py \
+            --live --json --save-baseline drift-report.json \
+            | tee drift-report.txt
+        # Exit code 1 from the checker fails this step (and the job).
+
+      - name: Upload drift report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: yt-drift-report-${{ github.run_id }}
+          path: |
+            drift-report.json
+            drift-report.txt
+          retention-days: 30
+
+      # OPTIONAL, DISABLED by default -- needs Van's call to enable:
+      # auto-opening an issue requires `issues: write` at the top, which
+      # this draft deliberately does NOT grant. Do not uncomment without
+      # approval; a failing scheduled run is already visible in Actions.
+      # - name: Open triage issue on drift (DISABLED)
+      #   if: failure()
+      #   uses: actions/github-script@... # PIN FULL SHA BEFORE USE
+      #   with:
+      #     script: |
+      #       github.rest.issues.create({
+      #         owner: context.repo.owner, repo: context.repo.repo,
+      #         title: '[S1] YouTube schema drift detected',
+      #         body: 'Drift check failed, see run ' + context.runId +
+      #               '. Do NOT auto-merge any fix; see Audit/phase7-schema-drift.md.'
+      #       })

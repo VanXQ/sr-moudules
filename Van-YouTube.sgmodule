@@ -1,0 +1,47 @@
+#!name=Van YouTube
+#!desc=Van 自用 YouTube 去广告：油管广告净化与界面增强。配合 Van 基础去广告使用（启用顺序：基础 → App 净化 → YouTube）。
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告
+#!arguments=屏蔽上传按钮:true,屏蔽选段按钮:true,屏蔽Shorts按钮:false,字幕翻译语言:off,启用调试模式:false
+#!arguments-desc=YouTube：屏蔽上传/选段/Shorts 按钮、字幕翻译语言（语言代码或 off）、调试模式。
+
+[Rule]
+DOMAIN-SUFFIX,pagead.l.google.com,REJECT
+DOMAIN-SUFFIX,pagead.google.com,REJECT
+DOMAIN-SUFFIX,pagead-tpc.l.google.com,REJECT
+DOMAIN-SUFFIX,mobileads.google.com,REJECT
+DOMAIN-SUFFIX,csi.gstatic.com,REJECT
+DOMAIN-SUFFIX,afd.l.google.com,REJECT
+DOMAIN,safebrowsing.googleapis.com,REJECT
+DOMAIN,ads.youtube.com,REJECT
+DOMAIN,adservice.google.com,REJECT
+DOMAIN,crashlyticsreports-pa.googleapis.com,REJECT
+DOMAIN,firebaselogging-pa.googleapis.com,REJECT
+DOMAIN,ogads-pa.clients6.google.com,REJECT
+DOMAIN,ads.google.com,REJECT
+DOMAIN-SUFFIX,analytics-alv.google.com,REJECT
+DOMAIN-SUFFIX,analytics.google.com,REJECT
+DOMAIN-SUFFIX,fcmatch.google.com,REJECT
+DOMAIN-SUFFIX,fcmatch.youtube.com,REJECT
+DOMAIN-SUFFIX,fundingchoicesmessages.google.com,REJECT
+DOMAIN-SUFFIX,imasdk.googleapis.com,REJECT
+DOMAIN-SUFFIX,mail-ads.google.com,REJECT
+DOMAIN-SUFFIX,marketingplatform.google.com,REJECT
+DOMAIN-SUFFIX,ogads-pa.googleapis.com,REJECT
+DOMAIN-SUFFIX,partnerad.l.google.com,REJECT
+DOMAIN-SUFFIX,www-google-analytics.l.google.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/.+\.googleapis.com/adsmeasurement - reject-img
+^https?:\/\/.+\.googleapis.com/.+log_event - reject-img
+^https?:\/\/.+\.googleapis.com/.+ad_break - reject-img
+
+[Script]
+# ---- 油管 ----
+youtube.response = type=http-response,pattern=^https:\/\/youtubei\.googleapis\.com\/(youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config))(\?(.*))?$,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/main/scripts/youtube.response.js,argument="{"captionLang":"{{{字幕翻译语言}}}","blockUpload":{{{屏蔽上传按钮}}},"blockImmersive":{{{屏蔽选段按钮}}},"blockShorts":{{{屏蔽Shorts按钮}}},"debug":{{{启用调试模式}}}}"
+youtube.request.init = type=http-request,pattern=^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.*,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/main/scripts/youtube.request.js,argument="{"captionLang":"{{{字幕翻译语言}}}"}"
+youtube.request.log_event = type=http-request,pattern=^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event,requires-body=1,max-size=-1,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/main/scripts/youtube.request.js
+
+[MITM]
+hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com
