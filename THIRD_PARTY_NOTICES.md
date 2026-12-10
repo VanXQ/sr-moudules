@@ -24,6 +24,7 @@
 - 来源：https://github.com/zmqcherish/proxy-script（HEAD `1d9f51bc9a0077d81998bb503ee6158ca83faa73`）；仓库根目录无 LICENSE 文件（2026-12-10 核实）
 - 涉及：`sources/weibo_launch.js`、`sources/weibo_main.js` 及 `scripts/` 下同名副本
 - 注意：无许可证即无明确复用授权。长期保留须取得作者授权或重写；在此之前仅作过渡收录。
+- 分叉（M1 整改，2026-12-10，Van 15:13 批准）：`sources/weibo_main.js` 的 Env 类已由本项目改写——删除原 chavy 模板的全部出站能力（`runScript` / `getScript` / `get` / `post` / `send` 及 Node 分支），仅保留热路径实际使用的 `log` / `done` / `getdata` / `setdata` 及其依赖；`sources/weibo_launch.js` 未动。分叉后 `weibo_main.js` 与上游不再同步，详见 `Audit/m1m2-remediation.md`。
 
 ## 仅参考、不得原样并入
 

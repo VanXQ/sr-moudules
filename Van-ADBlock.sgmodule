@@ -2382,7 +2382,6 @@ https://fbchina.flipchina.cn/v2/ad/query/* - reject-200
 ^https?:\/\/explorer\.tratao\.com\/api\/client\/v4\/xtransfer\/ad\/ - reject-200
 ^https?:\/\/api\.jxedt\.com\/ad\/ - reject-200
 ^https?:\/\/\w+\.kakamobi\.cn\/api\/open\/v\d\/advert-sdk\/ - reject-200
-^https?:\/\/yunbusiness\.ccb\.com\/clp_service\/txCtrl\?(?:[^#?&]+&)*txcode=A3341A00(2|9) - reject-200
 ^https?:\/\/superapp\.xgimi\.com\/api/v1\/app\/ad\/configs\?(?:[^#?&]+&)*_sort=createdAt:Adesc - reject-200
 ^https?:\/\/adv\.ccb\.com\/ebda\/ctm_adv - reject-200
 ^https?:\/\/switch\.jumpvg\.com\/jump\/(getlaunchad|recommend\/ad_conf) - reject-200
@@ -2882,7 +2881,6 @@ http:\/\/ad\.myfriday\.cn\/d\/json\/1\.1 - reject
 ^https?:\/\/mbd\.baidu\.com\/ccs\/v1\/start\/confsync\?(?:[^#?&]+&)*appname=baidu_input - reject-dict
 ^https?:\/\/mbasecc\.(bas|bcs)\.cmbchina\.com\/Edge\/api\/mlife\.clientface\.clientservice\.api\.advertiseService\/preCacheAdvertiseSec - reject-dict
 ^https?:\/\/mbank\.grcbank\.com\/ydyh\/resources\/startpage\/.*.(jpg|png) - reject-200
-^https?:\/\/mbank5\.jsbchina\.cn:443 - reject-dict
 ^https?:\/\/mapiweb\.babytree\.com\/newapi\/luban\/behavior\/receive - reject-200
 ^https?:\/\/mapi\.txcmapp\.com\/api\/open\/atx2\/ad\.php - reject-200
 ^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction - reject
