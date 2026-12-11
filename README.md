@@ -40,7 +40,10 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ## 场景配置
 
-[在家.conf](configs/在家.conf) 和 [出门.conf](configs/出门.conf) 是公开模板。把需要的 `[General]` 和 `[Rule]` 合并进本地配置，沿用已有代理节点和 `TAILSCALE` 策略组。按模板注释补入自己的局域网、校园网或中继路由。在家优先使用局域网直连 NAS。在出门模板中，先按实际情况配置 Tailscale 子网路由，再通过它访问家庭局域网。去广告继续由模块提供。
+- 在家用 NAS 的局域网地址连接。常见的三个 IPv4 私有网段直接走局域网。[在家.conf](configs/在家.conf)
+- 出门用 NAS 的 Tailscale 地址或 MagicDNS 名称连接。需要沿用 NAS 的局域网地址时，先确认子网路由已通告并获准，再把 NAS 的地址或家庭网段填进文件顶部的空白规则。[出门.conf](configs/出门.conf)
+
+将模板的 `[General]` 和 `[Rule]` 合并进本地配置，沿用现有代理节点和 `TAILSCALE` 策略组。两份模板均留空 NAS 地址。去广告由模块提供。
 
 ## 覆盖表（v1）
 
