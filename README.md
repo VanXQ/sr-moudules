@@ -38,6 +38,10 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | `scripts/` | 全部 9 个 `.js`，模块里的 script-path 全部指向这里 |
 | `README.md` | 本文件 |
 
+## 场景配置
+
+[在家.conf](configs/在家.conf) 和 [出门.conf](configs/出门.conf) 是公开模板。把需要的 `[General]` 和 `[Rule]` 合并进本地配置，沿用已有代理节点和 `TAILSCALE` 策略组。按模板注释补入自己的局域网、校园网或中继路由。在家优先使用局域网直连 NAS。在出门模板中，先按实际情况配置 Tailscale 子网路由，再通过它访问家庭局域网。去广告继续由模块提供。
+
 ## 覆盖表（v1）
 
 | App | 去广告手段 | 备注 |
