@@ -40,6 +40,16 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ## 场景配置
 
+### 场景定版表（Van 2026-12-12 手写定版）
+
+|  | 在家 | 出门 | 出境 |
+|---|---|---|---|
+| 模块 | 全场景通用，主要去广告 | 同左 | 同左 |
+| 访问 TS 家中设备 | 全部直连、无需 TS（目标；实测见下） | 走 Tailscale | 走 Tailscale |
+| NAS 入口（MagicDNS / TS IPv4 / TS IPv6） | 目标指向 192.168.10.2；实测 tsnet 接管、Host 映射不生效，定版为 TS 局域网 P2P 直连 | 三入口均走 Tailscale | 三入口均走 Tailscale |
+| 境内外分流 | 境内直连、境外代理 | 境内直连、境外代理 | 默认直连，仅少部分大陆流量走代理 |
+
+
 在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
 
 | 配置 | NAS | 大陆服务 | 海外服务 |
