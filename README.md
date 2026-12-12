@@ -40,10 +40,17 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ## 场景配置
 
-- 在家用 NAS 的局域网地址连接。常见的三个 IPv4 私有网段直接走局域网。[在家.conf](configs/在家.conf)
-- 出门用 NAS 的 Tailscale 地址或 MagicDNS 名称连接。需要沿用 NAS 的局域网地址时，先确认子网路由已通告并获准，再把 NAS 的地址或家庭网段填进文件顶部的空白规则。[出门.conf](configs/出门.conf)
+在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
 
-将模板的 `[General]` 和 `[Rule]` 合并进本地配置，沿用现有代理节点和 `TAILSCALE` 策略组。两份模板均留空 NAS 地址。去广告由模块提供。
+| 配置 | NAS | 大陆服务 | 海外服务 |
+|---|---|---|---|
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | 仅为 NAS 设置局域网 Host 映射，两个精确 IP 经 Tailscale 回退 | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
+| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
+| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 |
+
+设备统一使用 `hwnas.tailb2c131.ts.net`。在家档的唯一 Host 映射为 `hwnas.tailb2c131.ts.net = 192.168.10.2`。Mac 上 Shadowrocket 2.2.93 开启内置 Tailscale 时，MagicDNS 仍返回 tailnet 地址，局域网映射未能覆盖它。字面 IP 指定 DIRECT 也未实现目标地址转换。因此只保留 NAS 的 /32 和 /128 回退。在家需要确定走局域网时，已验证的目标是 `192.168.10.2`。
+
+出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
 
 ## 覆盖表（v1）
 
