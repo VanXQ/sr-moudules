@@ -38,6 +38,30 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | `scripts/` | 全部 9 个 `.js`，模块里的 script-path 全部指向这里 |
 | `README.md` | 本文件 |
 
+## 场景配置
+
+### 场景定版表（Van 2026-12-12 手写定版）
+
+|  | 在家 | 出门 | 出境 |
+|---|---|---|---|
+| 模块 | 全场景通用，主要去广告 | 同左 | 同左 |
+| 访问 TS 家中设备 | 全部直连、无需 TS（目标；实测见下） | 走 Tailscale | 走 Tailscale |
+| NAS 入口（MagicDNS / TS IPv4 / TS IPv6） | 目标指向 192.168.10.2；实测 tsnet 接管、Host 映射不生效，定版为 TS 局域网 P2P 直连 | 三入口均走 Tailscale | 三入口均走 Tailscale |
+| 境内外分流 | 境内直连、境外代理 | 境内直连、境外代理 | 默认直连，仅少部分大陆流量走代理 |
+
+
+在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
+
+| 配置 | NAS | 大陆服务 | 海外服务 |
+|---|---|---|---|
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口经 Tailscale 到达；在家为局域网 P2P 直连，不绕公网 | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
+| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
+| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 |
+
+设备统一使用 `hwnas.tailb2c131.ts.net`。2026-12-12 Mac 实测：内置 tsnet 优先接管 MagicDNS 与字面 IP，[Host] 三条映射不生效，DIRECT 无目标转换，IPv6 入口 DIRECT 时超时；故在家档保留精确 /32、/128 的 TAILSCALE 回退。在家时 Tailscale 为局域网 P2P 直连（NAS 侧对端 192.168.10.3:41641），流量不绕公网，仅有隧道开销。需要确定走局域网裸 IP 时用 192.168.10.2。对照实验：手动关闭内置 Tailscale 后，MagicDNS 的 [Host] 映射成功接管并落到 192.168.10.2（12.9ms），两个字面 IP 映射仍不生效；但场景配置关不掉 TS 开关，且 Tinycast 的 HTTPS 18081 依赖 Tailscale Serve，关 TS 后该入口不可用。
+
+出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
+
 ## 覆盖表（v1）
 
 | App | 去广告手段 | 备注 |
