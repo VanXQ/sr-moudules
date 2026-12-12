@@ -48,7 +48,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
 | [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 |
 
-设备统一使用 `hwnas.tailb2c131.ts.net`。2026-12-12 Mac 实测：内置 tsnet 优先接管 MagicDNS 与字面 IP，[Host] 三条映射不生效，DIRECT 无目标转换，IPv6 入口 DIRECT 时超时；故在家档保留精确 /32、/128 的 TAILSCALE 回退。在家时 Tailscale 为局域网 P2P 直连（NAS 侧对端 192.168.10.3:41641），流量不绕公网，仅有隧道开销。需要确定走局域网裸 IP 时用 192.168.10.2。
+设备统一使用 `hwnas.tailb2c131.ts.net`。2026-12-12 Mac 实测：内置 tsnet 优先接管 MagicDNS 与字面 IP，[Host] 三条映射不生效，DIRECT 无目标转换，IPv6 入口 DIRECT 时超时；故在家档保留精确 /32、/128 的 TAILSCALE 回退。在家时 Tailscale 为局域网 P2P 直连（NAS 侧对端 192.168.10.3:41641），流量不绕公网，仅有隧道开销。需要确定走局域网裸 IP 时用 192.168.10.2。对照实验：手动关闭内置 Tailscale 后，MagicDNS 的 [Host] 映射成功接管并落到 192.168.10.2（12.9ms），两个字面 IP 映射仍不生效；但场景配置关不掉 TS 开关，且 Tinycast 的 HTTPS 18081 依赖 Tailscale Serve，关 TS 后该入口不可用。
 
 出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
 
