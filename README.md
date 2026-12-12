@@ -44,11 +44,11 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 | 配置 | NAS | 大陆服务 | 海外服务 |
 |---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | 仅为 NAS 设置局域网 Host 映射，两个精确 IP 经 Tailscale 回退 | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口（MagicDNS、TS IPv4、TS IPv6）全部转到 192.168.10.2，不走 Tailscale（待真机验证） | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
 | [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 |
 
-设备统一使用 `hwnas.tailb2c131.ts.net`。在家档的唯一 Host 映射为 `hwnas.tailb2c131.ts.net = 192.168.10.2`。Mac 上 Shadowrocket 2.2.93 开启内置 Tailscale 时，MagicDNS 仍返回 tailnet 地址，局域网映射未能覆盖它。字面 IP 指定 DIRECT 也未实现目标地址转换。因此只保留 NAS 的 /32 和 /128 回退。在家需要确定走局域网时，已验证的目标是 `192.168.10.2`。
+设备统一使用 `hwnas.tailb2c131.ts.net`。在家档目标：MagicDNS、`100.121.41.99`、`fd7a:115c:a1e0::e739:2964` 三入口全部转到 `192.168.10.2`。实现：[Host] 三条映射 + 三入口 DIRECT，并去掉 `always-real-ip` 中的 hwnas 与原 TAILSCALE 回退（此前 Mac Shadowrocket 2.2.93 实测 Host 盖不住内置 MagicDNS、字面 IP 指 DIRECT 无目标转换）。本版待真机验证：以请求记录实际目标地址落到 192.168.10.2 为准；若字面 IP 仍转不了，结论须明说并回退，不得声称已直连。
 
 出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
 
