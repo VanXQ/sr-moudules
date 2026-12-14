@@ -1,5 +1,5 @@
-#!name=Van 实用增强
-#!desc=Van 自用实用增强模块：反李鬼/思杰马克丁山寨官网 302 跳真官网（补齐 HTTPS MITM）、知乎/简书/掘金/CSDN/少数派/微博外链拦截页直跳 + 追踪参数清洗、微信拦截外链直开。与 Van 去广告完全解耦、零冲突。
+#!name=外链直跳与防山寨
+#!desc=山寨官网重定向、外链中转页直达、追踪参数清理、微信拦截链接直开
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=功能增强

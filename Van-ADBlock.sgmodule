@@ -1,5 +1,5 @@
-#!name=Van 去广告
-#!desc=Van 自用去广告合集：开屏广告 + 抖音/油管/淘宝/京东/拼多多/小红书/美团/闲鱼/滴滴/携程/微博。规则与脚本来自已 fork 的上游仓库，MITM 已剔除银行/支付类域名。
+#!name=全局去广告
+#!desc=开屏与信息流广告拦截，含 YouTube 去广告与后台播放
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告

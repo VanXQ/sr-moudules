@@ -1,5 +1,5 @@
-#!name=Van 基础去广告
-#!desc=Van 自用基础去广告：通用广告域名、广告平台、HTTPDNS 与隐私保护。配合 Van App 净化、Van YouTube 使用（启用顺序：基础 → App 净化 → YouTube）。
+#!name=基础去广告
+#!desc=通用广告域名、广告平台与 HTTPDNS 拦截
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告

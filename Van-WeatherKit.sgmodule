@@ -1,5 +1,5 @@
-#!name=Van iRingo WeatherKit (Shadowrocket 适配版)
-#!desc=基于官方 NSRingo/WeatherKit v3.3.2 适配 Shadowrocket：移除 Surge 专有语法（extended-matching / engine=webview），默认启用内置彩云天气 + 和风预警 + EU_EAQI 空气质量，开箱即用无需 BoxJS 或自备 Token（解锁国行缺失的下一小时降水预报、天气预警与完整空气质量）。
+#!name=苹果天气增强
+#!desc=解锁下一小时降水预报、天气预警与空气质量数据
 #!author=VirgilClyne (NSRingo) / Shadowrocket adaptation by VanXQ
 #!homepage=https://NSRingo.github.io/guide/Weather/weather-kit
 #!category=Apple 增强

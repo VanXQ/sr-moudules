@@ -1,5 +1,5 @@
-#!name=Van App 净化
-#!desc=Van 自用 App 净化：抖音/淘宝/京东/拼多多/小红书/美团/闲鱼/滴滴/携程/微博的开屏与信息流广告净化。配合 Van 基础去广告使用（启用顺序：基础 → App 净化 → YouTube）。
+#!name=应用净化
+#!desc=主流应用开屏与信息流广告净化
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告
