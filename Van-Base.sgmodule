@@ -39,7 +39,6 @@ DOMAIN-SUFFIX,xlog-va.byteoversea.com,REJECT
 DOMAIN-SUFFIX,xlmc.sandai.net,REJECT
 DOMAIN-SUFFIX,xiuxiu.mobile.meitudata.com,REJECT
 DOMAIN-SUFFIX,xiuxiu.android.dl.meitu.com,REJECT
-DOMAIN-SUFFIX,xitongqingli.com,REJECT
 DOMAIN-SUFFIX,wwis-dubc1-vip60.adobe.com,REJECT
 DOMAIN-SUFFIX,wup.imtt.qq.com,REJECT
 DOMAIN-SUFFIX,wumii.com,REJECT
@@ -274,7 +273,6 @@ DOMAIN-SUFFIX,ping.pinyin.sogou.com,REJECT
 DOMAIN-SUFFIX,ping.acc.sogou.com,REJECT
 DOMAIN-SUFFIX,pic.zol-img.com.cn,REJECT
 DOMAIN-SUFFIX,pic.cnmo-img.com.cn,REJECT
-DOMAIN-SUFFIX,photozoomchina.com,REJECT
 DOMAIN-SUFFIX,pgdt.gtimg.com,REJECT
 DOMAIN-SUFFIX,pf.pchome.net,REJECT
 DOMAIN-SUFFIX,pf-2.pchome.net,REJECT
@@ -302,7 +300,6 @@ DOMAIN-SUFFIX,openrcv.baidu.com,REJECT
 DOMAIN-SUFFIX,onlinetips.baofeng5.baofeng.net,REJECT
 DOMAIN-SUFFIX,onetad.com,REJECT
 DOMAIN-SUFFIX,onepush.query.yahoo.com,REJECT
-DOMAIN-SUFFIX,officesoftcn.com,REJECT
 DOMAIN-SUFFIX,oascentral.sina.com.hk,REJECT
 DOMAIN-SUFFIX,oascentral.lycos.com,REJECT
 DOMAIN-SUFFIX,oascentral.abclocal.go.com,REJECT
@@ -343,7 +340,6 @@ DOMAIN-SUFFIX,mob.com,REJECT
 DOMAIN-SUFFIX,moatads.com,REJECT
 DOMAIN-SUFFIX,mipcache.bdstatic.com,REJECT
 DOMAIN-SUFFIX,mini.hao123.com,REJECT
-DOMAIN-SUFFIX,mindmanager.cn,REJECT
 DOMAIN-SUFFIX,millennialmedia.com,REJECT
 DOMAIN-SUFFIX,miaozhen.com,REJECT
 DOMAIN-SUFFIX,mgid.com,REJECT
@@ -376,7 +372,6 @@ DOMAIN-SUFFIX,m.yap.yahoo.com,REJECT
 DOMAIN-SUFFIX,m.biquge5200.cc,REJECT
 DOMAIN-SUFFIX,m.baidu.com.zhiduo.org,REJECT
 DOMAIN-SUFFIX,m.baidu.com.yiqisee.cn,REJECT
-DOMAIN-SUFFIX,luping.net.cn,REJECT
 DOMAIN-SUFFIX,lu.sogoucdn.com,REJECT
 DOMAIN-SUFFIX,lu.sogou.com,REJECT
 DOMAIN-SUFFIX,logonext.tv.kuyun.com,REJECT
@@ -458,7 +453,6 @@ DOMAIN-SUFFIX,imgad0.pcauto.com.cn,REJECT
 DOMAIN-SUFFIX,img1.18183.com,REJECT
 DOMAIN-SUFFIX,img.jizzads.com,REJECT
 DOMAIN-SUFFIX,img-ad.oupeng.com,REJECT
-DOMAIN-SUFFIX,imazingchina.com,REJECT
 DOMAIN-SUFFIX,image.p4p.sogou.com,REJECT
 DOMAIN-SUFFIX,im.ov.yahoo.co.jp,REJECT
 DOMAIN-SUFFIX,ikcode.baidu.com,REJECT
@@ -467,7 +461,6 @@ DOMAIN-SUFFIX,iframe.travel.yahoo.com,REJECT
 DOMAIN-SUFFIX,ieonline.microsoft.com,REJECT
 DOMAIN-SUFFIX,iebar.baidu.com,REJECT
 DOMAIN-SUFFIX,idx.m.hub.sandai.net,REJECT
-DOMAIN-SUFFIX,idmchina.net,REJECT
 DOMAIN-SUFFIX,idm-su.baidu.com,REJECT
 DOMAIN-SUFFIX,icon.cnmo.com,REJECT
 DOMAIN-SUFFIX,iadsdk.apple.com,REJECT
@@ -475,8 +468,6 @@ DOMAIN-SUFFIX,iad0ssl.pconline.com.cn,REJECT
 DOMAIN-SUFFIX,iad0ssl.pcauto.com.cn,REJECT
 DOMAIN-SUFFIX,i.sng.link,REJECT
 DOMAIN-SUFFIX,i.l.cnn.net,REJECT
-DOMAIN-SUFFIX,hypeapp.cn,REJECT
-DOMAIN-SUFFIX,huishenghuiying.com.cn,REJECT
 DOMAIN-SUFFIX,huishenghuiying.com,REJECT
 DOMAIN-SUFFIX,huichuan.sm.cn,REJECT
 DOMAIN-SUFFIX,hub5pn.wap.sandai.net,REJECT
@@ -542,7 +533,6 @@ DOMAIN-SUFFIX,free.aol.com,REJECT
 DOMAIN-SUFFIX,fraudmetrix.cn,REJECT
 DOMAIN-SUFFIX,fota4.adups.cn,REJECT
 DOMAIN-SUFFIX,fonts.gstatic.cn,REJECT
-DOMAIN-SUFFIX,folxchina.cn,REJECT
 DOMAIN-SUFFIX,flurry.com,REJECT
 DOMAIN-SUFFIX,flurry.cachefly.net,REJECT
 DOMAIN-SUFFIX,files2.sogou.com,REJECT
@@ -571,7 +561,6 @@ DOMAIN-SUFFIX,ecmb.bdimg.com,REJECT
 DOMAIN-SUFFIX,ecma.bdimg.com,REJECT
 DOMAIN-SUFFIX,eclick.baidu.com,REJECT
 DOMAIN-SUFFIX,ebp.renren.com,REJECT
-DOMAIN-SUFFIX,earmasterchina.cn,REJECT
 DOMAIN-SUFFIX,e.qq.com,REJECT
 DOMAIN-SUFFIX,e.baidu.com,REJECT
 DOMAIN-SUFFIX,dzl.baidu.com,REJECT
@@ -592,7 +581,6 @@ DOMAIN-SUFFIX,doubleplay-conf-yql.media.yahoo.com,REJECT
 DOMAIN-SUFFIX,doubleclick.net,REJECT
 DOMAIN-SUFFIX,doubleclick-cn.net,REJECT
 DOMAIN-SUFFIX,dotomi.com,REJECT
-DOMAIN-SUFFIX,dongmansoft.com,REJECT
 DOMAIN-SUFFIX,docer.com,REJECT
 DOMAIN-SUFFIX,dlsw.br.baidu.com,REJECT
 DOMAIN-SUFFIX,dlsw.baidu.com,REJECT
@@ -694,7 +682,6 @@ DOMAIN-SUFFIX,bingads.microsoft.com,REJECT
 DOMAIN-SUFFIX,bidswitch.net,REJECT
 DOMAIN-SUFFIX,bglog.bitauto.com,REJECT
 DOMAIN-SUFFIX,bgg.baidu.com,REJECT
-DOMAIN-SUFFIX,betterzipcn.com,REJECT
 DOMAIN-SUFFIX,beap-bc.yahoo.com,REJECT
 DOMAIN-SUFFIX,beacon.qq.com,REJECT
 DOMAIN-SUFFIX,beacon.gtimg.com,REJECT
@@ -751,7 +738,6 @@ DOMAIN-SUFFIX,api.wxcjgg.cn,REJECT
 DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
 DOMAIN-SUFFIX,api.game.letvstore.com,REJECT
 DOMAIN-SUFFIX,anythinktech.com,REJECT
-DOMAIN-SUFFIX,anydeskchina.cn,REJECT
 DOMAIN-SUFFIX,antivirus.baidu.com,REJECT
 DOMAIN-SUFFIX,anquan.baidu.com,REJECT
 DOMAIN-SUFFIX,analytics.query.yahoo.com,REJECT
@@ -760,7 +746,6 @@ DOMAIN-SUFFIX,amfi.gou.sogou.com,REJECT
 DOMAIN-SUFFIX,amazon-adsystem.com,REJECT
 DOMAIN-SUFFIX,als.baidu.com,REJECT
 DOMAIN-SUFFIX,aliunion.cn.yahoo.com,REJECT
-DOMAIN-SUFFIX,alienskins.cn,REJECT
 DOMAIN-SUFFIX,alexametrics.com,REJECT
 DOMAIN-SUFFIX,airpushmarketing.s3.amazonaws.com,REJECT
 DOMAIN-SUFFIX,airpush.com,REJECT
