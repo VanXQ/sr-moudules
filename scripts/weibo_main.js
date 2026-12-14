@@ -4,8 +4,18 @@ const $ = new Env("微博去广告");
 let storeMainConfig = $.getdata('mainConfig');
 let storeItemMenusConfig = $.getdata('itemMenusConfig');
 
+function safeParseConfig(raw, fallback) {
+	if (!raw || typeof raw !== 'string') return fallback;
+	try {
+		const parsed = JSON.parse(raw);
+		return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : fallback;
+	} catch (_) {
+		return fallback;
+	}
+}
+
 //主要的选项配置
-const mainConfig = storeMainConfig ? JSON.parse(storeMainConfig) : {
+const mainConfig = safeParseConfig(storeMainConfig, {
 	isDebug: false,						//开启调试，会打印运行中部分日志
 	//个人中心配置，其中多数是可以直接在更多功能里直接移除
 	removeHomeVip: true,				//个人中心的vip栏
@@ -35,11 +45,11 @@ const mainConfig = storeMainConfig ? JSON.parse(storeMainConfig) : {
 	profileSkin2: null,						//用户页：自定义图标2
 	tabIconVersion: 0,						//配置大于100的数
 	tabIconPath: ''							//配置图标路径
-}
+});
 
 
 //菜单配置
-const itemMenusConfig = storeItemMenusConfig ? JSON.parse(storeItemMenusConfig) : {
+const itemMenusConfig = safeParseConfig(storeItemMenusConfig, {
 	creator_task:false,					//转发任务
 	mblog_menus_custom:false,				//寄微博
 	mblog_menus_video_later:true,			//可能是稍后再看？没出现过
@@ -64,7 +74,7 @@ const itemMenusConfig = storeItemMenusConfig ? JSON.parse(storeItemMenusConfig) 
 	mblog_menus_report:true,				//投诉
 	mblog_menus_apeal:true,				//申诉
 	mblog_menus_home:true					//返回首页
-}
+});
 
 const modifyCardsUrls = ['/cardlist', 'video/community_tab',];
 const modifyStatusesUrls = ['statuses/friends/timeline', 'statuses/unread_friends_timeline', 'statuses/unread_hot_timeline', 'groups/timeline'];
@@ -771,15 +781,54 @@ function Env(name, opts) {
   })(name, opts);
 }
 
-var body = $response.body;
-var url = $request.url;
-let method = getModifyMethod(url);
-if(method) {
-	log(method);
-	var func = eval(method);
-	let data = JSON.parse(body);
-	new func(data);
-	body = JSON.stringify(data);
-}
+const methodHandlers = {
+	removeCards,
+	removeTimeLine,
+	removeHome,
+	itemExtendHandler,
+	removeVideoRemind,
+	removeCheckin,
+	removeMediaHomelist,
+	removeComments,
+	containerHandler,
+	userHandler,
+	nextVideoHandler,
+	tabSkinHandler,
+	skinPreviewHandler,
+	removeSearchMain,
+	removeSearch,
+	removeMsgAd,
+	removePage,
+	topicHandler,
+	removeMain,
+	removeRepost,
+};
 
-$.done({ body });
+(function runWeiboMain() {
+	try {
+		const original = typeof $response !== 'undefined' ? $response.body : null;
+		const url = typeof $request !== 'undefined' && typeof $request.url === 'string' ? $request.url : '';
+		if (typeof original !== 'string' || !original || !url) {
+			return $.done({});
+		}
+		const method = getModifyMethod(url);
+		if (!method) {
+			return $.done({ body: original });
+		}
+		const func = methodHandlers[method];
+		if (typeof func !== 'function') {
+			return $.done({ body: original });
+		}
+		log(method);
+		const data = JSON.parse(original);
+		if (!data || typeof data !== 'object') {
+			return $.done({});
+		}
+		func(data);
+		const out = JSON.stringify(data);
+		return $.done(out === original ? {} : { body: out });
+	} catch (err) {
+		log('weibo_main fail-open: ' + err);
+		return $.done({});
+	}
+})();

@@ -36,7 +36,16 @@
         if (!depth) { ranges.push([start, tags.lastIndex]); start = -1; }
       }
     }
-    for (const [from, to] of ranges.reverse()) body = body.slice(0, from) + body.slice(to);
+    if (ranges.length) {
+      const chunks = [];
+      let cursor = 0;
+      for (const [from, to] of ranges) {
+        chunks.push(body.slice(cursor, from));
+        cursor = to;
+      }
+      chunks.push(body.slice(cursor));
+      body = chunks.join("");
+    }
     // Prefix selectors survive CSS-module hash changes and cover hydration.
     // Reuse an existing nonce where available; keep the site's CSP unchanged.
     if ((recognized || /<(?:html|head|body)\b/i.test(body)) && !/\bid=["']ukix-pickup-adblock["']/i.test(body)) {

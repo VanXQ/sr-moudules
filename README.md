@@ -6,7 +6,7 @@
 
 ## 安装
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（dev 分支，第八阶段最新版）：
+Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（dev 分支，第十一阶段最新版）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
@@ -14,28 +14,28 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanu
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-合集（兼容件，去重后，3,887 行）：
+合集（推荐直接装这一条，3,910 行）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
 ```
 
-### 当前使用形态（2026-12-10，第十阶段）
+### 当前使用形态（2026-12-14，第十一阶段）
 
-- **目前只用合集**：dev 分支去重后 3,887 行版已装机试用；拆分三模块暂不上机（2026-12-10 定）。合集与三模块是同一内容，二选一，**不要同时启用**（规则与脚本会跑两遍）。
+- **目前只用合集**：dev 分支第十一阶段版（3,910 行；已合入 iPhone 真机美团/开屏反馈修复、27 条多源交叉验证广告/HTTPDNS 规则、95/95 fail-open 加固、拼多多线性优化、script-path 分支对齐）；拆分三模块与合集完全等价，二选一，**不要同时启用**（规则与脚本会跑两遍）。
 - 想试拆分形态时：先停用/删除合集，再按 Base → AppCleanup → YouTube 的顺序依次添加。
 
-仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八阶段的去重与拆分。
+仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八至十一阶段优化。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| `Van-Base.sgmodule` | 基础模块（3,047 行，约 175 KB）：通用广告域名/平台过滤 + 开屏/通用 URL Rewrite + [Header Rewrite] 1 条 + Map Local 5 条 + MITM 749 |
-| `Van-AppCleanup.sgmodule` | App 净化模块（821 行，约 75 KB）：10 个 App 的专项净化（Script 21、Body Rewrite 50、Map Local 106）+ MITM 124 |
+| `Van-Base.sgmodule` | 基础模块（3,073 行，约 176 KB）：通用广告域名/HTTPDNS/平台过滤 + 开屏/通用 URL Rewrite + [Header Rewrite] 1 条 + Map Local 5 条 + MITM 749 |
+| `Van-AppCleanup.sgmodule` | App 净化模块（818 行，约 75 KB）：10 个 App 的专项净化（Script 21、Body Rewrite 50、Map Local 106）+ MITM 122 |
 | `Van-YouTube.sgmodule` | YouTube 模块（47 行，约 3 KB）：油管 24 条 Rule + 3 条 URL Rewrite + 3 条 Script + MITM 2 |
-| `Van-ADBlock.sgmodule` | 合并模块（3,887 行，约 252 KB）：三模块的并集，兼容件 |
-| `scripts/` | 全部 9 个 `.js`，模块里的 script-path 全部指向这里 |
+| `Van-ADBlock.sgmodule` | 合并模块（3,910 行，约 253 KB）：三模块的并集，推荐单条订阅 |
+| `scripts/` | 全部 9 个 `.js`（95/95 fail-open 通过），模块里的 script-path 全部指向本分支 `scripts/` |
 | `README.md` | 本文件 |
 
 ## 覆盖表（v1）

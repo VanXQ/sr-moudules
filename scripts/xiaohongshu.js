@@ -332,7 +332,7 @@
         obj.data = {};
       }
     } else if (url.includes("/v6/homefeed")) {
-      if (obj?.data?.length > 0) {
+      if (Array.isArray(obj?.data) && obj.data.length > 0) {
         // 信息流广告
         let newItems = [];
         for (let item of obj.data) {
