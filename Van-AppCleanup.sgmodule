@@ -415,11 +415,9 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/aweme\.snssdk\.com\/aweme\/v1\/screen\/ad\/?(?:\?[^#]*)?$ - reject-200
 ^https?:\/\/.+\.(amemv|snssdk)\.com\/aweme\/v\d\/(splash|ad\/splash)\/?(?:\?[^#]*)?$ - reject-200
 ^https?:\/\/peisongapi\.meituan\.com\/client\/getInitiateImage - reject-200
-^https?:\/\/img\.meituan\.net\/(adunion|display|midas)\/\w+\.(gif|jpg|jpg\.webp)$ - reject-200
 ^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) - reject-200
 ^https?:\/\/p\d\.meituan\.net\/(bizad|wmbanner)\/\w+\.jpg - reject-200
 ^https?:\/\/p\d\.meituan\.net\/movie\/\w+\.jpg\?(?:[^#?&]+&)*may_covertWebp - reject-200
-^https?:\/\/img\.meituan\.net\/(bizad|brandCpt)\/\w+\.(png|jpg) - reject-200
 ^https?:\/\/.*\.meituan\.com\/api\/v\d\/(openscreen\?(?:[^#?&]+&)*ad|appstatus\?(?:[^#?&]+&)*ad|startpicture) - reject-200
 ^http:\/\/s3plus\.meituan\.net\/.*\/brandcpt-vedio\/.*\?(?:[^#?&]+&)*time - reject-200
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.mos\.app\.homepage\.launch - reject-200
@@ -451,7 +449,6 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif - reject-img
 ^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif - reject-img
 ^https?:\/\/p\.meituan\.com\/api\/privacy\/config - reject
-^https?:\/\/ossgw.alicdn.com\/creatives-assets\/image\/ - reject-200
 ^https?:\/\/omgup[0-9]{1}\.xiaojukeji\.com\/api - reject-200
 ^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction - reject
 ^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?>indexopsmodules|loadsplashconfig) - reject
@@ -472,12 +469,8 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/hot\/hours_spotlight - reject-dict
 ^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/ad\/weibointl\? - reject-dict
 ^https?:\/\/m?api\.weibo\.c(n|om)\/\d/push/daily - reject-dict
-^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp - reject-img
-^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg - reject-img
 ^https?:\/\/images\.pinduoduo\.com\/marketing\_api - reject-200
 ^https?:\/\/hd\.xiaojukeji\.com\/d - reject-dict
-^https?:\/\/gw\.alicdn\.com\/mt\/ - reject
-^https?:\/\/gw\.alicdn\.com\/imgextra\/\w{2}\/[\w!]+-\d-tps-\d{3}-\d{4}\.(jpg|png)$ - reject
 ^https?:\/\/gurd\.snssdk\.com\/src\/server\/v3\/package - reject
 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get) - reject-dict
 ^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/surprisebox\/(get_style|open|submit_action) - reject-dict
@@ -596,12 +589,9 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?://acs\.m\.taobao\.com/gw/mtop\.damai\.wireless\.home\.welcome/ - reject-200
 ^https?://[\w-]+\.snssdk\.com/motor/operation/activity/display/config/V2/ - reject
 ^https?://[\w-]+\.(amemv|musical|snssdk|tiktokv)\.(com|ly)/(api|motor)/ad/ - reject
-^https?://(www.)?taobao\.com/ https://taobao.com/ 302
-^https?://(www.)?jd\.com/ https://www.jd.com/ 302
 ^https?://(gw|heic)\.alicdn\.com/imgextra/\w{2}/[\w!]+-\d-tps-\d{3,4}-\d{4}\.jpg_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q\d0\.jpg_\.(heic|webp)$ - reject-200
 ^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\? - reject-dict
 ^https:\/\/sf\d+-fe-tos\.pglstatp-toutiao\.com\/obj\/ad-pattern\/ - reject
-^https:\/\/heic\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920)\.(jp|pn)g_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0 - reject-dict
 ^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad - reject-dict
 ^https:\/\/ether-pack\.pangolin-sdk-toutiao\.com\/union\/endcard\/ - reject
 ^https:\/\/dudian-oss\.oss-cn-shenzhen\.aliyuncs\.com\/dlabel\/1\/startpage - reject
@@ -807,4 +797,4 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 (?i)^https:\/\/energy\.xiaojukeji\.com\/station-api\/search\/preWords$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% *.api.weibo.*, *.cainiao.com, *.dianping.com, *.didapinche.com, *.pangolin-sdk-toutiao.*, *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com, *.weibo.cn, *.weibo.com, *.xiaohongshu.com, acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, ads-img-al.xhscdn.com, amdc.m.taobao.com, api-access.pangolin-sdk-toutiao-b.com, api-access.pangolin-sdk-toutiao.*com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.*, api.weibo.cn, api.yangkeduo.com, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, boot.biz.weibo.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dns.jd.com, dsp-x.jd.com, dsp.toutiao.com, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, ether-pack.pangolin-sdk-toutiao.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, gw.alicdn.com, hd.xiaojukeji.com, heic.alicdn.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, images.pinduoduo.com, img.alicdn.com, img.meituan.net, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, ma-adx.ctrip.com, mall.meituan.com, manga.bilibili.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, ossgw.alicdn.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, pt-starimg.didistatic.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, sf*-fe-tos.pglstatp-toutiao.com, sf3-be-pack.pglstatp-toutiao.com, sf3-fe-tos.pglstatp-toutiao.com, so.xiaohongshu.com, t-dsp.pinduoduo.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, webcast-open.douyin.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
+hostname = %APPEND% acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, amdc.m.taobao.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.cn, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, card.weibo.com, catdot.dianping.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, mall.meituan.com, manga.bilibili.com, mapi.dianping.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, so.xiaohongshu.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
