@@ -13,7 +13,6 @@ DOMAIN-SUFFIX,wbclick.mobile.sina.cn,REJECT
 DOMAIN-SUFFIX,wbapp.mobile.sina.cn,REJECT
 DOMAIN-SUFFIX,wapwbclick.mobile.sina.cn,REJECT
 DOMAIN-SUFFIX,w.m.taobao.com,REJECT
-DOMAIN-SUFFIX,video-cn.snssdk.com,REJECT
 DOMAIN-SUFFIX,unitacs.m.taobao.com,REJECT
 DOMAIN-SUFFIX,u1.img.mobile.sina.cn,REJECT
 DOMAIN-SUFFIX,tunion-api.m.taobao.com,REJECT
@@ -151,17 +150,12 @@ DOMAIN-KEYWORD,adshare.toutiao.com,REJECT
 DOMAIN-KEYWORD,adash.man.aliyuncs.com,REJECT
 DOMAIN-KEYWORD,a3.pstatp.com,REJECT
 DOMAIN,ug-sinfonlinea.bytedance.com,REJECT
-DOMAIN,tnc3-alisc1.snssdk.com,REJECT
-DOMAIN,tnc3-aliec2.snssdk.com,REJECT
 DOMAIN,tbm.snssdk.com,REJECT
 DOMAIN,t-ads.xiaohongshu.com,REJECT
 DOMAIN,ssp-partner.alibaba.com,REJECT
-DOMAIN,security-lq.snssdk.com,REJECT
 DOMAIN,o2o-ad-log-gateway.alibaba.com,REJECT
 DOMAIN,mercury-sdk.snssdk.com,REJECT
 DOMAIN,mcs.snssdk.com,REJECT
-DOMAIN,is-lq.snssdk.com,REJECT
-DOMAIN,i-lq.snssdk.com,REJECT
 DOMAIN,httpdns.alicdn.com,REJECT
 DOMAIN,gecko-pangle-lf.snssdk.com,REJECT
 DOMAIN,dns.jd.com,REJECT
@@ -179,23 +173,14 @@ DOMAIN,gwp.xiaojukeji.com,REJECT
 DOMAIN,gwpgz.diditaxi.com.cn,REJECT
 DOMAIN,adtrack.xiaojukeji.com,REJECT
 DOMAIN,webcast-open.douyin.com,REJECT
-DOMAIN,effect.snssdk.com,REJECT
-DOMAIN,i.snssdk.com,REJECT
-DOMAIN,is.snssdk.com,REJECT
-DOMAIN,security.snssdk.com,REJECT
 DOMAIN,vas.snssdk.com,REJECT
 DOMAIN,abtest3-misc.zijieapi.com,REJECT
 DOMAIN,ads3-normal.zijieapi.com,REJECT
 DOMAIN,ads5-normal.zijieapi.com,REJECT
 DOMAIN,feedback-c.zijieapi.com,REJECT
-DOMAIN,gecko3.zijieapi.com,REJECT
-DOMAIN,gecko5.zijieapi.com,REJECT
 DOMAIN,ma.zijieapi.com,REJECT
 DOMAIN,minigame3-normal.zijieapi.com,REJECT
 DOMAIN,minigame5-normal.zijieapi.com,REJECT
-DOMAIN,mssdk.zijieapi.com,REJECT
-DOMAIN,timon.zijieapi.com,REJECT
-DOMAIN,vcs.zijieapi.com,REJECT
 DOMAIN,images.pinduoduo.com,REJECT
 DOMAIN,qh-material.taobao.com,REJECT
 AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,QUIC)),REJECT
@@ -213,20 +198,33 @@ DOMAIN,ta-a.pinduoduo.com,REJECT
 DOMAIN,meta.pinduoduo.com,REJECT
 DOMAIN,apm-a.pinduoduo.com,REJECT
 AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,xiaohongshu.com)),REJECT
-# Phase 11b (2026-12-14): 阻断淘宝/微博/抖音核心开屏与接口域名 QUIC (HTTP/3)，强制回退 TCP 使 MITM/脚本生效
+# Phase 11b/11c (2026-12-14): 阻断淘宝/微博核心开屏与接口域名 QUIC (HTTP/3)，强制回退 TCP 使 MITM/脚本生效
 AND,((PROTOCOL,QUIC),(DOMAIN,guide-acs.m.taobao.com)),REJECT-NO-DROP
 AND,((PROTOCOL,QUIC),(DOMAIN,acs.m.taobao.com)),REJECT-NO-DROP
 AND,((PROTOCOL,QUIC),(DOMAIN,poplayer.template.alibaba.com)),REJECT-NO-DROP
 AND,((PROTOCOL,QUIC),(DOMAIN,amdc.m.taobao.com)),REJECT-NO-DROP
 AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,uve.weibo.com)),REJECT-NO-DROP
 AND,((PROTOCOL,QUIC),(DOMAIN,api.weibo.cn)),REJECT-NO-DROP
-AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,snssdk.com)),REJECT-NO-DROP
-AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,amemv.com)),REJECT-NO-DROP
-AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,zijieapi.com)),REJECT-NO-DROP
 DOMAIN,adashx.m.taobao.com,REJECT
 DOMAIN,ossgw.alicdn.com,REJECT
 DOMAIN,hudong.alicdn.com,REJECT
 DOMAIN,ut.taobao.com,REJECT
+# Phase 11c (2026-12-14): 微博开屏图片/视频 CDN 与广告统计前置拦截（位于 uve.weibo.com DIRECT 之前）
+DOMAIN-SUFFIX,adimg.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,fastimage.uve.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,click.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,ad.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com.cn,REJECT
+# Phase 11c (2026-12-14): 抖音纯广告/广告签名素材域名精确拦截（零 MITM 开销）
+AND,((DOMAIN-KEYWORD,ads),(DOMAIN-KEYWORD,normal),(DOMAIN-SUFFIX,zijieapi.com)),REJECT
+AND,((DOMAIN-KEYWORD,-ad-sign),(DOMAIN-SUFFIX,byteimg.com)),REJECT
+AND,((DOMAIN-KEYWORD,ad-sign),(DOMAIN-SUFFIX,douyinpic.com)),REJECT
+AND,((DOMAIN-KEYWORD,pangolin),(DOMAIN-SUFFIX,sgsnssdk.com)),REJECT
 DOMAIN-SUFFIX,uve.weibo.com,DIRECT
 DOMAIN,huodong.weibo.cn,REJECT
 DOMAIN-SUFFIX,biz.weibo.com,REJECT
@@ -270,11 +268,6 @@ DOMAIN,orbit.jd.com,REJECT
 DOMAIN,pangolin-sdk-toutiao-b.com,REJECT
 DOMAIN,skdisplay.jd.com,REJECT
 DOMAIN,t-dsp.pinduoduo.com,REJECT
-DOMAIN,tnc0-bjlgy.zijieapi.com,REJECT
-DOMAIN,tnc3-aliec2.bytedance.com,REJECT
-DOMAIN,tnc3-alisc1.bytedance.com,REJECT
-DOMAIN,tnc3-bjlgy.bytedance.com,REJECT
-DOMAIN,tnc3-bjlgy.snssdk.com,REJECT
 DOMAIN,umengacs.m.taobao.com,REJECT
 DOMAIN,umengjmacs.m.taobao.com,REJECT
 DOMAIN,union-record.oss-cn-zhangjiakou.aliyuncs.com,REJECT
@@ -353,7 +346,6 @@ DOMAIN-SUFFIX,mixers.sina.cn,REJECT
 DOMAIN-SUFFIX,mllog.jd.com,REJECT
 DOMAIN-SUFFIX,mon.snssdk.com,REJECT
 DOMAIN-SUFFIX,mon.zijieapi.com,REJECT
-DOMAIN-SUFFIX,mssdk-bu.bytedance.com,REJECT
 DOMAIN-SUFFIX,omgup.xiaojukeji.com,REJECT
 DOMAIN-SUFFIX,omgup1.xiaojukeji.com,REJECT
 DOMAIN-SUFFIX,os-mon.snssdk.com,REJECT
@@ -387,8 +379,6 @@ DOMAIN-SUFFIX,simaba.taobao.com,REJECT
 DOMAIN-SUFFIX,stat.m.jd.com,REJECT
 DOMAIN-SUFFIX,static.diditaxi.com.cn,REJECT
 DOMAIN-SUFFIX,taiji.sina.cn,REJECT
-DOMAIN-SUFFIX,tnc3-aliec1.zijieapi.com,REJECT
-DOMAIN-SUFFIX,tnc3-aliec2.zijieapi.com,REJECT
 DOMAIN-SUFFIX,toblog.snssdk.com,REJECT
 DOMAIN-SUFFIX,toutiao-frontier.snssdk.com,REJECT
 DOMAIN-SUFFIX,tsearch.snssdk.com,REJECT
@@ -458,8 +448,6 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/router-app-api\.jdcloud\.com\/v\d\/board\/routerAppSplash - reject-200
 ^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement - reject-dict
 ^https?:\/\/pt-starimg\.didistatic\.com\/static\/starimg\/node\/.*.(jpg|png|gif) - reject-200
-^https?:\/\/pb\d\.pstatp.com\/origin - reject
-^https?:\/\/p\d\.pstatp.com\/origin - reject
 ^https?:\/\/p\d\.meituan\.net\/travelcube\/(?!c129a661)\w+\.gif - reject-img
 ^https?:\/\/p\d\.meituan\.net\/nrpresourcevenus\/\w+\.gif - reject-img
 ^https?:\/\/p\.meituan\.com\/api\/privacy\/config - reject
@@ -514,7 +502,7 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/cdb\.meituan\.com\/marketing\/source\/getPageSlotList - reject-dict
 ^https?:\/\/catfront\.dianping\.com\/api\/metric\?(?:[^#?&]+&)*v=\d&p=rn_gcbu_mrn-joy-poidetail - reject
 ^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack - reject
-^https?:\/\/boot.*weibo\.com\/v\d\/ad\/realtime - reject-200
+^https?:\/\/boot.*weibo\.com\/v\d\/ad\/realtime - reject-dict
 ^https?:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict
 ^https?:\/\/api\.weibo\.cn\/\d\/statuses\/container_positive - reject-200
 ^https?:\/\/api\.weibo\.cn\/\d\/push\/info - reject-200
@@ -580,15 +568,11 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/.+\.byteimg\.com\/web\.business\.image - reject
 ^https?:\/\/.+\.byteimg\.com\/ad-app-package - reject
 ^https?:\/\/.+\.byteimg.com/tos-cn-i-1yzifmftcy\/(.+)-jpeg\.jpeg - reject
-^https?:\/\/.+\.amemv\.com\/.+stats - reject-img
-^https?:\/\/.+\.amemv\.com\/.+report - reject-img
-^https?:\/\/.+\.amemv\.com\/.+app_log - reject-img
 ^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-pattern\/renderer - reject
 ^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/web\.business\.image\/.+ - reject
 ^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/(ad-app-package|ad)\/.+ - reject
 ^https?:\/\/.+\.(amemv|musical|snssdk|tiktokv)\.com\/(api|motor)\/ad\/ - reject-200
 ^https?:\/\/.*\.pglstatp-toutiao\.com\/.*ad.* - reject
-^https?:\/\/(preload-click|preload-impression)\.uve\.weibo\.com\/(interface\/wbpullad\/wbpullad_click\.php|wbapplua\/get_wbpullad_log\.lua) - reject
 ^https?:\/\/(gw|img)\.alicdn\.com\/imgextra\/.+\/[\w!]+\d+-\d+-.+-\b([8-9]\d{2,}|[1-9]\d{3,})\b-\b([5-9]\d{2,}|[1-9]\d{3,})\b - reject-dict
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.ad.expose - reject-200
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads - reject-200
@@ -616,7 +600,6 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?://(www.)?jd\.com/ https://www.jd.com/ 302
 ^https?://(gw|heic)\.alicdn\.com/imgextra/\w{2}/[\w!]+-\d-tps-\d{3,4}-\d{4}\.jpg_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q\d0\.jpg_\.(heic|webp)$ - reject-200
 ^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\? - reject-dict
-^https:\/\/tnc.*zijieapi\.com\/get_domains - reject-200
 ^https:\/\/sf\d+-fe-tos\.pglstatp-toutiao\.com\/obj\/ad-pattern\/ - reject
 ^https:\/\/heic\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920)\.(jp|pn)g_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0 - reject-dict
 ^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad - reject-dict
@@ -712,7 +695,7 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 移除视频水印 = type=http-response, pattern=(?i)^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v4\/note\/videofeed|v10\/note\/video\/save)\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
 # ---- 微博 ----
 微博去广告=type=http-response,pattern=^https?://m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(unread_hot_timeline|extend|video_mixtimeline)|profile/(me|statuses)|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|\!/live/media_homelist|comments/build_comments|container/get_item|search/(finder|container_timeline|container_discover)),requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_main.js,max-size=2097152,timeout=5
-微博去广告1=type=http-response,pattern=^https?://(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua|/preload/get_ad),requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_launch.js,max-size=2097152,timeout=5
+微博去广告1=type=http-response,pattern=^https?:\/\/(sdkapp|wbapp|bootpreload)\.uve\.weibo\.com\/(interface\/sdk\/sdkad\.php|wbapplua\/wbpullad\.lua|preload\/get_ad|v[1-3]\/ad\/preload(?:\?|$)),requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_launch.js,max-size=2097152,timeout=5
 微博去广告2=type=http-response,pattern=^https://api.weibo.cn/2/!/client/light_skin,requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_main.js,max-size=2097152,timeout=5
 微博去广告3=type=http-response,pattern=^https://new.vip.weibo.cn/littleskin/preview,requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_main.js,max-size=2097152,timeout=5
 
@@ -791,7 +774,6 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.tmall\.campus\.ai\.agent\.assistant\.settings\.get\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.tmall\.campus\.guide\.delivering\.recall\.general\.data\.query\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.tmall\.campus\.guide\.app\.home\.pop\.get\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload(?:\?[^#]*)?$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/api\.weibo\.cn\/2\/cardlist\?(?:[^#?&]+&)*v_f=2 data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/api\.weibo\.cn\/2\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?(?:[^#?&]+&)*a=get_searching_info data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -825,4 +807,4 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 (?i)^https:\/\/energy\.xiaojukeji\.com\/station-api\/search\/preWords$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% *.amemv.com, *.api.weibo.*, *.cainiao.com, *.dianping.com, *.didapinche.com, *.pangolin-sdk-toutiao.*, *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com, *.pstatp.com, *.snssdk.com, *.weibo.cn, *.weibo.com, *.xiaohongshu.com, acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, ads-img-al.xhscdn.com, amdc.m.taobao.com, amemv.com, api-access.pangolin-sdk-toutiao-b.com, api-access.pangolin-sdk-toutiao.*com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.*, api.weibo.cn, api.yangkeduo.com, api5-normal-m.amemv.com, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, boot.biz.weibo.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dns.jd.com, dsp-x.jd.com, dsp.toutiao.com, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, ether-pack.pangolin-sdk-toutiao.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, gurd.snssdk.com, gw.alicdn.com, hd.xiaojukeji.com, heic.alicdn.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, i-lq.snssdk.com, images.pinduoduo.com, img.alicdn.com, img.meituan.net, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, ma-adx.ctrip.com, mall.meituan.com, manga.bilibili.com, mapi.weibo.com, musical.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, ossgw.alicdn.com, p*.pstatp.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, pt-starimg.didistatic.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, sf*-fe-tos.pglstatp-toutiao.com, sf3-be-pack.pglstatp-toutiao.com, sf3-fe-tos.pglstatp-toutiao.com, snssdk.com, so.xiaohongshu.com, t-dsp.pinduoduo.com, tiktokv.com, tnc*-*.zijieapi.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, webcast-open.douyin.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
+hostname = %APPEND% *.api.weibo.*, *.cainiao.com, *.dianping.com, *.didapinche.com, *.pangolin-sdk-toutiao.*, *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com, *.weibo.cn, *.weibo.com, *.xiaohongshu.com, acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, ads-img-al.xhscdn.com, amdc.m.taobao.com, api-access.pangolin-sdk-toutiao-b.com, api-access.pangolin-sdk-toutiao.*com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.*, api.weibo.cn, api.yangkeduo.com, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, boot.biz.weibo.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dns.jd.com, dsp-x.jd.com, dsp.toutiao.com, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, ether-pack.pangolin-sdk-toutiao.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, gw.alicdn.com, hd.xiaojukeji.com, heic.alicdn.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, images.pinduoduo.com, img.alicdn.com, img.meituan.net, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, ma-adx.ctrip.com, mall.meituan.com, manga.bilibili.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, ossgw.alicdn.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, pt-starimg.didistatic.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, sf*-fe-tos.pglstatp-toutiao.com, sf3-be-pack.pglstatp-toutiao.com, sf3-fe-tos.pglstatp-toutiao.com, so.xiaohongshu.com, t-dsp.pinduoduo.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, webcast-open.douyin.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com

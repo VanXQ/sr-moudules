@@ -9,6 +9,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from urllib.parse import urlsplit
 
+
 def sections(path):
     parsed = defaultdict(list)
     section = None
@@ -19,24 +20,63 @@ def sections(path):
             parsed[section].append(line)
     return parsed
 
-def matches(url, parsed):
+
+def match_atom(host, kind, value):
+    if kind == "DOMAIN":
+        return host == value
+    if kind == "DOMAIN-SUFFIX":
+        return host == value or host.endswith("." + value)
+    if kind == "DOMAIN-KEYWORD":
+        return value in host
+    return False
+
+
+def match_rule_line(host, line):
+    if line.startswith("AND,(("):
+        m = re.fullmatch(r"AND,\((.+)\),([A-Z0-9-]+)", line)
+        if not m or not m.group(2).startswith("REJECT"):
+            return False
+        atoms = re.findall(r"\(([^()]+)\)", m.group(1))
+        if not atoms or any("(" in x for x in atoms):
+            return False
+        # Skip nested OR/non-host AND rules
+        if "OR,(" in m.group(1):
+            return False
+        for atom in atoms:
+            parts = [p.strip() for p in atom.split(",")]
+            if len(parts) < 2 or parts[0] not in ("DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD"):
+                return False
+            if not match_atom(host, parts[0], parts[1]):
+                return False
+        return True
+    rule = line.split(",")
+    if len(rule) < 3 or not rule[2].startswith("REJECT"):
+        return False
+    return match_atom(host, rule[0], rule[1])
+
+
+def block_matches(url, parsed):
     host = urlsplit(url).hostname
-    rule_matches = []
+    hits = []
     for line in parsed["Rule"]:
-        rule = line.split(",")
-        if len(rule) < 3 or not rule[2].startswith("REJECT"):
-            continue
-        kind, value = rule[:2]
-        if (kind == "DOMAIN" and host == value
-            or kind == "DOMAIN-SUFFIX" and (host == value or host.endswith("." + value))
-            or kind == "DOMAIN-KEYWORD" and value in host):
-            rule_matches.append(line)
+        if match_rule_line(host, line):
+            hits.append(line)
     for section in ("URL Rewrite", "Map Local"):
         for line in parsed[section]:
             pattern = line.split(maxsplit=1)[0]
             if re.search(pattern, url):
-                rule_matches.append(line)
-    return rule_matches
+                hits.append(line)
+    return hits
+
+
+def script_matches(url, parsed):
+    hits = []
+    for line in parsed["Script"]:
+        m = re.search(r"pattern=([^,\s]+)", line)
+        if m and re.search(m.group(1), url):
+            hits.append(line)
+    return hits
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,11 +89,14 @@ allow = [
     "https://wmapi.meituan.com/api/v7/loadInfo?scene=home",
     "https://mpay.meituan.com/resource/ptp/pages/qdb-user-agreement.html",
     "https://i.meituan.com/awp/hfe/block/example/index.html",
-    "https://aweme.snssdk.com/aweme/v1/feed/",
     "https://aweme.snssdk.com/aweme/v1/screen/ad/other-feature",
     "https://m.ctrip.com/restapi/soa2/13916/json/getAdsListSettings",
     "https://m.ctrip.com/restapi/soa2/13916/json/getOrder",
     "https://bootpreload.uve.weibo.com/v2/ad/preloadSettings?fixture=1",
+    "https://tnc3-alisc1.snssdk.com/get_domains/v5/",
+    "https://vcs.zijieapi.com/config",
+    "https://mssdk.zijieapi.com/v1/check",
+    "https://p3-dy.byteimg.com/img/normal-cover.jpg",
 ]
 block = [
     "https://s3plus.meituan.net/v1/mss_example/brandcpt-vedio/launch.zip",
@@ -61,34 +104,83 @@ block = [
     "https://wmapi.meituan.com/api/v7/startpicture?fixture=1",
     "https://aweme.snssdk.com/aweme/v1/screen/ad/",
     "https://aweme.snssdk.com/aweme/v1/screen/ad/?fixture=1",
-    "https://bootpreload.uve.weibo.com/v1/ad/preload",
-    "https://bootpreload.uve.weibo.com/v1/ad/preload?fixture=1",
-    "https://bootpreload.uve.weibo.com/v2/ad/preload?fixture=1",
+    "https://bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1",
+    "https://adimg.uve.weibo.com/splash.jpg",
+    "https://fastimage.uve.weibo.com/splash.jpg",
+    "https://adpinpai.video.weibocdn.com/splash.mp4",
+    "https://ads5-normal-c-hl.zijieapi.com/api/ad/get",
+    "https://p26-ad-sign.byteimg.com/tos-cn-i-xxx/ad.jpg",
     "https://m.ctrip.com/restapi/soa2/13916/json/getAdsList?fixture=1",
     "https://m.ctrip.com/restapi/soa2/13916/scjson/tripAds",
     "https://m.ctrip.com/restapi/soa2/13916/json/tripAds",
 ]
+# URLs that MUST reach a [Script] (and MUST NOT be shadowed by Rule REJECT / URL Rewrite / Map Local)
+script_intercept = [
+    "https://aweme.snssdk.com/aweme/v1/feed/",
+    "https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.splash.awesome.get/1.0/",
+    "https://bootpreload.uve.weibo.com/v1/ad/preload",
+    "https://bootpreload.uve.weibo.com/v1/ad/preload?fixture=1",
+    "https://bootpreload.uve.weibo.com/v2/ad/preload?fixture=1",
+    "https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php?a=1",
+    "https://wbapp.uve.weibo.com/wbapplua/wbpullad.lua?a=1",
+    "https://wbapp.uve.weibo.com/preload/get_ad?a=1",
+]
+
 modules = {n: sections(ROOT / f"Van-{n}.sgmodule") for n in ("ADBlock", "Base", "AppCleanup", "YouTube")}
 failed = 0
+total = 0
 for app in ("ADBlock", "AppCleanup"):
     parsed = modules[app]
-    for expected, urls in ((False, allow),(True, block)):
-        for url in urls:
-            actual = matches(url, parsed)
-            if bool(actual) != expected:
-                print(f"{app}: {url}, expected block={expected}, matches={actual}")
-                failed += 1
+    for url in allow:
+        total += 1
+        b = block_matches(url, parsed)
+        s = script_matches(url, parsed)
+        if b or s:
+            print(f"{app}: {url}, expected allow, got block={b}, script={s}")
+            failed += 1
+    for url in block:
+        total += 1
+        b = block_matches(url, parsed)
+        if not b:
+            print(f"{app}: {url}, expected block=True, got []")
+            failed += 1
+    for url in script_intercept:
+        total += 1
+        b = block_matches(url, parsed)
+        s = script_matches(url, parsed)
+        if b or not s:
+            print(f"{app}: {url}, expected script only (no block shadow), got block={b}, script={s}")
+            failed += 1
+
 for name in ("Rule", "URL Rewrite", "Header Rewrite", "Body Rewrite", "Script", "Map Local"):
-    union = sum((Counter(modules[m][name]) for m in ("Base","AppCleanup","YouTube")), Counter())
+    union = sum((Counter(modules[m][name]) for m in ("Base", "AppCleanup", "YouTube")), Counter())
     assert Counter(modules["ADBlock"][name]) == union, name
+
+
 def hosts(parsed):
-    return {host.strip() for line in parsed["MITM"] for host in line.split("%APPEND%",1)[1].split(",")}
+    return {host.strip() for line in parsed["MITM"] for host in line.split("%APPEND%", 1)[1].split(",")}
+
+
 all_hosts = hosts(modules["ADBlock"])
-for hostname in ("awp-assets.meituan.net", "portal-portm.meituan.com", "mpay.meituan.com"):
+for hostname in (
+    "awp-assets.meituan.net",
+    "portal-portm.meituan.com",
+    "mpay.meituan.com",
+    "api5-normal-c-hl.amemv.com",
+    "v1-cold.snssdk.com",
+    "p3.pstatp.com",
+):
     assert not any(fnmatchcase(hostname, pattern) for pattern in all_hosts), hostname
-for hostname in ("aweme.snssdk.com", "bootpreload.uve.weibo.com", "m.ctrip.com"):
+for hostname in (
+    "aweme.snssdk.com",
+    "bootpreload.uve.weibo.com",
+    "bootrealtime.uve.weibo.com",
+    "sdkapp.uve.weibo.com",
+    "wbapp.uve.weibo.com",
+    "m.ctrip.com",
+):
     assert hostname in all_hosts, hostname
-parts = [hosts(modules[m]) for m in ("Base","AppCleanup","YouTube")]
-assert set.union(*parts) == all_hosts and sum(map(len,parts)) == len(all_hosts)
-print(f"{2*(len(allow)+len(block))-failed}/{2*(len(allow)+len(block))} URL cases matched expectations; {len(all_hosts)} MITM entries; section equivalence verified")
+parts = [hosts(modules[m]) for m in ("Base", "AppCleanup", "YouTube")]
+assert set.union(*parts) == all_hosts and sum(map(len, parts)) == len(all_hosts)
+print(f"{total - failed}/{total} URL cases matched expectations; {len(all_hosts)} MITM entries; section equivalence verified")
 raise SystemExit(bool(failed))

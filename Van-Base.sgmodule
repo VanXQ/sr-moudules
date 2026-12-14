@@ -1616,10 +1616,6 @@ DOMAIN-SUFFIX,target.ads.jihuoniao.com,REJECT
 DOMAIN-SUFFIX,tdsdk.xdrig.com,REJECT
 DOMAIN-SUFFIX,telecome.cn,REJECT
 DOMAIN-SUFFIX,tk.statisticslinks.com,REJECT
-DOMAIN-SUFFIX,tnc3-aliec1.toutiaoapi.com,REJECT
-DOMAIN-SUFFIX,tnc3-aliec2.toutiaoapi.com,REJECT
-DOMAIN-SUFFIX,tnc3-alisc1.toutiaoapi.com,REJECT
-DOMAIN-SUFFIX,tnc3-bjlgy.toutiaoapi.com,REJECT
 DOMAIN-SUFFIX,tracelog-debug.qquanquan.com,REJECT
 DOMAIN-SUFFIX,tracelog-debug.yunxish.com,REJECT
 DOMAIN-SUFFIX,track.lc.quark.cn,REJECT

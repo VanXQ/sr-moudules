@@ -1,38 +1,168 @@
-//参考@yichahucha 的脚本（Phase 11 fail-open 加固 + preload/get_ad 补全）
+// 微博开屏去广告脚本（Phase 11c: 独立 MIT 实现，完整覆盖 4 个开屏接口 + 2090/2040 时间窗失效 + fail-open）
+//
+// 覆盖接口：
+//   1. sdkapp.uve.weibo.com/interface/sdk/sdkad.php
+//   2. bootpreload.uve.weibo.com/v1|v2|v3/ad/preload
+//   3. wbapp.uve.weibo.com/wbapplua/wbpullad.lua
+//   4. wbapp.uve.weibo.com/preload/get_ad
+//
+// 策略说明：现代微博 iOS 客户端会本地缓存开屏素材；若服务端返回空 {} 或空数组 ads=[]，
+// 客户端会判定拉取失败并继续播放本地旧缓存。将广告条目的展示时间窗推迟至 2040/2090 年
+// 并将时长清零、日展示次数拉满，可让客户端用“永不到期且 0 秒”的记录覆盖本地缓存。
 
-const launchAdUrl1 = '/interface/sdk/sdkad.php';
-const launchAdUrl2 = '/wbapplua/wbpullad.lua';
-const launchAdUrl3 = '/preload/get_ad';
+const FUTURE_TS_START = 3818332800; // 2090-12-31 00:00:00 UTC
+const FUTURE_TS_END = 3818419199;   // 2090-12-31 23:59:59 UTC
+const ONE_YEAR_SEC = 31536000;
 
-function stripSplashFields(data) {
-	if (!data || typeof data !== 'object') return;
-	if (Array.isArray(data.ads)) data.ads = [];
-	if (data.background_delay_display_time) data.background_delay_display_time = 60 * 60 * 24 * 1000;
-	if (Object.prototype.hasOwnProperty.call(data, 'show_push_splash_ad')) data.show_push_splash_ad = false;
-	if (data.cached_ad && Array.isArray(data.cached_ad.ads)) {
-		data.cached_ad.ads = [];
+function isPlainObject(v) {
+	return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function expireSdkAdItem(item) {
+	if (!isPlainObject(item)) return false;
+	item.displaytime = 0;
+	item.displayintervel = ONE_YEAR_SEC;
+	item.allowdaydisplaynum = 0;
+	item.begintime = '2040-01-01 00:00:00';
+	item.endtime = '2040-01-01 23:59:59';
+	return true;
+}
+
+function expirePreloadItem(item) {
+	if (!isPlainObject(item)) return false;
+	item.start_time = FUTURE_TS_START;
+	item.end_time = FUTURE_TS_END;
+	item.daily_display_cnt = 50;
+	item.display_duration = 0;
+	if (Array.isArray(item.creatives)) {
+		for (const c of item.creatives) expirePreloadItem(c);
 	}
-	if (data.data && typeof data.data === 'object') {
-		if (Array.isArray(data.data.ads)) data.data.ads = [];
-		if (data.data.background_delay_display_time) data.data.background_delay_display_time = 60 * 60 * 24 * 1000;
+	return true;
+}
+
+function expireCachedAdItem(item) {
+	if (!isPlainObject(item)) return false;
+	item.show_count = 50;
+	item.duration = 0;
+	item.start_date = FUTURE_TS_START;
+	item.end_date = FUTURE_TS_END;
+	return true;
+}
+
+function handleSdkAd(raw) {
+	// 多行安全匹配（旧版 /\{.*\}/ 遇到换行会匹配失败导致静默漏放）
+	const m = raw.match(/\{[\s\S]*\}/);
+	if (!m) return null;
+	const data = JSON.parse(m[0]);
+	if (!isPlainObject(data)) return null;
+
+	let changed = false;
+	if ('needlocation' in data) {
+		data.needlocation = false;
+		changed = true;
 	}
+	if ('show_push_splash_ad' in data || Array.isArray(data.ads)) {
+		data.show_push_splash_ad = false;
+		changed = true;
+	}
+	if ('background_delay_display_time' in data) {
+		data.background_delay_display_time = ONE_YEAR_SEC;
+		changed = true;
+	}
+	if ('lastAdShow_delay_display_time' in data) {
+		data.lastAdShow_delay_display_time = ONE_YEAR_SEC;
+		changed = true;
+	}
+	if ('realtime_ad_video_stall_time' in data) {
+		data.realtime_ad_video_stall_time = 0;
+		changed = true;
+	}
+	if ('realtime_ad_timeout_duration' in data) {
+		data.realtime_ad_timeout_duration = 0;
+		changed = true;
+	}
+	if (Array.isArray(data.ads)) {
+		for (const item of data.ads) {
+			if (expireSdkAdItem(item)) changed = true;
+		}
+	}
+	return changed ? JSON.stringify(data) + 'OK' : null;
+}
+
+function handleBootPreload(raw) {
+	const data = JSON.parse(raw);
+	if (!isPlainObject(data)) return null;
+
+	let changed = false;
+	if (Array.isArray(data.ads)) {
+		for (const item of data.ads) {
+			if (expirePreloadItem(item)) changed = true;
+		}
+		if (Array.isArray(data.ads.creatives)) {
+			for (const c of data.ads.creatives) {
+				if (expirePreloadItem(c)) changed = true;
+			}
+		}
+	} else if (isPlainObject(data.ads) && Array.isArray(data.ads.creatives)) {
+		for (const c of data.ads.creatives) {
+			if (expirePreloadItem(c)) changed = true;
+		}
+	}
+	if (isPlainObject(data.data) && Array.isArray(data.data.ads)) {
+		for (const item of data.data.ads) {
+			if (expirePreloadItem(item)) changed = true;
+		}
+	}
+	if ('background_delay_display_time' in data) {
+		data.background_delay_display_time = ONE_YEAR_SEC;
+		changed = true;
+	}
+	return changed ? JSON.stringify(data) : null;
+}
+
+function handleWbPullAd(raw) {
+	const data = JSON.parse(raw);
+	if (!isPlainObject(data)) return null;
+
+	let changed = false;
+	if (isPlainObject(data.cached_ad) && Array.isArray(data.cached_ad.ads)) {
+		for (const item of data.cached_ad.ads) {
+			if (expireCachedAdItem(item)) changed = true;
+		}
+	}
+	if (Array.isArray(data.ads)) {
+		for (const item of data.ads) {
+			if (expirePreloadItem(item)) changed = true;
+			expireCachedAdItem(item);
+		}
+	}
+	if (isPlainObject(data.data) && Array.isArray(data.data.ads)) {
+		for (const item of data.data.ads) {
+			if (expirePreloadItem(item)) changed = true;
+			expireCachedAdItem(item);
+		}
+	}
+	if ('show_push_splash_ad' in data) {
+		data.show_push_splash_ad = false;
+		changed = true;
+	}
+	if ('background_delay_display_time' in data) {
+		data.background_delay_display_time = ONE_YEAR_SEC;
+		changed = true;
+	}
+	return changed ? JSON.stringify(data) : null;
 }
 
 function modifyMain(url, raw) {
 	if (typeof raw !== 'string' || !raw || typeof url !== 'string') return null;
-	if (url.indexOf(launchAdUrl1) > -1) {
-		const temp = raw.match(/\{.*\}/);
-		if (!temp) return null;
-		const data = JSON.parse(temp[0]);
-		if (!data || typeof data !== 'object') return null;
-		stripSplashFields(data);
-		return JSON.stringify(data) + 'OK';
+	if (url.indexOf('/interface/sdk/sdkad.php') > -1) {
+		return handleSdkAd(raw);
 	}
-	if (url.indexOf(launchAdUrl2) > -1 || url.indexOf(launchAdUrl3) > -1) {
-		const data = JSON.parse(raw);
-		if (!data || typeof data !== 'object') return null;
-		stripSplashFields(data);
-		return JSON.stringify(data);
+	if (/\/v[1-3]\/ad\/preload(?:\?|$)/.test(url)) {
+		return handleBootPreload(raw);
+	}
+	if (url.indexOf('/wbapplua/wbpullad.lua') > -1 || url.indexOf('/preload/get_ad') > -1) {
+		return handleWbPullAd(raw);
 	}
 	return null;
 }
