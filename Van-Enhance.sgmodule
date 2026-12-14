@@ -1,0 +1,69 @@
+#!name=Van 实用增强
+#!desc=Van 自用实用增强模块：反李鬼/思杰马克丁山寨官网 302 跳真官网（补齐 HTTPS MITM）、知乎/简书/掘金/CSDN/少数派/微博外链拦截页直跳 + 追踪参数清洗、微信拦截外链直开。与 Van 去广告完全解耦、零冲突。
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=功能增强
+
+[URL Rewrite]
+# ---- 反李鬼官网（思杰马克丁等国内山寨代理站 → 真官网，HTTPS 302）----
+^https?:\/\/(www\.)?abbyychina\.com\/ https://www.abbyy.cn/ 302
+^https?:\/\/(www\.)?alienskins\.cn\/ https://exposure.software/ 302
+^https?:\/\/(www\.)?anydeskchina\.cn\/ https://anydesk.com/zhs 302
+^https?:\/\/(www\.)?bartender\.cc\/ https://www.macbartender.com/ 302
+^https?:\/\/(www\.)?(betterzipcn|betterzip)\.(com|net)\/ https://macitbetter.com/ 302
+^https?:\/\/(www\.)?beyondcompare\.cc\/ https://www.scootersoftware.com/ 302
+^https?:\/\/(www\.)?bingdianhuanyuan\.cn\/ https://www.faronics.com/zh-hans/products/deep-freeze 302
+^https?:\/\/(www\.)?chemdraw\.com\.cn\/ https://www.perkinelmer.com.cn/ 302
+^https?:\/\/(www\.)?codesoftchina\.com\/ https://www.teklynx.com/ 302
+^https?:\/\/(www\.)?coreldrawchina\.com\/ https://www.coreldraw.com/cn/ 302
+^https?:\/\/(www\.)?crossoverchina\.com\/ https://www.codeweavers.com/ 302
+^https?:\/\/(www\.)?dongmansoft\.com\/ https://www.udongman.cn/ 302
+^https?:\/\/(www\.)?earmasterchina\.cn\/ https://www.earmaster.com/ 302
+^https?:\/\/(www\.)?easyrecoverychina\.com\/ https://www.ontrack.com/ 302
+^https?:\/\/(www\.)?ediuschina\.com\/ https://www.grassvalley.com/ 302
+^https?:\/\/(www\.)?firefox\.com\.cn\/(download\/)?$ https://www.mozilla.org/zh-CN/firefox/new/ 302
+^https?:\/\/(www\.)?flstudiochina\.com\/ https://www.image-line.com/ 302
+^https?:\/\/(www\.)?folxchina\.cn\/ https://mac.eltima.com/cn/download-manager.html 302
+^https?:\/\/(www\.)?formysql\.com\/ https://www.navicat.com.cn/ 302
+^https?:\/\/(www\.)?guitarpro\.cc\/ https://www.guitar-pro.com/ 302
+^https?:\/\/(www\.)?huishenghuiying\.com\.cn\/ https://www.coreldraw.com/cn/ 302
+^https?:\/\/(www\.)?hypeapp\.cn\/ https://tumult.com/hype/ 302
+^https?:\/\/hypersnap\.mairuan\.com\/ https://www.hyperionics.com/ 302
+^https?:\/\/(www\.)?iconworkshop\.cn\/ https://www.axialis.com/ 302
+^https?:\/\/(www\.)?idmchina\.net\/ https://www.internetdownloadmanager.com/ 302
+^https?:\/\/(www\.)?ign\.xn--fiqs8s\/ https://cn.ign.com/ccpref/us 302
+^https?:\/\/(www\.)?imazingchina\.com\/ https://imazing.com/zh 302
+^https?:\/\/(www\.)?imindmap\.cc\/ https://www.ayoa.com/previously-imindmap/ 302
+^https?:\/\/(www\.)?jihehuaban\.com\.cn\/ https://www.chartwellyorke.com/sketchpad/x24795.html 302
+^https?:\/\/(www\.)?kingdeecn\.cn\/ https://www.kingdee.com/ 302
+^https?:\/\/(www\.)?logoshejishi\.com\/ https://www.sothink.com/product/logo-design-software/ 302
+^https?:\/\/logoshejishi\.mairuan\.com\/ https://www.sothink.com/product/logo-design-software/ 302
+^https?:\/\/(www\.)?luping\.net\.cn\/ https://www.techsmith.com/ 302
+^https?:\/\/(www\.)?mathtype\.cn\/ https://www.dessci.com/ 302
+^https?:\/\/(www\.)?mindmanager\.(cc|cn)\/ https://www.mindjet.com/cn/ 302
+^https?:\/\/(www\.)?mindmapper\.cc\/ https://www.mindmapper.com/ 302
+^https?:\/\/(www\.)?(mycleanmymac|xitongqingli)\.com\/ https://macpaw.com/ 302
+^https?:\/\/(www\.)?nicelabel\.cc\/ https://www.nicelabel.com/zh/ 302
+^https?:\/\/(www\.)?ntfsformac\.cn\/ https://china.paragon-software.com/home-mac/ntfs-for-mac/ 302
+^https?:\/\/(www\.)?ntfsformac\.cc\/ https://www.tuxera.com/products/tuxera-ntfs-for-mac-cn/ 302
+^https?:\/\/(www\.)?officesoftcn\.com\/ https://www.microsoft.com/zh-cn/microsoft-365 302
+^https?:\/\/(www\.)?overturechina\.com\/ https://sonicscores.com/ 302
+^https?:\/\/(www\.)?passwordrecovery\.cn\/ https://cn.elcomsoft.com/aopr.html 302
+^https?:\/\/(www\.)?pdfexpert\.cc\/ https://pdfexpert.com/zh 302
+^https?:\/\/(www\.)?photozoomchina\.com\/ https://www.benvista.com/ 302
+^https?:\/\/(www\.)?shankejingling\.com\/ https://www.sothink.com/product/flashdecompiler/ 302
+^https?:\/\/cn\.ultraiso\.net\/ https://cn.ezbsystems.com/ultraiso/ 302
+^https?:\/\/(www\.)?vegaschina\.cn\/ https://www.vegascreativesoftware.com/ 302
+^https?:\/\/(www\.)?xshellcn\.com\/ https://www.netsarang.com/zh/xshell/ 302
+^https?:\/\/(www\.)?yuanchengxiezuo\.com\/ https://www.teamviewer.com/ 302
+^https?:\/\/(www\.)?zbrushcn\.com\/ https://pixologic.com/ 302
+
+[Script]
+# ---- 外链拦截页自动解码 302 直跳 + B 站分享链接去追踪参数 ----
+外链拦截直跳 = type=http-request,pattern=^https?:\/\/(link\.zhihu\.com\/\?|links\.jianshu\.com\/go\?|www\.jianshu\.com\/go-wild\?|link\.juejin\.cn\/\?|link\.csdn\.net\/\?|sspai\.com\/link\?|weibo\.cn\/sinaurl\?|(?:www|m)\.bilibili\.com\/video\/(?:BV|av)[0-9A-Za-z]+.*\?(?:.*(?:vd_source|spm_id_from|share_source|share_medium|share_plat|share_session_id|share_tag|bbid|utm_)=)),timeout=3,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/link_redirect.js
+
+# ---- 微信内被拦截外链直开（精准匹配拦截提示页，不碰微信登录/支付）----
+微信拦截外链直开 = type=http-response,pattern=^https:\/\/weixin110\.qq\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi,requires-body=1,max-size=524288,timeout=5,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/wechat_unblock.js
+
+[MITM]
+hostname = %APPEND% abbyychina.com, www.abbyychina.com, alienskins.cn, www.alienskins.cn, anydeskchina.cn, www.anydeskchina.cn, bartender.cc, www.bartender.cc, betterzip.com, www.betterzip.com, betterzip.net, www.betterzip.net, betterzipcn.com, www.betterzipcn.com, betterzipcn.net, www.betterzipcn.net, beyondcompare.cc, www.beyondcompare.cc, bingdianhuanyuan.cn, www.bingdianhuanyuan.cn, chemdraw.com.cn, www.chemdraw.com.cn, codesoftchina.com, www.codesoftchina.com, coreldrawchina.com, www.coreldrawchina.com, crossoverchina.com, www.crossoverchina.com, dongmansoft.com, www.dongmansoft.com, earmasterchina.cn, www.earmasterchina.cn, easyrecoverychina.com, www.easyrecoverychina.com, ediuschina.com, www.ediuschina.com, firefox.com.cn, www.firefox.com.cn, flstudiochina.com, www.flstudiochina.com, folxchina.cn, www.folxchina.cn, formysql.com, www.formysql.com, guitarpro.cc, www.guitarpro.cc, huishenghuiying.com.cn, www.huishenghuiying.com.cn, hypeapp.cn, www.hypeapp.cn, hypersnap.mairuan.com, iconworkshop.cn, www.iconworkshop.cn, idmchina.net, www.idmchina.net, ign.xn--fiqs8s, www.ign.xn--fiqs8s, imazingchina.com, www.imazingchina.com, imindmap.cc, www.imindmap.cc, jihehuaban.com.cn, www.jihehuaban.com.cn, kingdeecn.cn, www.kingdeecn.cn, logoshejishi.com, www.logoshejishi.com, logoshejishi.mairuan.com, luping.net.cn, www.luping.net.cn, mathtype.cn, www.mathtype.cn, mindmanager.cc, www.mindmanager.cc, mindmanager.cn, www.mindmanager.cn, mindmapper.cc, www.mindmapper.cc, mycleanmymac.com, www.mycleanmymac.com, xitongqingli.com, www.xitongqingli.com, nicelabel.cc, www.nicelabel.cc, ntfsformac.cn, www.ntfsformac.cn, ntfsformac.cc, www.ntfsformac.cc, officesoftcn.com, www.officesoftcn.com, overturechina.com, www.overturechina.com, passwordrecovery.cn, www.passwordrecovery.cn, pdfexpert.cc, www.pdfexpert.cc, photozoomchina.com, www.photozoomchina.com, shankejingling.com, www.shankejingling.com, cn.ultraiso.net, vegaschina.cn, www.vegaschina.cn, xshellcn.com, www.xshellcn.com, yuanchengxiezuo.com, www.yuanchengxiezuo.com, zbrushcn.com, www.zbrushcn.com, link.zhihu.com, links.jianshu.com, www.jianshu.com, link.juejin.cn, link.csdn.net, sspai.com, weibo.cn, weixin110.qq.com, www.bilibili.com, m.bilibili.com
