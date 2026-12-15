@@ -129,6 +129,12 @@ def main():
         # Verify AI-US / AI-JP do NOT accidentally put DIRECT first in any scene
         for gname in ("AI-US", "AI-JP"):
             assert "DIRECT" not in groups[gname]["members"], f"{scene}: {gname} must not contain DIRECT"
+            params = groups[gname]["params"]
+            if "policy-regex-filter" in params and "policy-select-name" in params:
+                assert re.search(params["policy-regex-filter"], params["policy-select-name"]), (
+                    f"{scene}: {gname} policy-select-name {params['policy-select-name']!r} "
+                    f"does not match policy-regex-filter {params['policy-regex-filter']!r}"
+                )
         if scene == "出境":
             assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
