@@ -1,5 +1,5 @@
 #!name=B站去广告
-#!desc=哔哩哔哩开屏、信息流与页面推广元素拦截
+#!desc=哔哩哔哩开屏、信息流与页面推广元素拦截，当前未启用且外链上游脚本
 #!openUrl = http://boxjs.com/#/app/BiliBili.ADBlock
 #!author = ClydeTime[https://github.com/ClydeTime],VirgilClyne[https://github.com/VirgilClyne],app2smile[https://github.com/app2smile],RuCu6[https://github.com/RuCu6],Maasea[https://github.com/Maasea]
 #!homepage = https://biliverse.github.io/guide/ad-block
@@ -7,6 +7,7 @@
 #!category=去广告
 #!date = 2026-10-17 17:08:28
 #!version = 0.7.5
+# 状态：当前未启用，存在外链上游脚本风险（外部脚本已钉死版本号，暂未镜像进本仓；启用前请复核上游或先镜像入仓）
 
 [Map Local]
 ^https?:\/\/(grpc\.biliapi\.net|app\.biliapi\.net|app\.bilibili\.com|app\.biliapi\.com)\/bilibili\.app\.interface\.v1\.Search\/DefaultWords$ data-type=base64 data="AAAAAAA=" status-code=200 header="Content-Type:application/grpc|Content-Length:5|grpc-status:0"

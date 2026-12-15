@@ -1,5 +1,5 @@
 #!name=流媒体双语字幕
-#!desc=Apple TV+、Disney+、Prime Video、Max 双语字幕合成与翻译
+#!desc=Apple TV+、Disney+、Prime Video、Max 双语字幕合成与翻译，当前未启用且外链上游脚本
 #!openUrl = https://dualsubs.github.io/preferences/
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://DualSubs.github.io/guide/universal
@@ -7,12 +7,13 @@
 #!category=流媒体增强
 #!date = 2026-12-12 09:27:04
 #!version = 1.8.4
+# 状态：当前未启用，存在外链上游脚本风险（外部脚本已钉死版本号，暂未镜像进本仓；启用前请复核上游或先镜像入仓）
 
 [General]
 force-http-engine-hosts = %APPEND% *.pv-cdn.net, *.aiv-cdn.net, *avodhlss3ww-a.akamaihd.net, s3.amazonaws.com, cf-timedtext.aux.pv-cdn.net, d1v5ir2lpwr8os.cloudfront.net, d22qjgkvxw22r6.cloudfront.net, d25xi40x97liuc.cloudfront.net, d27xxe7juh1us6.cloudfront.net, dmqdd6hw24ucf.cloudfront.net, assets.huluim.com, vod-*.live.cf.md.bbci.co.uk, vod-*-live.akamaized.net
 
 [Script]
-PreferencePanes.API = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
+PreferencePanes.API = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/download/v1.3.3/api.js
 📺 DualSubs.Universal.Config = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/Universal(?:\?.*)?$, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.4/config.bundle.js
 📺 DualSubs.Composite.Config = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/Composite(?:\?.*)?$, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.4/config.Composite.bundle.js
 📺 DualSubs.Translate.Config = type=http-request, pattern=^https:\/\/dualsubs\.github\.io\/api\/Translate(?:\?.*)?$, script-path=https://github.com/DualSubs/Universal/releases/download/v1.8.4/config.Translate.bundle.js
