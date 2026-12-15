@@ -382,6 +382,12 @@ DOMAIN-SUFFIX,v6-adashx.ut.taobao.com,REJECT
 DOMAIN-SUFFIX,vas-hl-x.snssdk.com,REJECT
 DOMAIN-SUFFIX,x.jd.com,REJECT
 DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
+# 高德地图（开屏网关、广告归因与上报、m5 QUIC 退回 TCP）
+DOMAIN,amap-aos-info-nogw.amap.com,REJECT
+DOMAIN-SUFFIX,adiu.amap.com,REJECT
+DOMAIN,logs.amap.com,REJECT
+DOMAIN,dualstack-logs.amap.com,REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT-NO-DROP
 
 [URL Rewrite]
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv\/ - reject-200
@@ -787,6 +793,14 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 (?i)^https:\/\/energy\.xiaojukeji\.com\/energy\/hummer\/api\/resource\/display($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/energy\.xiaojukeji\.com\/lego\/api\/orderSprint\/stair\/info($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/energy\.xiaojukeji\.com\/station-api\/search\/preWords$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+# 高德地图（开屏广告、搜索热词/提示词、推荐气泡与运营通知）
+(?i)^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/app\/startup\/init\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/shield\/search\/new_hotword\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/mapapi\/hint_text\/offline_data data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/m5\.amap\.com\/ws\/message\/notice\/list data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, amdc.m.taobao.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.cn, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, card.weibo.com, catdot.dianping.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, mall.meituan.com, manga.bilibili.com, mapi.dianping.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, so.xiaohongshu.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
+hostname = %APPEND% acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, amdc.m.taobao.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.cn, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, card.weibo.com, catdot.dianping.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, m5.amap.com, mall.meituan.com, manga.bilibili.com, mapi.dianping.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, so.xiaohongshu.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
