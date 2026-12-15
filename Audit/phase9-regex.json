@@ -1,0 +1,2967 @@
+{
+ "Collection": {
+  "urlrw_stats": {
+   "total": 1441,
+   "nested_quant": 136,
+   "unanchored": 25,
+   "arbitrary_host": 10
+  },
+  "keyword_count": 118,
+  "arbitrary_host_lines": [
+   "^https?://.+?\\.tc\\.qq\\.com/.+?p20\\d\\.1\\.mp4\\? - reject",
+   "^https?://.+?\\.tc\\.qq\\.com/.+?_p20\\d_ - reject",
+   "^https?://.+?/promotion/(display_cache|display_ad|feed_display|search_ad) - reject",
+   "^https?://.+?/img/ad\\.union\\.api/ - reject",
+   "^https?://.+?/c/s/splashSchedule - reject",
+   "^https?://.+?/brand/search/v1\\.json - reject",
+   "^https?://.+?/api/v\\d/adRealTime - reject",
+   "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+   "^https?://.+?/(outadservice|ting/preload)/ - reject",
+   "^https?://.+?(:\\d+)?/V\\d/splash/getSplashV\\d\\.action$ - reject"
+  ],
+  "unanchored_lines": [
+   "https://zone.guiderank-app.com/guiderank-web/app/ad/listLaunchADByCity.do - reject-200",
+   "https://guanyu.longfor.com/app-server/api/v1/main/start - reject-200",
+   "https://fbchina.flipchina.cn/v2/ad/query/* - reject-200",
+   "https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup - reject-200",
+   "https://open3.vistastory.com/v3/api/index/loading_ad - reject-200",
+   "https://open3.vistastory.com/v3/api.*get_popup - reject-200",
+   "https://dl-cu-hz.lechange.cn/oms-online/advertisementPush/* - reject-200",
+   "https://tagit.hyhuo.com/recover/list - reject-200",
+   "https?:\\/\\/helper\\.2bulu\\.com\\/(greenPea\\/queryTasks|proSpecial\\/allData|saveSplashFrequencyStatistics|getPopInfo|getAppEntranceConfig|promote\\/list|getSplash|outing\\/reqFoundNewList|outing\\/reqIndex) - reject-200",
+   "https://homefront.qunar.com/front/splash/ad - reject-200",
+   "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+   "https://apis.lifeweek.com.cn/api/baseConfig/getIosNewConfig - reject-200",
+   "https://ccsp-egmas.sf-express.com/cx-app-base/base/app/ad/queryAdImages - reject-200",
+   "https://top-widgets-api.xiaozujian.com/api/ad/config - reject-200",
+   "https://b.appsimg.com/upload/momin/ - reject",
+   "https://mapi.appvipshop.com/vips-mobile/rest/activity/advertisement/get - reject-200",
+   "https://support.you.163.com/appversync/check.do - reject-200",
+   "https://new-app-api.ylyk.com/v1/user/myinfo/adviser - reject-200",
+   "https?:\\/\\/m\\.sd\\.10086\\.cn\\/zapi\\/app_common\\/homeWelcome\\/welcome.do - reject-200",
+   "https?:\\/\\/awg\\.enmonster\\.com\\/apa\\/(advert\\/demand\\/home\\/poster|index\\/advert\\/skin) - reject-dict",
+   "https://tg.feidee.com/online_ad/api/search.do - reject",
+   "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+   "https://access.mypikpak.com/access_controller/v1/area_accessible - reject",
+   "http:\\/\\/dili.sqcosmos.com\\/jiekou\\/endpage\\/ad - reject-dict",
+   "http:\\/\\/ad\\.myfriday\\.cn\\/d\\/json\\/1\\.1 - reject"
+  ],
+  "nested_quant_lines": [
+   "^https?:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/.*?\\/v\\d\\/(version$|notice\\?|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/pinggai.*caixin\\.com\\/s\\?(?:[^#?&]+&)*z=caixin - reject-200",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/.*?\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/e.dangdang.com\\/media\\/api.+\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject-200",
+   "^https?:\\/\\/mapi\\.dangdang\\.com\\/index\\.php\\?(?:[^#?&]+&)*action=init - reject-200",
+   "^https?:\\/\\/dq\\.dxy\\.cn\\/api\\.php\\?(?:[^#?&]+&)*action=getpostbanners - reject-200",
+   "^https?:\\/\\/.*flyert.*\\/api\\/mobile\\/index\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+   "^https?:\\/\\/.*flyert.*\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+   "^https?:\\/\\/gha\\.ghac\\.cn\\:8081\\/base\\/app\\/api\\/ad\\/query\\?(?:[^#?&]+&)*adType - reject-200",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject-200",
+   "^https?:\\/\\/mobile-consumer\\.jetour\\.com\\.cn\\/web\\/position\\/details\\?(?:[^#?&]+&)*pageCode=Splashscreens - reject-200",
+   "^https?:\\/\\/yunbusiness\\.ccb\\.com\\/clp_service\\/txCtrl\\?(?:[^#?&]+&)*txcode=A3341A00(2|9) - reject-200",
+   "^https?:\\/\\/superapp\\.xgimi\\.com\\/api/v1\\/app\\/ad\\/configs\\?(?:[^#?&]+&)*_sort=createdAt:Adesc - reject-200",
+   "^https?:\\/\\/gateway\\.abite\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+   "^https?:\\/\\/gateway\\.cotticoffee\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+   "^https?:\\/\\/p\\d\\.meituan\\.net\\/movie\\/\\w+\\.jpg\\?(?:[^#?&]+&)*may_covertWebp - reject-200",
+   "^https?:\\/\\/.*\\.meituan\\.com\\/api\\/v\\d\\/(openscreen\\?(?:[^#?&]+&)*ad|appstatus\\?(?:[^#?&]+&)*ad|loadInfo\\?|startpicture) - reject-200",
+   "^http:\\/\\/s3plus\\.meituan\\.net\\/.*\\/brandcpt-vedio\\/.*\\?(?:[^#?&]+&)*time - reject-200",
+   "^https?:\\/\\/p0\\.pipi\\.cn\\/mediaplus\\/maoyantong_ads_fe\\/(0fa3345c|2erwqe2f)\\w+.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/85 - reject",
+   "^https?:\\/\\/vod\\.pipi\\.cn\\/\\w+\\/\\w+\\/f0\\.mp4\\?(?:[^#?&]+&)*__reqTraceID=.*?optimus_code=10 - reject",
+   "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=SplashScreen - reject-200",
+   "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=HomepageNewsPosition - reject",
+   "^https?:\\/\\/client\\.qunar\\.com\\/pitcher-proxy\\?(?:[^#?&]+&)*qrt=p_splashAd - reject-200",
+   "^http:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/\\w+\\/resolv - reject-200",
+   "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+   "^https?:\\/\\/overseas.weico.cc\\/portal.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+   "^https?:\\/\\/wcprd\\.hilton\\.com\\.cn\\/app-middleware\\/graphql\\?(?:[^#?&]+&)*type=splashAd - reject-200",
+   "^https?:\\/\\/client-api\\.oray\\.com\\/materials\\/SLCC_IOS_STARTUP\\?(?:[^#?&]+&)*lang=zh-Hans-CN - reject-200",
+   "^https?:\\/\\/xapi\\.xinmanhua\\.net\\/splashgroups\\?(?:[^#?&]+&)*include=splashs - reject-200",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject-200",
+   "^https?:\\/\\/promotion\\.medlive\\.cn\\/getcover-v2\\?(?:[^#?&]+&)*app_name - reject-200",
+   "^https?:\\/\\/api\\.ahmobile\\.cn:443\\/eip\\?(?:[^#?&]+&)*eip_serv_id=app\\.getAllNew - reject-200",
+   "^https?:\\/\\/a\\.qiumibao\\.com\\/ios\\/config\\/\\?(?:[^#?&]+&)*version_code= - reject-200",
+   "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list - reject-200",
+   "^https?:\\/\\/zjdr666\\.com\\/zjdr\\.php\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/gd\\.10086\\.cn\\/gmccapp\\/serv\\/\\?(?:[^#?&]+&)*servicename=GMCCAPP_704_002_001_001 - reject-200",
+   "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+   "^https?:\\/\\/xxyx-client-api\\.xiaoxiaoyouxuan\\.com\\/client\\/urban\\/activity\\/index\\/data\\?(?:[^#?&]+&)*agentId=12 - reject",
+   "^https?:\\/\\/www\\.gcores\\.com\\/gapi\\/v1\\/app-start-pages\\?(?:[^#?&]+&)*page - reject-dict",
+   "^https?:\\/\\/www\\.banyuetanapp\\.com\\/byt-api\\/ad\\/getAdvertList\\?(?:[^#?&]+&)*adSpaceId=100000002 - reject-200",
+   "^https?:\\/\\/wemallh5\\.usmile\\.com\\/api\\/sp-portal\\/store\\/usmile\\/activity\\/dayCheck\\?(?:[^#?&]+&)*pop - reject-dict",
+   "^https?:\\/\\/weibointl\\.api\\.weibo\\.c(n|om)\\/portal\\.php\\?(?:[^#?&]+&)*a=hot_search_users - reject-dict",
+   "^https?:\\/\\/wap.bank\\.ecitic\\.com:6443\\/NMBFOServer\\/cbframework\\.do\\?(?:[^#?&]+&)*act=CUBEPAGEDATA - reject-200",
+   "^https?:\\/\\/us\\.l\\.qq\\.com\\/exapp\\?(?:[^#?&]+&)*spsa=\\d - reject",
+   "^https?:\\/\\/static\\.api\\.m\\.panda\\.tv\\/index\\.php\\?(?:[^#?&]+&)*method=clientconf\\.firstscreen&__version=(play_cnmb|(\\d+\\.){0,3}\\d+)&__plat=ios&__channel=appstore - reject-img",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/xgapp\\.php\\/v\\d\\/advert\\?(?:[^#?&]+&)*position=[^2]+ - reject-200",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/(dsx|xgapp)\\.php\\/v\\d\\/(top_notice\\?|version|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/res\\.hongyibo\\.com\\.cn\\/os\\/gs\\/resapi\\/activity\\/mget\\?(?:[^#?&]+&)*_t - reject-dict",
+   "^https?:\\/\\/pocketuni\\.net\\/\\?(?:[^#?&]+&)*app=api&mod=Message&act=ad - reject-200",
+   "^https?:\\/\\/pan\\.baidu\\.com\\/component\\/view\\/(1510|1130)\\?(?:[^#?&]+&)*vip - reject",
+   "^https?:\\/\\/overseas\\.weico\\.cc\\/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+   "^https?:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/cps_product_info\\?(?:[^#?&]+&)*action - reject-dict",
+   "^https?:\\/\\/mlife\\.jf365\\.boc\\.cn\\/AppPrj\\/FirstPic\\.do\\?(?:[^#?&]+&)*txnId=2PIC000001 - reject-200",
+   "^https?:\\/\\/mime\\.baidu\\.com\\/v5\\/hotpatch\\/check\\?(?:[^#?&]+&)*hotpatch - reject",
+   "^https?:\\/\\/mi\\.gdt\\.qq\\.com\\/gdt_mview\\.fcg\\?(?:[^#?&]+&)*posid= - reject-dict",
+   "^https?:\\/\\/mbd\\.baidu\\.com\\/newspage\\/api\\/getmobads\\?(?:[^#?&]+&)*page\\=landingshare - reject",
+   "^https?:\\/\\/mbd\\.baidu\\.com\\/ccs\\/v1\\/start\\/confsync\\?(?:[^#?&]+&)*appname=baidu_input - reject-dict",
+   "^https?:\\/\\/m\\.qianbao\\.qq\\.com\\/pages\\/walletHome\\?(?:[^#?&]+&)*invisible - reject",
+   "^https?:\\/\\/m\\.prod\\.app\\.hsbcfts\\.com\\.cn\\/api\\/sapp\\/biz\\/config\\/open\\/queryappversion\\?(?:[^#?&]+&)*channelCode= - reject-dict",
+   "^https?:\\/\\/m\\.ctrip\\.com\\/restapi\\/soa2\\/[0-9]{5}\\/json\\/getTimeZoneServerIpList\\?(?:[^#?&]+&)*__gw_os=IOS - reject-200",
+   "^https?:\\/\\/lives\\.l\\.qq\\.com\\/livemsg\\?(?:[^#?&]+&)*sdtfrom= - reject-img",
+   "^https?:\\/\\/kano\\.guahao\\.cn\\/.+?\\?(?:[^#?&]+&)*resize=\\d{3}-\\d{4} - reject-img",
+   "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/kwtemplatePage\\/index\\.html\\?(?:[^#?&]+&)*id=1157&app=bodianhdzx - reject-dict",
+   "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/bdvipact2205\\/index\\.html\\?(?:[^#?&]+&)*fromsrc=huodong - reject-dict",
+   "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/webapi\\/baseinfo\\/advertise\\/getAdvertiseByPositionCode\\?(?:[^#?&]+&)*positionCode=1 - reject-dict",
+   "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/app-api\\/app\\/version\\/latestupdate\\?(?:[^#?&]+&)*flatform=2&innerVersion= - reject-dict",
+   "^https?:\\/\\/fintechappdr\\.cgws\\.com\\/api\\/business-operation\\/app\\/a\\/flash\\/window\\/get\\?(?:[^#?&]+&)*type=2 - reject-dict",
+   "^https?:\\/\\/facade-api\\.black-unique\\.com\\/app\\/v1\\/startScreen\\?(?:[^#?&]+&)*cityId=102923&channelId=0&width=1170&height=2532 - reject-dict",
+   "^https?:\\/\\/facade-api\\.black-unique\\.com\\/advertise\\/v1\\/get\\?(?:[^#?&]+&)*cityId=102923&positions=mine_popup - reject-dict",
+   "^https?:\\/\\/edit\\.sinaapp\\.com\\/ua\\?(?:[^#?&]+&)*t=adv - reject-200",
+   "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list&_ret_key=result&site_set - reject-200",
+   "^https?:\\/\\/delivery-api\\.imdada\\.cn\\/v2_0\\/dada\\/promote\\/imax\\?(?:[^#?&]+&)*privacyParam - reject-dict",
+   "^https?:\\/\\/daijia\\.kuaidadi\\.com\\/gateway\\?(?:[^#?&]+&)*api=prado\\.cms\\.delivery\\.batch&apiVe - reject-dict",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{3},h_\\d{4}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_6\\d{2},h_8\\d{2}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_1\\d{3},h_2\\d{3}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/catfront\\.dianping\\.com\\/api\\/metric\\?(?:[^#?&]+&)*v=\\d&p=rn_gcbu_mrn-joy-poidetail - reject",
+   "^https?:\\/\\/audiobookpay\\.kuwo\\.cn\\/a\\.p\\?(?:[^#?&]+&)*op=get_advertright_endtime - reject-dict",
+   "^https?:\\/\\/as\\.xiaojukeji\\.com\\/ep\\/as\\/conf\\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict",
+   "^https?:\\/\\/app\\.meruki\\.cn\\/\\?(?:[^#?&]+&)*n=Sig\\.Front\\.AppFront\\.GetOpenAdDoorzo - reject-dict",
+   "^https?:\\/\\/app\\.badmintoncn\\.com\\/mag\\/operative\\/v\\d\\/ad\\/listNotEndByPlace\\?(?:[^#?&]+&)*place=first_page - reject-200",
+   "^https?:\\/\\/api\\d\\.sparke\\.cn\\/admodel\\/list\\?(?:[^#?&]+&)*adspace=spgg&flag=\\d$ - reject",
+   "^https?:\\/\\/api\\.weibo\\.cn\\/\\d\\/cardlist\\?(?:[^#?&]+&)*v_f=.*Weibo_intl - reject-dict",
+   "^https?:\\/\\/api\\.ulife\\.group\\/market\\/memberCard\\/listMemberCard\\?(?:[^#?&]+&)*isShowSecondaryCard=1 - reject-dict",
+   "^https?:\\/\\/api\\.ulife\\.group\\/market\\/frontEntrance\\/getThirdAdvertising\\?(?:[^#?&]+&)*displayPort=1&type=15 - reject-dict",
+   "^https?:\\/\\/api\\.sogaha\\.cn\\/ssp\\/ad\\/get\\?(?:[^#?&]+&)*ip - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AREWARDS%3ACENTER - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AMINE%3ABOTTOM - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ACENTER - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ABOTTOM - reject-dict",
+   "^https?:\\/\\/api\\.nj\\.nbtv\\.cn\\/v2\\/advertise\\/advertise-r1\\/get-list\\?(?:[^#?&]+&)*data=u8obKDIrIWt2NR9wBuMwQ5O61eEsP - reject-200",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=start - reject-img",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=getWidgetV1052 - reject",
+   "^https?:\\/\\/api\\.indeedpower\\.com\\/v1\\/m\\/edu\\/module\\/homepage_banner\\/\\?(?:[^#?&]+&)*randomStr - reject-dict",
+   "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/4\\?(?:[^#?&]+&)*cid= - reject-dict",
+   "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/2\\?(?:[^#?&]+&)*cid= - reject-dict",
+   "^https?:\\/\\/api-miprint\\.hannto\\.com\\/v1\\/c\\/res\\/app\\/ad\\/\\?(?:[^#?&]+&)*app_version - reject-dict",
+   "^https?:\\/\\/amdc\\.m\\.taobao\\.com\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110 - reject",
+   "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.trip\\.activity\\.querytmsresources\\/1\\.0\\?(?:[^#?&]+&)*type=originaljson - reject-img",
+   "^https?:\\/\\/[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+){1,3}(:\\d+)?\\/api\\/v\\d\\/advert - reject",
+   "^https?:\\/\\/[\\d\\.]+:\\d{5}\\/\\?(?:[^#?&]+&)*cmd=indexes - reject",
+   "^https?:\\/\\/47\\.100\\.65\\.202\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+   "^https?:\\/\\/.+\\.pstatp\\.com\\/obj\\/mosaic-legacy\\/.+\\?(?:[^#?&]+&)*from\\=ad - reject",
+   "^https?:\\/\\/(nr-op|cube)\\.elemecdn\\.com\\/.+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{4,},h_\\d{4,}\\/($|format,webp\\/$) - reject",
+   "^https?://www\\.flyertea\\.com/source/plugin/mobile/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+   "^https?://weibointl\\.api\\.weibo\\.cn/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject",
+   "^https?://tqt\\.weibo\\.cn/overall/redirect\\.php\\?(?:[^#?&]+&)*r=tqtad - reject",
+   "^https?://pic\\d\\.ajkimg\\.com/mat/\\w+\\?(?:[^#?&]+&)*imageMogr\\d/format/jpg/thumbnail/\\d{3}x\\d{4}$ - reject",
+   "^https?://otheve.beacon.qq.com\\/analytics\\/upload\\?(?:[^#?&]+&)*sid=.* - reject",
+   "^https?://newclient\\.map\\.baidu\\.com/client/phpui2/\\?(?:[^#?&]+&)*qt=ads - reject",
+   "^https?://nam\\.veta\\.naver\\.com/gfp/v1\\?(?:[^#?&]+&)*u\\=ios_papago_top - reject",
+   "^https?://itunes\\.apple\\.com/lookup\\?(?:[^#?&]+&)*id=575826903 - reject",
+   "^https?://e\\.dangdang\\.com/media/api\\d\\.go\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject",
+   "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject",
+   "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject",
+   "^https?://api.xiaoyi.com\\/v5\\/app\\/config\\?(?:[^#?&]+&)*userid=.* - reject",
+   "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+   "^https:\\/\\/zlsdk\\.1rtb\\.net\\/sdk\\/req_ad\\?(?:[^#?&]+&)*sdk_version=\\d+\\.\\d+\\.\\d+\\.\\d+&device_os=iOS&accept_ad_type=\\d+&app_id=\\d+&pid=\\d+&sdk_version_code=\\d+ - reject-dict",
+   "^https:\\/\\/userpms-api\\.suh\\.cn\\/apt\\/api\\/bannar\\/PageList\\?(?:[^#?&]+&)*sysSearchKey=sysPat&showSearchKey=advertising&pageIndex=1&pagesize=100&lanSearchValue=1&locationSearchKey=&status=1& - reject-dict",
+   "^https:\\/\\/se-api\\.djiits\\.com\\/api\\/components\\/launch_ad\\.json\\?(?:[^#?&]+&)*abbrv_url=1&country=cn&language=zh-CN - reject-dict",
+   "^https:\\/\\/patient-api\\.suh\\.cn\\/apt\\/api\\/userinfo\\/GetNotice\\?(?:[^#?&]+&)*appname=pmsys&channel=6&device=ios&language=1&source=2&version= - reject-dict",
+   "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/ - reject-dict",
+   "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.(jpg|png)\\?(?:[^#?&]+&)*imageMogr2\\/thumbnail\\/(860x0|!165x165|!1049x1169) - reject-dict",
+   "^https:\\/\\/mobile-consumer-sapp\\.chery\\.cn\\/web\\/position\\/getShowList\\?(?:[^#?&]+&)*displayPlatform=1&tabType=0& - reject-dict",
+   "^https:\\/\\/ecloud\\.tppension\\.cntaiping\\.com\\/fxtpplatform\\/common\\/anonymous\\/common\\/page\\/queryStartPageNew\\?(?:[^#?&]+&)*language=zh-CN - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=6&page=4 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=1&page=(4|6) - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&height=932 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/recommend-proxy\\/card\\/zj_card\\.json\\?(?:[^#?&]+&)*feed_id=207 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/lightsnow\\/launch\\/plan\\/bee\\/query\\.json\\?(?:[^#?&]+&)*channel=1&ip_label=&label_json=.+new_customer=1 - reject-dict",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/media_ads - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/hashtag\\/recommend - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/commerce - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/ads - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/location\\/info - reject-200",
+   "^http:\\/\\/59\\.82\\.113\\.10\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=213807& - reject-dict"
+  ],
+  "nested_quant_detail": [
+   [
+    "^https?:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/.*?\\/v\\d\\/(version$|notice\\?|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,4}",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pinggai.*caixin\\.com\\/s\\?(?:[^#?&]+&)*z=caixin - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/.*?\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/e.dangdang.com\\/media\\/api.+\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mapi\\.dangdang\\.com\\/index\\.php\\?(?:[^#?&]+&)*action=init - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/dq\\.dxy\\.cn\\/api\\.php\\?(?:[^#?&]+&)*action=getpostbanners - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*flyert.*\\/api\\/mobile\\/index\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*flyert.*\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gha\\.ghac\\.cn\\:8081\\/base\\/app\\/api\\/ad\\/query\\?(?:[^#?&]+&)*adType - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mobile-consumer\\.jetour\\.com\\.cn\\/web\\/position\\/details\\?(?:[^#?&]+&)*pageCode=Splashscreens - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/yunbusiness\\.ccb\\.com\\/clp_service\\/txCtrl\\?(?:[^#?&]+&)*txcode=A3341A00(2|9) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/superapp\\.xgimi\\.com\\/api/v1\\/app\\/ad\\/configs\\?(?:[^#?&]+&)*_sort=createdAt:Adesc - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gateway\\.abite\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gateway\\.cotticoffee\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/p\\d\\.meituan\\.net\\/movie\\/\\w+\\.jpg\\?(?:[^#?&]+&)*may_covertWebp - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*\\.meituan\\.com\\/api\\/v\\d\\/(openscreen\\?(?:[^#?&]+&)*ad|appstatus\\?(?:[^#?&]+&)*ad|loadInfo\\?|startpicture) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^http:\\/\\/s3plus\\.meituan\\.net\\/.*\\/brandcpt-vedio\\/.*\\?(?:[^#?&]+&)*time - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/p0\\.pipi\\.cn\\/mediaplus\\/maoyantong_ads_fe\\/(0fa3345c|2erwqe2f)\\w+.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/85 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/vod\\.pipi\\.cn\\/\\w+\\/\\w+\\/f0\\.mp4\\?(?:[^#?&]+&)*__reqTraceID=.*?optimus_code=10 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=SplashScreen - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=HomepageNewsPosition - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/client\\.qunar\\.com\\/pitcher-proxy\\?(?:[^#?&]+&)*qrt=p_splashAd - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^http:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/\\w+\\/resolv - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,4}"
+    ]
+   ],
+   [
+    "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/overseas.weico.cc\\/portal.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wcprd\\.hilton\\.com\\.cn\\/app-middleware\\/graphql\\?(?:[^#?&]+&)*type=splashAd - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/client-api\\.oray\\.com\\/materials\\/SLCC_IOS_STARTUP\\?(?:[^#?&]+&)*lang=zh-Hans-CN - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/xapi\\.xinmanhua\\.net\\/splashgroups\\?(?:[^#?&]+&)*include=splashs - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/promotion\\.medlive\\.cn\\/getcover-v2\\?(?:[^#?&]+&)*app_name - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ahmobile\\.cn:443\\/eip\\?(?:[^#?&]+&)*eip_serv_id=app\\.getAllNew - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/a\\.qiumibao\\.com\\/ios\\/config\\/\\?(?:[^#?&]+&)*version_code= - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/zjdr666\\.com\\/zjdr\\.php\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gd\\.10086\\.cn\\/gmccapp\\/serv\\/\\?(?:[^#?&]+&)*servicename=GMCCAPP_704_002_001_001 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/xxyx-client-api\\.xiaoxiaoyouxuan\\.com\\/client\\/urban\\/activity\\/index\\/data\\?(?:[^#?&]+&)*agentId=12 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/www\\.gcores\\.com\\/gapi\\/v1\\/app-start-pages\\?(?:[^#?&]+&)*page - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/www\\.banyuetanapp\\.com\\/byt-api\\/ad\\/getAdvertList\\?(?:[^#?&]+&)*adSpaceId=100000002 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wemallh5\\.usmile\\.com\\/api\\/sp-portal\\/store\\/usmile\\/activity\\/dayCheck\\?(?:[^#?&]+&)*pop - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/weibointl\\.api\\.weibo\\.c(n|om)\\/portal\\.php\\?(?:[^#?&]+&)*a=hot_search_users - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wap.bank\\.ecitic\\.com:6443\\/NMBFOServer\\/cbframework\\.do\\?(?:[^#?&]+&)*act=CUBEPAGEDATA - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/us\\.l\\.qq\\.com\\/exapp\\?(?:[^#?&]+&)*spsa=\\d - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/static\\.api\\.m\\.panda\\.tv\\/index\\.php\\?(?:[^#?&]+&)*method=clientconf\\.firstscreen&__version=(play_cnmb|(\\d+\\.){0,3}\\d+)&__plat=ios&__chan",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "bounded-repeat (\\d+\\.){0,3}",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/xgapp\\.php\\/v\\d\\/advert\\?(?:[^#?&]+&)*position=[^2]+ - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/(dsx|xgapp)\\.php\\/v\\d\\/(top_notice\\?|version|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/res\\.hongyibo\\.com\\.cn\\/os\\/gs\\/resapi\\/activity\\/mget\\?(?:[^#?&]+&)*_t - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pocketuni\\.net\\/\\?(?:[^#?&]+&)*app=api&mod=Message&act=ad - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pan\\.baidu\\.com\\/component\\/view\\/(1510|1130)\\?(?:[^#?&]+&)*vip - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/overseas\\.weico\\.cc\\/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/cps_product_info\\?(?:[^#?&]+&)*action - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mlife\\.jf365\\.boc\\.cn\\/AppPrj\\/FirstPic\\.do\\?(?:[^#?&]+&)*txnId=2PIC000001 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mime\\.baidu\\.com\\/v5\\/hotpatch\\/check\\?(?:[^#?&]+&)*hotpatch - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mi\\.gdt\\.qq\\.com\\/gdt_mview\\.fcg\\?(?:[^#?&]+&)*posid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mbd\\.baidu\\.com\\/newspage\\/api\\/getmobads\\?(?:[^#?&]+&)*page\\=landingshare - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mbd\\.baidu\\.com\\/ccs\\/v1\\/start\\/confsync\\?(?:[^#?&]+&)*appname=baidu_input - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.qianbao\\.qq\\.com\\/pages\\/walletHome\\?(?:[^#?&]+&)*invisible - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.prod\\.app\\.hsbcfts\\.com\\.cn\\/api\\/sapp\\/biz\\/config\\/open\\/queryappversion\\?(?:[^#?&]+&)*channelCode= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.ctrip\\.com\\/restapi\\/soa2\\/[0-9]{5}\\/json\\/getTimeZoneServerIpList\\?(?:[^#?&]+&)*__gw_os=IOS - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/lives\\.l\\.qq\\.com\\/livemsg\\?(?:[^#?&]+&)*sdtfrom= - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/kano\\.guahao\\.cn\\/.+?\\?(?:[^#?&]+&)*resize=\\d{3}-\\d{4} - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/kwtemplatePage\\/index\\.html\\?(?:[^#?&]+&)*id=1157&app=bodianhdzx - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/bdvipact2205\\/index\\.html\\?(?:[^#?&]+&)*fromsrc=huodong - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/webapi\\/baseinfo\\/advertise\\/getAdvertiseByPositionCode\\?(?:[^#?&]+&)*positionCode=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/app-api\\/app\\/version\\/latestupdate\\?(?:[^#?&]+&)*flatform=2&innerVersion= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/fintechappdr\\.cgws\\.com\\/api\\/business-operation\\/app\\/a\\/flash\\/window\\/get\\?(?:[^#?&]+&)*type=2 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/facade-api\\.black-unique\\.com\\/app\\/v1\\/startScreen\\?(?:[^#?&]+&)*cityId=102923&channelId=0&width=1170&height=2532 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/facade-api\\.black-unique\\.com\\/advertise\\/v1\\/get\\?(?:[^#?&]+&)*cityId=102923&positions=mine_popup - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/edit\\.sinaapp\\.com\\/ua\\?(?:[^#?&]+&)*t=adv - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list&_ret_key=result&site_set - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/delivery-api\\.imdada\\.cn\\/v2_0\\/dada\\/promote\\/imax\\?(?:[^#?&]+&)*privacyParam - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/daijia\\.kuaidadi\\.com\\/gateway\\?(?:[^#?&]+&)*api=prado\\.cms\\.delivery\\.batch&apiVe - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{3},h_\\d{4}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_6\\d{2},h_8\\d{2}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_1\\d{3},h_2\\d{3}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/catfront\\.dianping\\.com\\/api\\/metric\\?(?:[^#?&]+&)*v=\\d&p=rn_gcbu_mrn-joy-poidetail - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/audiobookpay\\.kuwo\\.cn\\/a\\.p\\?(?:[^#?&]+&)*op=get_advertright_endtime - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/as\\.xiaojukeji\\.com\\/ep\\/as\\/conf\\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/app\\.meruki\\.cn\\/\\?(?:[^#?&]+&)*n=Sig\\.Front\\.AppFront\\.GetOpenAdDoorzo - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/app\\.badmintoncn\\.com\\/mag\\/operative\\/v\\d\\/ad\\/listNotEndByPlace\\?(?:[^#?&]+&)*place=first_page - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\d\\.sparke\\.cn\\/admodel\\/list\\?(?:[^#?&]+&)*adspace=spgg&flag=\\d$ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.weibo\\.cn\\/\\d\\/cardlist\\?(?:[^#?&]+&)*v_f=.*Weibo_intl - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ulife\\.group\\/market\\/memberCard\\/listMemberCard\\?(?:[^#?&]+&)*isShowSecondaryCard=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ulife\\.group\\/market\\/frontEntrance\\/getThirdAdvertising\\?(?:[^#?&]+&)*displayPort=1&type=15 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sogaha\\.cn\\/ssp\\/ad\\/get\\?(?:[^#?&]+&)*ip - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AREWARDS%3ACENTER - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AMINE%3ABOTTOM - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ACENTER - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ABOTTOM - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.nj\\.nbtv\\.cn\\/v2\\/advertise\\/advertise-r1\\/get-list\\?(?:[^#?&]+&)*data=u8obKDIrIWt2NR9wBuMwQ5O61eEsP - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=start - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=getWidgetV1052 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.indeedpower\\.com\\/v1\\/m\\/edu\\/module\\/homepage_banner\\/\\?(?:[^#?&]+&)*randomStr - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/4\\?(?:[^#?&]+&)*cid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/2\\?(?:[^#?&]+&)*cid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api-miprint\\.hannto\\.com\\/v1\\/c\\/res\\/app\\/ad\\/\\?(?:[^#?&]+&)*app_version - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/amdc\\.m\\.taobao\\.com\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.trip\\.activity\\.querytmsresources\\/1\\.0\\?(?:[^#?&]+&)*type=originaljson - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+){1,3}(:\\d+)?\\/api\\/v\\d\\/advert - reject",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9-]+){1,3}"
+    ]
+   ],
+   [
+    "^https?:\\/\\/[\\d\\.]+:\\d{5}\\/\\?(?:[^#?&]+&)*cmd=indexes - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/47\\.100\\.65\\.202\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.+\\.pstatp\\.com\\/obj\\/mosaic-legacy\\/.+\\?(?:[^#?&]+&)*from\\=ad - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/(nr-op|cube)\\.elemecdn\\.com\\/.+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{4,},h_\\d{4,}\\/($|format,webp\\/$) - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://www\\.flyertea\\.com/source/plugin/mobile/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://weibointl\\.api\\.weibo\\.cn/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://tqt\\.weibo\\.cn/overall/redirect\\.php\\?(?:[^#?&]+&)*r=tqtad - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://pic\\d\\.ajkimg\\.com/mat/\\w+\\?(?:[^#?&]+&)*imageMogr\\d/format/jpg/thumbnail/\\d{3}x\\d{4}$ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://otheve.beacon.qq.com\\/analytics\\/upload\\?(?:[^#?&]+&)*sid=.* - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://newclient\\.map\\.baidu\\.com/client/phpui2/\\?(?:[^#?&]+&)*qt=ads - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://nam\\.veta\\.naver\\.com/gfp/v1\\?(?:[^#?&]+&)*u\\=ios_papago_top - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://itunes\\.apple\\.com/lookup\\?(?:[^#?&]+&)*id=575826903 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://e\\.dangdang\\.com/media/api\\d\\.go\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api.xiaoyi.com\\/v5\\/app\\/config\\?(?:[^#?&]+&)*userid=.* - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/zlsdk\\.1rtb\\.net\\/sdk\\/req_ad\\?(?:[^#?&]+&)*sdk_version=\\d+\\.\\d+\\.\\d+\\.\\d+&device_os=iOS&accept_ad_type=\\d+&app_id=\\d+&pid=\\d+&sdk_version_",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/userpms-api\\.suh\\.cn\\/apt\\/api\\/bannar\\/PageList\\?(?:[^#?&]+&)*sysSearchKey=sysPat&showSearchKey=advertising&pageIndex=1&pagesize=100&lanSe",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/se-api\\.djiits\\.com\\/api\\/components\\/launch_ad\\.json\\?(?:[^#?&]+&)*abbrv_url=1&country=cn&language=zh-CN - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/patient-api\\.suh\\.cn\\/apt\\/api\\/userinfo\\/GetNotice\\?(?:[^#?&]+&)*appname=pmsys&channel=6&device=ios&language=1&source=2&version= - reject-",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/ - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.(jpg|png)\\?(?:[^#?&]+&)*imageMogr2\\/thumbnail\\/(860x0|!165x165|!1049x1169) - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/mobile-consumer-sapp\\.chery\\.cn\\/web\\/position\\/getShowList\\?(?:[^#?&]+&)*displayPlatform=1&tabType=0& - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/ecloud\\.tppension\\.cntaiping\\.com\\/fxtpplatform\\/common\\/anonymous\\/common\\/page\\/queryStartPageNew\\?(?:[^#?&]+&)*language=zh-CN - reject-d",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=6&page=4 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=1&page=(4|6) - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&height=932 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/recommend-proxy\\/card\\/zj_card\\.json\\?(?:[^#?&]+&)*feed_id=207 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/lightsnow\\/launch\\/plan\\/bee\\/query\\.json\\?(?:[^#?&]+&)*channel=1&ip_label=&label_json=.+new_customer=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/media_ads - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/hashtag\\/recommend - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/commerce - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/ads - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/location\\/info - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^http:\\/\\/59\\.82\\.113\\.10\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=213807& - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ]
+  ],
+  "http_plain_lines": [],
+  "long_patterns": [],
+  "keywords": [
+   "umeng",
+   "tunion-api.m.taobao.com",
+   "talk.bz.getui.com",
+   "sdk.open.talk.getui.com",
+   "s3.pstatp.com",
+   "s2.pstatp.com",
+   "s1.pstatp.com",
+   "pglstatp-toutiao",
+   "pc.suishenyun.net",
+   "pangolin-sdk-toutiao",
+   "p6-pack.byteimg.com",
+   "p3.pstatp.com",
+   "p3-pack.byteimg.com",
+   "ossp.voicecloud.cn",
+   "news.51y5.net",
+   "news-log.51y5.net",
+   "msg.push.51y5.net",
+   "medicine.lanjiyin.com.cn",
+   "mathtag",
+   "m.panda.voiceads.cn",
+   "login.push.51y5.net",
+   "log-dmp.suishenyun.cn",
+   "log-api.pangolin-sdk-toutiao.com",
+   "log-api.pangolin-sdk-toutiao-b.com",
+   "lkme.cc",
+   "in-page-push",
+   "img1.czb365.com",
+   "image.bianxianmao.com",
+   "iflyad.bj.openstorage.cn",
+   "dtscout",
+   "dm.pstatp.com",
+   "dm.bytedance.com",
+   "config.y5en.com",
+   "config.51y5.net",
+   "collectionpv.che168.com",
+   "cm-10-35.getui.com",
+   "cm-10-134.getui.com",
+   "clk.gentags.net",
+   "client-dmp.suishenyun.cn",
+   "cds.51y5.net",
+   "c.51y5.net",
+   "c-hzgt2.getui.com",
+   "bj.imp.voiceads.cn",
+   "bds.snssdk.com",
+   "av1.xdrig.com",
+   "asiad.byteactivity",
+   "applogapi.autohome.com",
+   "app.51y5.net",
+   "apimg.qunliao.info",
+   "api.freed.so",
+   "api-access.pangolin-sdk-toutiao.com",
+   "ap.51y5.net",
+   "android.bugly.qq.com",
+   "adshare.toutiao.com",
+   "adproxy.autohome.com",
+   "adm3.autoimg.cn",
+   "adform",
+   "adash.man.aliyuncs.com",
+   "a3.pstatp.com",
+   "a3.bytecdn.cn",
+   "XiaoQiang",
+   "trace.qq.com",
+   "trace.video.qq.com",
+   "-be-pack-sign.pglstatp-toutiao.com",
+   "112wan",
+   "789htbet",
+   "admarvel",
+   "admaster",
+   "adsage",
+   "adsensor",
+   "adservice",
+   "adsmogo",
+   "adsrvmedia",
+   "adsserving",
+   "adsystem",
+   "adwords",
+   "applovin",
+   "appsflyer",
+   "asewlfjqwlflkew",
+   "bngpt",
+   "bongacash",
+   "brushshopy",
+   "dfkj8",
+   "dlads",
+   "domob",
+   "duomeng",
+   "dwtrack",
+   "e2wysbacctt1",
+   "exosrv",
+   "fc-video.cdn.bcebos.com",
+   "greenplasticdua",
+   "guanggao",
+   "haowanyou",
+   "highwebmedia",
+   "histats",
+   "juruigj",
+   "lieyou",
+   "mdapp09",
+   "mifengv",
+   "mmiyue",
+   "o333o",
+   "omgmta",
+   "omniture",
+   "onenews",
+   "openx",
+   "pagespeed-mod",
+   "partnerad",
+   "pingfore",
+   "socdm",
+   "stunninglover",
+   "supersonicads",
+   "toateeli",
+   "trwl1",
+   "vidoza",
+   "wlmonitor",
+   "xn--2qux23c9ziyrq",
+   "xxshuyuan",
+   "zjtoolbar"
+  ]
+ },
+ "Base": {
+  "urlrw_stats": {
+   "total": 1208,
+   "nested_quant": 117,
+   "unanchored": 25,
+   "arbitrary_host": 10
+  },
+  "keyword_count": 101,
+  "arbitrary_host_lines": [
+   "^https?://.+?\\.tc\\.qq\\.com/.+?p20\\d\\.1\\.mp4\\? - reject",
+   "^https?://.+?\\.tc\\.qq\\.com/.+?_p20\\d_ - reject",
+   "^https?://.+?/promotion/(display_cache|display_ad|feed_display|search_ad) - reject",
+   "^https?://.+?/img/ad\\.union\\.api/ - reject",
+   "^https?://.+?/c/s/splashSchedule - reject",
+   "^https?://.+?/brand/search/v1\\.json - reject",
+   "^https?://.+?/api/v\\d/adRealTime - reject",
+   "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+   "^https?://.+?/(outadservice|ting/preload)/ - reject",
+   "^https?://.+?(:\\d+)?/V\\d/splash/getSplashV\\d\\.action$ - reject"
+  ],
+  "unanchored_lines": [
+   "https://zone.guiderank-app.com/guiderank-web/app/ad/listLaunchADByCity.do - reject-200",
+   "https://guanyu.longfor.com/app-server/api/v1/main/start - reject-200",
+   "https://fbchina.flipchina.cn/v2/ad/query/* - reject-200",
+   "https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup - reject-200",
+   "https://open3.vistastory.com/v3/api/index/loading_ad - reject-200",
+   "https://open3.vistastory.com/v3/api.*get_popup - reject-200",
+   "https://dl-cu-hz.lechange.cn/oms-online/advertisementPush/* - reject-200",
+   "https://tagit.hyhuo.com/recover/list - reject-200",
+   "https?:\\/\\/helper\\.2bulu\\.com\\/(greenPea\\/queryTasks|proSpecial\\/allData|saveSplashFrequencyStatistics|getPopInfo|getAppEntranceConfig|promote\\/list|getSplash|outing\\/reqFoundNewList|outing\\/reqIndex) - reject-200",
+   "https://homefront.qunar.com/front/splash/ad - reject-200",
+   "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+   "https://apis.lifeweek.com.cn/api/baseConfig/getIosNewConfig - reject-200",
+   "https://ccsp-egmas.sf-express.com/cx-app-base/base/app/ad/queryAdImages - reject-200",
+   "https://top-widgets-api.xiaozujian.com/api/ad/config - reject-200",
+   "https://b.appsimg.com/upload/momin/ - reject",
+   "https://mapi.appvipshop.com/vips-mobile/rest/activity/advertisement/get - reject-200",
+   "https://support.you.163.com/appversync/check.do - reject-200",
+   "https://new-app-api.ylyk.com/v1/user/myinfo/adviser - reject-200",
+   "https?:\\/\\/m\\.sd\\.10086\\.cn\\/zapi\\/app_common\\/homeWelcome\\/welcome.do - reject-200",
+   "https?:\\/\\/awg\\.enmonster\\.com\\/apa\\/(advert\\/demand\\/home\\/poster|index\\/advert\\/skin) - reject-dict",
+   "https://tg.feidee.com/online_ad/api/search.do - reject",
+   "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+   "https://access.mypikpak.com/access_controller/v1/area_accessible - reject",
+   "http:\\/\\/dili.sqcosmos.com\\/jiekou\\/endpage\\/ad - reject-dict",
+   "http:\\/\\/ad\\.myfriday\\.cn\\/d\\/json\\/1\\.1 - reject"
+  ],
+  "nested_quant_lines": [
+   "^https?:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/.*?\\/v\\d\\/(version$|notice\\?|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/pinggai.*caixin\\.com\\/s\\?(?:[^#?&]+&)*z=caixin - reject-200",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/.*?\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/e.dangdang.com\\/media\\/api.+\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject-200",
+   "^https?:\\/\\/mapi\\.dangdang\\.com\\/index\\.php\\?(?:[^#?&]+&)*action=init - reject-200",
+   "^https?:\\/\\/dq\\.dxy\\.cn\\/api\\.php\\?(?:[^#?&]+&)*action=getpostbanners - reject-200",
+   "^https?:\\/\\/.*flyert.*\\/api\\/mobile\\/index\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+   "^https?:\\/\\/.*flyert.*\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+   "^https?:\\/\\/gha\\.ghac\\.cn\\:8081\\/base\\/app\\/api\\/ad\\/query\\?(?:[^#?&]+&)*adType - reject-200",
+   "^https?:\\/\\/mobile-consumer\\.jetour\\.com\\.cn\\/web\\/position\\/details\\?(?:[^#?&]+&)*pageCode=Splashscreens - reject-200",
+   "^https?:\\/\\/yunbusiness\\.ccb\\.com\\/clp_service\\/txCtrl\\?(?:[^#?&]+&)*txcode=A3341A00(2|9) - reject-200",
+   "^https?:\\/\\/superapp\\.xgimi\\.com\\/api/v1\\/app\\/ad\\/configs\\?(?:[^#?&]+&)*_sort=createdAt:Adesc - reject-200",
+   "^https?:\\/\\/gateway\\.abite\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+   "^https?:\\/\\/gateway\\.cotticoffee\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+   "^https?:\\/\\/p0\\.pipi\\.cn\\/mediaplus\\/maoyantong_ads_fe\\/(0fa3345c|2erwqe2f)\\w+.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/85 - reject",
+   "^https?:\\/\\/vod\\.pipi\\.cn\\/\\w+\\/\\w+\\/f0\\.mp4\\?(?:[^#?&]+&)*__reqTraceID=.*?optimus_code=10 - reject",
+   "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=SplashScreen - reject-200",
+   "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=HomepageNewsPosition - reject",
+   "^https?:\\/\\/client\\.qunar\\.com\\/pitcher-proxy\\?(?:[^#?&]+&)*qrt=p_splashAd - reject-200",
+   "^http:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/\\w+\\/resolv - reject-200",
+   "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+   "^https?:\\/\\/overseas.weico.cc\\/portal.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+   "^https?:\\/\\/wcprd\\.hilton\\.com\\.cn\\/app-middleware\\/graphql\\?(?:[^#?&]+&)*type=splashAd - reject-200",
+   "^https?:\\/\\/client-api\\.oray\\.com\\/materials\\/SLCC_IOS_STARTUP\\?(?:[^#?&]+&)*lang=zh-Hans-CN - reject-200",
+   "^https?:\\/\\/xapi\\.xinmanhua\\.net\\/splashgroups\\?(?:[^#?&]+&)*include=splashs - reject-200",
+   "^https?:\\/\\/promotion\\.medlive\\.cn\\/getcover-v2\\?(?:[^#?&]+&)*app_name - reject-200",
+   "^https?:\\/\\/api\\.ahmobile\\.cn:443\\/eip\\?(?:[^#?&]+&)*eip_serv_id=app\\.getAllNew - reject-200",
+   "^https?:\\/\\/a\\.qiumibao\\.com\\/ios\\/config\\/\\?(?:[^#?&]+&)*version_code= - reject-200",
+   "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list - reject-200",
+   "^https?:\\/\\/zjdr666\\.com\\/zjdr\\.php\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/gd\\.10086\\.cn\\/gmccapp\\/serv\\/\\?(?:[^#?&]+&)*servicename=GMCCAPP_704_002_001_001 - reject-200",
+   "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+   "^https?:\\/\\/xxyx-client-api\\.xiaoxiaoyouxuan\\.com\\/client\\/urban\\/activity\\/index\\/data\\?(?:[^#?&]+&)*agentId=12 - reject",
+   "^https?:\\/\\/www\\.gcores\\.com\\/gapi\\/v1\\/app-start-pages\\?(?:[^#?&]+&)*page - reject-dict",
+   "^https?:\\/\\/www\\.banyuetanapp\\.com\\/byt-api\\/ad\\/getAdvertList\\?(?:[^#?&]+&)*adSpaceId=100000002 - reject-200",
+   "^https?:\\/\\/wemallh5\\.usmile\\.com\\/api\\/sp-portal\\/store\\/usmile\\/activity\\/dayCheck\\?(?:[^#?&]+&)*pop - reject-dict",
+   "^https?:\\/\\/wap.bank\\.ecitic\\.com:6443\\/NMBFOServer\\/cbframework\\.do\\?(?:[^#?&]+&)*act=CUBEPAGEDATA - reject-200",
+   "^https?:\\/\\/us\\.l\\.qq\\.com\\/exapp\\?(?:[^#?&]+&)*spsa=\\d - reject",
+   "^https?:\\/\\/static\\.api\\.m\\.panda\\.tv\\/index\\.php\\?(?:[^#?&]+&)*method=clientconf\\.firstscreen&__version=(play_cnmb|(\\d+\\.){0,3}\\d+)&__plat=ios&__channel=appstore - reject-img",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/xgapp\\.php\\/v\\d\\/advert\\?(?:[^#?&]+&)*position=[^2]+ - reject-200",
+   "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/(dsx|xgapp)\\.php\\/v\\d\\/(top_notice\\?|version|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+   "^https?:\\/\\/res\\.hongyibo\\.com\\.cn\\/os\\/gs\\/resapi\\/activity\\/mget\\?(?:[^#?&]+&)*_t - reject-dict",
+   "^https?:\\/\\/pocketuni\\.net\\/\\?(?:[^#?&]+&)*app=api&mod=Message&act=ad - reject-200",
+   "^https?:\\/\\/pan\\.baidu\\.com\\/component\\/view\\/(1510|1130)\\?(?:[^#?&]+&)*vip - reject",
+   "^https?:\\/\\/overseas\\.weico\\.cc\\/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+   "^https?:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/cps_product_info\\?(?:[^#?&]+&)*action - reject-dict",
+   "^https?:\\/\\/mlife\\.jf365\\.boc\\.cn\\/AppPrj\\/FirstPic\\.do\\?(?:[^#?&]+&)*txnId=2PIC000001 - reject-200",
+   "^https?:\\/\\/mime\\.baidu\\.com\\/v5\\/hotpatch\\/check\\?(?:[^#?&]+&)*hotpatch - reject",
+   "^https?:\\/\\/mi\\.gdt\\.qq\\.com\\/gdt_mview\\.fcg\\?(?:[^#?&]+&)*posid= - reject-dict",
+   "^https?:\\/\\/mbd\\.baidu\\.com\\/newspage\\/api\\/getmobads\\?(?:[^#?&]+&)*page\\=landingshare - reject",
+   "^https?:\\/\\/mbd\\.baidu\\.com\\/ccs\\/v1\\/start\\/confsync\\?(?:[^#?&]+&)*appname=baidu_input - reject-dict",
+   "^https?:\\/\\/m\\.qianbao\\.qq\\.com\\/pages\\/walletHome\\?(?:[^#?&]+&)*invisible - reject",
+   "^https?:\\/\\/m\\.prod\\.app\\.hsbcfts\\.com\\.cn\\/api\\/sapp\\/biz\\/config\\/open\\/queryappversion\\?(?:[^#?&]+&)*channelCode= - reject-dict",
+   "^https?:\\/\\/lives\\.l\\.qq\\.com\\/livemsg\\?(?:[^#?&]+&)*sdtfrom= - reject-img",
+   "^https?:\\/\\/kano\\.guahao\\.cn\\/.+?\\?(?:[^#?&]+&)*resize=\\d{3}-\\d{4} - reject-img",
+   "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/kwtemplatePage\\/index\\.html\\?(?:[^#?&]+&)*id=1157&app=bodianhdzx - reject-dict",
+   "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/bdvipact2205\\/index\\.html\\?(?:[^#?&]+&)*fromsrc=huodong - reject-dict",
+   "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/webapi\\/baseinfo\\/advertise\\/getAdvertiseByPositionCode\\?(?:[^#?&]+&)*positionCode=1 - reject-dict",
+   "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/app-api\\/app\\/version\\/latestupdate\\?(?:[^#?&]+&)*flatform=2&innerVersion= - reject-dict",
+   "^https?:\\/\\/fintechappdr\\.cgws\\.com\\/api\\/business-operation\\/app\\/a\\/flash\\/window\\/get\\?(?:[^#?&]+&)*type=2 - reject-dict",
+   "^https?:\\/\\/facade-api\\.black-unique\\.com\\/app\\/v1\\/startScreen\\?(?:[^#?&]+&)*cityId=102923&channelId=0&width=1170&height=2532 - reject-dict",
+   "^https?:\\/\\/facade-api\\.black-unique\\.com\\/advertise\\/v1\\/get\\?(?:[^#?&]+&)*cityId=102923&positions=mine_popup - reject-dict",
+   "^https?:\\/\\/edit\\.sinaapp\\.com\\/ua\\?(?:[^#?&]+&)*t=adv - reject-200",
+   "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list&_ret_key=result&site_set - reject-200",
+   "^https?:\\/\\/delivery-api\\.imdada\\.cn\\/v2_0\\/dada\\/promote\\/imax\\?(?:[^#?&]+&)*privacyParam - reject-dict",
+   "^https?:\\/\\/daijia\\.kuaidadi\\.com\\/gateway\\?(?:[^#?&]+&)*api=prado\\.cms\\.delivery\\.batch&apiVe - reject-dict",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{3},h_\\d{4}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_6\\d{2},h_8\\d{2}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_1\\d{3},h_2\\d{3}\\/format,webp\\/ - reject",
+   "^https?:\\/\\/audiobookpay\\.kuwo\\.cn\\/a\\.p\\?(?:[^#?&]+&)*op=get_advertright_endtime - reject-dict",
+   "^https?:\\/\\/app\\.meruki\\.cn\\/\\?(?:[^#?&]+&)*n=Sig\\.Front\\.AppFront\\.GetOpenAdDoorzo - reject-dict",
+   "^https?:\\/\\/app\\.badmintoncn\\.com\\/mag\\/operative\\/v\\d\\/ad\\/listNotEndByPlace\\?(?:[^#?&]+&)*place=first_page - reject-200",
+   "^https?:\\/\\/api\\d\\.sparke\\.cn\\/admodel\\/list\\?(?:[^#?&]+&)*adspace=spgg&flag=\\d$ - reject",
+   "^https?:\\/\\/api\\.ulife\\.group\\/market\\/memberCard\\/listMemberCard\\?(?:[^#?&]+&)*isShowSecondaryCard=1 - reject-dict",
+   "^https?:\\/\\/api\\.ulife\\.group\\/market\\/frontEntrance\\/getThirdAdvertising\\?(?:[^#?&]+&)*displayPort=1&type=15 - reject-dict",
+   "^https?:\\/\\/api\\.sogaha\\.cn\\/ssp\\/ad\\/get\\?(?:[^#?&]+&)*ip - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AREWARDS%3ACENTER - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AMINE%3ABOTTOM - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ACENTER - reject-dict",
+   "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ABOTTOM - reject-dict",
+   "^https?:\\/\\/api\\.nj\\.nbtv\\.cn\\/v2\\/advertise\\/advertise-r1\\/get-list\\?(?:[^#?&]+&)*data=u8obKDIrIWt2NR9wBuMwQ5O61eEsP - reject-200",
+   "^https?:\\/\\/api\\.indeedpower\\.com\\/v1\\/m\\/edu\\/module\\/homepage_banner\\/\\?(?:[^#?&]+&)*randomStr - reject-dict",
+   "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/4\\?(?:[^#?&]+&)*cid= - reject-dict",
+   "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/2\\?(?:[^#?&]+&)*cid= - reject-dict",
+   "^https?:\\/\\/api-miprint\\.hannto\\.com\\/v1\\/c\\/res\\/app\\/ad\\/\\?(?:[^#?&]+&)*app_version - reject-dict",
+   "^https?:\\/\\/[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+){1,3}(:\\d+)?\\/api\\/v\\d\\/advert - reject",
+   "^https?:\\/\\/[\\d\\.]+:\\d{5}\\/\\?(?:[^#?&]+&)*cmd=indexes - reject",
+   "^https?:\\/\\/47\\.100\\.65\\.202\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+   "^https?:\\/\\/(nr-op|cube)\\.elemecdn\\.com\\/.+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{4,},h_\\d{4,}\\/($|format,webp\\/$) - reject",
+   "^https?://www\\.flyertea\\.com/source/plugin/mobile/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+   "^https?://pic\\d\\.ajkimg\\.com/mat/\\w+\\?(?:[^#?&]+&)*imageMogr\\d/format/jpg/thumbnail/\\d{3}x\\d{4}$ - reject",
+   "^https?://otheve.beacon.qq.com\\/analytics\\/upload\\?(?:[^#?&]+&)*sid=.* - reject",
+   "^https?://newclient\\.map\\.baidu\\.com/client/phpui2/\\?(?:[^#?&]+&)*qt=ads - reject",
+   "^https?://nam\\.veta\\.naver\\.com/gfp/v1\\?(?:[^#?&]+&)*u\\=ios_papago_top - reject",
+   "^https?://itunes\\.apple\\.com/lookup\\?(?:[^#?&]+&)*id=575826903 - reject",
+   "^https?://e\\.dangdang\\.com/media/api\\d\\.go\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject",
+   "^https?://api.xiaoyi.com\\/v5\\/app\\/config\\?(?:[^#?&]+&)*userid=.* - reject",
+   "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+   "^https:\\/\\/zlsdk\\.1rtb\\.net\\/sdk\\/req_ad\\?(?:[^#?&]+&)*sdk_version=\\d+\\.\\d+\\.\\d+\\.\\d+&device_os=iOS&accept_ad_type=\\d+&app_id=\\d+&pid=\\d+&sdk_version_code=\\d+ - reject-dict",
+   "^https:\\/\\/userpms-api\\.suh\\.cn\\/apt\\/api\\/bannar\\/PageList\\?(?:[^#?&]+&)*sysSearchKey=sysPat&showSearchKey=advertising&pageIndex=1&pagesize=100&lanSearchValue=1&locationSearchKey=&status=1& - reject-dict",
+   "^https:\\/\\/se-api\\.djiits\\.com\\/api\\/components\\/launch_ad\\.json\\?(?:[^#?&]+&)*abbrv_url=1&country=cn&language=zh-CN - reject-dict",
+   "^https:\\/\\/patient-api\\.suh\\.cn\\/apt\\/api\\/userinfo\\/GetNotice\\?(?:[^#?&]+&)*appname=pmsys&channel=6&device=ios&language=1&source=2&version= - reject-dict",
+   "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/ - reject-dict",
+   "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.(jpg|png)\\?(?:[^#?&]+&)*imageMogr2\\/thumbnail\\/(860x0|!165x165|!1049x1169) - reject-dict",
+   "^https:\\/\\/mobile-consumer-sapp\\.chery\\.cn\\/web\\/position\\/getShowList\\?(?:[^#?&]+&)*displayPlatform=1&tabType=0& - reject-dict",
+   "^https:\\/\\/ecloud\\.tppension\\.cntaiping\\.com\\/fxtpplatform\\/common\\/anonymous\\/common\\/page\\/queryStartPageNew\\?(?:[^#?&]+&)*language=zh-CN - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=6&page=4 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=1&page=(4|6) - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&height=932 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/recommend-proxy\\/card\\/zj_card\\.json\\?(?:[^#?&]+&)*feed_id=207 - reject-dict",
+   "^https:\\/\\/api\\.xueqiu\\.com\\/lightsnow\\/launch\\/plan\\/bee\\/query\\.json\\?(?:[^#?&]+&)*channel=1&ip_label=&label_json=.+new_customer=1 - reject-dict",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/media_ads - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/hashtag\\/recommend - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/commerce - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/ads - reject-200",
+   "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/location\\/info - reject-200",
+   "^http:\\/\\/59\\.82\\.113\\.10\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=213807& - reject-dict"
+  ],
+  "nested_quant_detail": [
+   [
+    "^https?:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/.*?\\/v\\d\\/(version$|notice\\?|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,4}",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pinggai.*caixin\\.com\\/s\\?(?:[^#?&]+&)*z=caixin - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/.*?\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/e.dangdang.com\\/media\\/api.+\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mapi\\.dangdang\\.com\\/index\\.php\\?(?:[^#?&]+&)*action=init - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/dq\\.dxy\\.cn\\/api\\.php\\?(?:[^#?&]+&)*action=getpostbanners - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*flyert.*\\/api\\/mobile\\/index\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*flyert.*\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gha\\.ghac\\.cn\\:8081\\/base\\/app\\/api\\/ad\\/query\\?(?:[^#?&]+&)*adType - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mobile-consumer\\.jetour\\.com\\.cn\\/web\\/position\\/details\\?(?:[^#?&]+&)*pageCode=Splashscreens - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/yunbusiness\\.ccb\\.com\\/clp_service\\/txCtrl\\?(?:[^#?&]+&)*txcode=A3341A00(2|9) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/superapp\\.xgimi\\.com\\/api/v1\\/app\\/ad\\/configs\\?(?:[^#?&]+&)*_sort=createdAt:Adesc - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gateway\\.abite\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gateway\\.cotticoffee\\.com\\/cotti-capi\\/customer\\/position\\/list\\?(?:[^#?&]+&)*code=cotti-launch-window - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/p0\\.pipi\\.cn\\/mediaplus\\/maoyantong_ads_fe\\/(0fa3345c|2erwqe2f)\\w+.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/85 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/vod\\.pipi\\.cn\\/\\w+\\/\\w+\\/f0\\.mp4\\?(?:[^#?&]+&)*__reqTraceID=.*?optimus_code=10 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=SplashScreen - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*zhijianmedia\\.cn\\/streamAd\\/ad\\/getAd\\?(?:[^#?&]+&)*position=HomepageNewsPosition - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/client\\.qunar\\.com\\/pitcher-proxy\\?(?:[^#?&]+&)*qrt=p_splashAd - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^http:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,4}(:\\d+)?\\/\\w+\\/resolv - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,4}"
+    ]
+   ],
+   [
+    "https://ios.sspai.com/api/v3/recommend/page/get\\?(?:[^#?&]+&)*ad.*ios_home_modal - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/overseas.weico.cc\\/portal.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wcprd\\.hilton\\.com\\.cn\\/app-middleware\\/graphql\\?(?:[^#?&]+&)*type=splashAd - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/client-api\\.oray\\.com\\/materials\\/SLCC_IOS_STARTUP\\?(?:[^#?&]+&)*lang=zh-Hans-CN - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/xapi\\.xinmanhua\\.net\\/splashgroups\\?(?:[^#?&]+&)*include=splashs - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/promotion\\.medlive\\.cn\\/getcover-v2\\?(?:[^#?&]+&)*app_name - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ahmobile\\.cn:443\\/eip\\?(?:[^#?&]+&)*eip_serv_id=app\\.getAllNew - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/a\\.qiumibao\\.com\\/ios\\/config\\/\\?(?:[^#?&]+&)*version_code= - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/zjdr666\\.com\\/zjdr\\.php\\/v\\d\\/(version|top_notice\\?|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gd\\.10086\\.cn\\/gmccapp\\/serv\\/\\?(?:[^#?&]+&)*servicename=GMCCAPP_704_002_001_001 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "https://api.juxingclub.com/storage/business/rootName/app/homePage\\?(?:[^#?&]+&)*dataType=JSON - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/xxyx-client-api\\.xiaoxiaoyouxuan\\.com\\/client\\/urban\\/activity\\/index\\/data\\?(?:[^#?&]+&)*agentId=12 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/www\\.gcores\\.com\\/gapi\\/v1\\/app-start-pages\\?(?:[^#?&]+&)*page - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/www\\.banyuetanapp\\.com\\/byt-api\\/ad\\/getAdvertList\\?(?:[^#?&]+&)*adSpaceId=100000002 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wemallh5\\.usmile\\.com\\/api\\/sp-portal\\/store\\/usmile\\/activity\\/dayCheck\\?(?:[^#?&]+&)*pop - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/wap.bank\\.ecitic\\.com:6443\\/NMBFOServer\\/cbframework\\.do\\?(?:[^#?&]+&)*act=CUBEPAGEDATA - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/us\\.l\\.qq\\.com\\/exapp\\?(?:[^#?&]+&)*spsa=\\d - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/static\\.api\\.m\\.panda\\.tv\\/index\\.php\\?(?:[^#?&]+&)*method=clientconf\\.firstscreen&__version=(play_cnmb|(\\d+\\.){0,3}\\d+)&__plat=ios&__chan",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "bounded-repeat (\\d+\\.){0,3}",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/xgapp\\.php\\/v\\d\\/advert\\?(?:[^#?&]+&)*position=[^2]+ - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/sdk\\.alibaba\\.com\\.ailbaba\\.me\\/(dsx|xgapp)\\.php\\/v\\d\\/(top_notice\\?|version|advert\\?(?:[^#?&]+&)*position=[^2]+) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/res\\.hongyibo\\.com\\.cn\\/os\\/gs\\/resapi\\/activity\\/mget\\?(?:[^#?&]+&)*_t - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pocketuni\\.net\\/\\?(?:[^#?&]+&)*app=api&mod=Message&act=ad - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/pan\\.baidu\\.com\\/component\\/view\\/(1510|1130)\\?(?:[^#?&]+&)*vip - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/overseas\\.weico\\.cc\\/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mp\\.weixin\\.qq\\.com\\/mp\\/cps_product_info\\?(?:[^#?&]+&)*action - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mlife\\.jf365\\.boc\\.cn\\/AppPrj\\/FirstPic\\.do\\?(?:[^#?&]+&)*txnId=2PIC000001 - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mime\\.baidu\\.com\\/v5\\/hotpatch\\/check\\?(?:[^#?&]+&)*hotpatch - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mi\\.gdt\\.qq\\.com\\/gdt_mview\\.fcg\\?(?:[^#?&]+&)*posid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mbd\\.baidu\\.com\\/newspage\\/api\\/getmobads\\?(?:[^#?&]+&)*page\\=landingshare - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/mbd\\.baidu\\.com\\/ccs\\/v1\\/start\\/confsync\\?(?:[^#?&]+&)*appname=baidu_input - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.qianbao\\.qq\\.com\\/pages\\/walletHome\\?(?:[^#?&]+&)*invisible - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.prod\\.app\\.hsbcfts\\.com\\.cn\\/api\\/sapp\\/biz\\/config\\/open\\/queryappversion\\?(?:[^#?&]+&)*channelCode= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/lives\\.l\\.qq\\.com\\/livemsg\\?(?:[^#?&]+&)*sdtfrom= - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/kano\\.guahao\\.cn\\/.+?\\?(?:[^#?&]+&)*resize=\\d{3}-\\d{4} - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/kwtemplatePage\\/index\\.html\\?(?:[^#?&]+&)*id=1157&app=bodianhdzx - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/h5app\\.kuwo\\.cn\\/m\\/bdvipact2205\\/index\\.html\\?(?:[^#?&]+&)*fromsrc=huodong - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/webapi\\/baseinfo\\/advertise\\/getAdvertiseByPositionCode\\?(?:[^#?&]+&)*positionCode=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/gsp\\.gacmotor\\.com\\/gateway\\/app-api\\/app\\/version\\/latestupdate\\?(?:[^#?&]+&)*flatform=2&innerVersion= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/fintechappdr\\.cgws\\.com\\/api\\/business-operation\\/app\\/a\\/flash\\/window\\/get\\?(?:[^#?&]+&)*type=2 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/facade-api\\.black-unique\\.com\\/app\\/v1\\/startScreen\\?(?:[^#?&]+&)*cityId=102923&channelId=0&width=1170&height=2532 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/facade-api\\.black-unique\\.com\\/advertise\\/v1\\/get\\?(?:[^#?&]+&)*cityId=102923&positions=mine_popup - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/edit\\.sinaapp\\.com\\/ua\\?(?:[^#?&]+&)*t=adv - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/djcapp\\.game\\.qq\\.com\\/daoju\\/igw\\/main\\/\\?(?:[^#?&]+&)*_service=welink\\.ad\\.list&_ret_key=result&site_set - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/delivery-api\\.imdada\\.cn\\/v2_0\\/dada\\/promote\\/imax\\?(?:[^#?&]+&)*privacyParam - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/daijia\\.kuaidadi\\.com\\/gateway\\?(?:[^#?&]+&)*api=prado\\.cms\\.delivery\\.batch&apiVe - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{3},h_\\d{4}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_6\\d{2},h_8\\d{2}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/cube\\.elemecdn\\.com\\/[\\w\\/]+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_1\\d{3},h_2\\d{3}\\/format,webp\\/ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/audiobookpay\\.kuwo\\.cn\\/a\\.p\\?(?:[^#?&]+&)*op=get_advertright_endtime - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/app\\.meruki\\.cn\\/\\?(?:[^#?&]+&)*n=Sig\\.Front\\.AppFront\\.GetOpenAdDoorzo - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/app\\.badmintoncn\\.com\\/mag\\/operative\\/v\\d\\/ad\\/listNotEndByPlace\\?(?:[^#?&]+&)*place=first_page - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\d\\.sparke\\.cn\\/admodel\\/list\\?(?:[^#?&]+&)*adspace=spgg&flag=\\d$ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ulife\\.group\\/market\\/memberCard\\/listMemberCard\\?(?:[^#?&]+&)*isShowSecondaryCard=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.ulife\\.group\\/market\\/frontEntrance\\/getThirdAdvertising\\?(?:[^#?&]+&)*displayPort=1&type=15 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sogaha\\.cn\\/ssp\\/ad\\/get\\?(?:[^#?&]+&)*ip - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AREWARDS%3ACENTER - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AMINE%3ABOTTOM - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ACENTER - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.sodalife\\.xyz\\/v1\\/posters\\?(?:[^#?&]+&)*location=SODA_APP%3AHOME%3ABOTTOM - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.nj\\.nbtv\\.cn\\/v2\\/advertise\\/advertise-r1\\/get-list\\?(?:[^#?&]+&)*data=u8obKDIrIWt2NR9wBuMwQ5O61eEsP - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.indeedpower\\.com\\/v1\\/m\\/edu\\/module\\/homepage_banner\\/\\?(?:[^#?&]+&)*randomStr - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/4\\?(?:[^#?&]+&)*cid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.hengdianfilm\\.com\\/\\/cinema\\/queryAvailableBannerInfo\\/2\\?(?:[^#?&]+&)*cid= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api-miprint\\.hannto\\.com\\/v1\\/c\\/res\\/app\\/ad\\/\\?(?:[^#?&]+&)*app_version - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+){1,3}(:\\d+)?\\/api\\/v\\d\\/advert - reject",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9-]+){1,3}"
+    ]
+   ],
+   [
+    "^https?:\\/\\/[\\d\\.]+:\\d{5}\\/\\?(?:[^#?&]+&)*cmd=indexes - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/47\\.100\\.65\\.202\\/source\\/plugin\\/mobile\\/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/(nr-op|cube)\\.elemecdn\\.com\\/.+\\.jpeg\\?(?:[^#?&]+&)*x-oss-process=image\\/resize,m_fill,w_\\d{4,},h_\\d{4,}\\/($|format,webp\\/$) - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://www\\.flyertea\\.com/source/plugin/mobile/mobile\\.php\\?(?:[^#?&]+&)*module=advis - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://pic\\d\\.ajkimg\\.com/mat/\\w+\\?(?:[^#?&]+&)*imageMogr\\d/format/jpg/thumbnail/\\d{3}x\\d{4}$ - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://otheve.beacon.qq.com\\/analytics\\/upload\\?(?:[^#?&]+&)*sid=.* - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://newclient\\.map\\.baidu\\.com/client/phpui2/\\?(?:[^#?&]+&)*qt=ads - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://nam\\.veta\\.naver\\.com/gfp/v1\\?(?:[^#?&]+&)*u\\=ios_papago_top - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://itunes\\.apple\\.com/lookup\\?(?:[^#?&]+&)*id=575826903 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://e\\.dangdang\\.com/media/api\\d\\.go\\?(?:[^#?&]+&)*action=getDeviceStartPage - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api.xiaoyi.com\\/v5\\/app\\/config\\?(?:[^#?&]+&)*userid=.* - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://.+?/allOne\\.php\\?(?:[^#?&]+&)*ad_name - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/zlsdk\\.1rtb\\.net\\/sdk\\/req_ad\\?(?:[^#?&]+&)*sdk_version=\\d+\\.\\d+\\.\\d+\\.\\d+&device_os=iOS&accept_ad_type=\\d+&app_id=\\d+&pid=\\d+&sdk_version_",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/userpms-api\\.suh\\.cn\\/apt\\/api\\/bannar\\/PageList\\?(?:[^#?&]+&)*sysSearchKey=sysPat&showSearchKey=advertising&pageIndex=1&pagesize=100&lanSe",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/se-api\\.djiits\\.com\\/api\\/components\\/launch_ad\\.json\\?(?:[^#?&]+&)*abbrv_url=1&country=cn&language=zh-CN - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/patient-api\\.suh\\.cn\\/apt\\/api\\/userinfo\\/GetNotice\\?(?:[^#?&]+&)*appname=pmsys&channel=6&device=ios&language=1&source=2&version= - reject-",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.jpg\\?(?:[^#?&]+&)*imageMogr2\\/quality\\/ - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/p0\\.pipi\\.cn\\/adAdmin\\/\\w+\\.(jpg|png)\\?(?:[^#?&]+&)*imageMogr2\\/thumbnail\\/(860x0|!165x165|!1049x1169) - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/mobile-consumer-sapp\\.chery\\.cn\\/web\\/position\\/getShowList\\?(?:[^#?&]+&)*displayPlatform=1&tabType=0& - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/ecloud\\.tppension\\.cntaiping\\.com\\/fxtpplatform\\/common\\/anonymous\\/common\\/page\\/queryStartPageNew\\?(?:[^#?&]+&)*language=zh-CN - reject-d",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=6&page=4 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&location=0&model=1&page=(4|6) - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/snowpard\\/launch_strategy\\/query\\.json\\?(?:[^#?&]+&)*channel=1&height=932 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/recommend-proxy\\/card\\/zj_card\\.json\\?(?:[^#?&]+&)*feed_id=207 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/api\\.xueqiu\\.com\\/lightsnow\\/launch\\/plan\\/bee\\/query\\.json\\?(?:[^#?&]+&)*channel=1&ip_label=&label_json=.+new_customer=1 - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/media_ads - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/hashtag\\/recommend - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/commerce - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/luna\\/ads - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^https:\\/\\/[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+){1,3}\\/location\\/info - reject-200",
+    [
+     "bounded-repeat (\\.[a-zA-Z0-9_-]+){1,3}"
+    ]
+   ],
+   [
+    "^http:\\/\\/59\\.82\\.113\\.10\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=213807& - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ]
+  ],
+  "http_plain_lines": [],
+  "long_patterns": [],
+  "keywords": [
+   "umeng",
+   "talk.bz.getui.com",
+   "sdk.open.talk.getui.com",
+   "pglstatp-toutiao",
+   "pc.suishenyun.net",
+   "pangolin-sdk-toutiao",
+   "ossp.voicecloud.cn",
+   "news.51y5.net",
+   "news-log.51y5.net",
+   "msg.push.51y5.net",
+   "medicine.lanjiyin.com.cn",
+   "mathtag",
+   "m.panda.voiceads.cn",
+   "login.push.51y5.net",
+   "log-dmp.suishenyun.cn",
+   "lkme.cc",
+   "in-page-push",
+   "img1.czb365.com",
+   "image.bianxianmao.com",
+   "iflyad.bj.openstorage.cn",
+   "dtscout",
+   "config.y5en.com",
+   "config.51y5.net",
+   "collectionpv.che168.com",
+   "cm-10-35.getui.com",
+   "cm-10-134.getui.com",
+   "clk.gentags.net",
+   "client-dmp.suishenyun.cn",
+   "cds.51y5.net",
+   "c.51y5.net",
+   "c-hzgt2.getui.com",
+   "bj.imp.voiceads.cn",
+   "av1.xdrig.com",
+   "asiad.byteactivity",
+   "applogapi.autohome.com",
+   "app.51y5.net",
+   "apimg.qunliao.info",
+   "api.freed.so",
+   "ap.51y5.net",
+   "android.bugly.qq.com",
+   "adproxy.autohome.com",
+   "adm3.autoimg.cn",
+   "adform",
+   "a3.bytecdn.cn",
+   "XiaoQiang",
+   "trace.qq.com",
+   "trace.video.qq.com",
+   "112wan",
+   "789htbet",
+   "admarvel",
+   "admaster",
+   "adsage",
+   "adsensor",
+   "adservice",
+   "adsmogo",
+   "adsrvmedia",
+   "adsserving",
+   "adsystem",
+   "adwords",
+   "applovin",
+   "appsflyer",
+   "asewlfjqwlflkew",
+   "bngpt",
+   "bongacash",
+   "brushshopy",
+   "dfkj8",
+   "dlads",
+   "domob",
+   "duomeng",
+   "dwtrack",
+   "e2wysbacctt1",
+   "exosrv",
+   "fc-video.cdn.bcebos.com",
+   "greenplasticdua",
+   "guanggao",
+   "haowanyou",
+   "highwebmedia",
+   "histats",
+   "juruigj",
+   "lieyou",
+   "mdapp09",
+   "mifengv",
+   "mmiyue",
+   "o333o",
+   "omgmta",
+   "omniture",
+   "onenews",
+   "openx",
+   "pagespeed-mod",
+   "partnerad",
+   "pingfore",
+   "socdm",
+   "stunninglover",
+   "supersonicads",
+   "toateeli",
+   "trwl1",
+   "vidoza",
+   "wlmonitor",
+   "xn--2qux23c9ziyrq",
+   "xxshuyuan",
+   "zjtoolbar"
+  ]
+ },
+ "AppCleanup": {
+  "urlrw_stats": {
+   "total": 230,
+   "nested_quant": 19
+  },
+  "keyword_count": 17,
+  "arbitrary_host_lines": [],
+  "unanchored_lines": [],
+  "nested_quant_lines": [
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject-200",
+   "^https?:\\/\\/p\\d\\.meituan\\.net\\/movie\\/\\w+\\.jpg\\?(?:[^#?&]+&)*may_covertWebp - reject-200",
+   "^https?:\\/\\/.*\\.meituan\\.com\\/api\\/v\\d\\/(openscreen\\?(?:[^#?&]+&)*ad|appstatus\\?(?:[^#?&]+&)*ad|loadInfo\\?|startpicture) - reject-200",
+   "^http:\\/\\/s3plus\\.meituan\\.net\\/.*\\/brandcpt-vedio\\/.*\\?(?:[^#?&]+&)*time - reject-200",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject-200",
+   "^https?:\\/\\/weibointl\\.api\\.weibo\\.c(n|om)\\/portal\\.php\\?(?:[^#?&]+&)*a=hot_search_users - reject-dict",
+   "^https?:\\/\\/m\\.ctrip\\.com\\/restapi\\/soa2\\/[0-9]{5}\\/json\\/getTimeZoneServerIpList\\?(?:[^#?&]+&)*__gw_os=IOS - reject-200",
+   "^https?:\\/\\/catfront\\.dianping\\.com\\/api\\/metric\\?(?:[^#?&]+&)*v=\\d&p=rn_gcbu_mrn-joy-poidetail - reject",
+   "^https?:\\/\\/as\\.xiaojukeji\\.com\\/ep\\/as\\/conf\\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict",
+   "^https?:\\/\\/api\\.weibo\\.cn\\/\\d\\/cardlist\\?(?:[^#?&]+&)*v_f=.*Weibo_intl - reject-dict",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=start - reject-img",
+   "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=getWidgetV1052 - reject",
+   "^https?:\\/\\/amdc\\.m\\.taobao\\.com\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110 - reject",
+   "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.trip\\.activity\\.querytmsresources\\/1\\.0\\?(?:[^#?&]+&)*type=originaljson - reject-img",
+   "^https?:\\/\\/.+\\.pstatp\\.com\\/obj\\/mosaic-legacy\\/.+\\?(?:[^#?&]+&)*from\\=ad - reject",
+   "^https?://weibointl\\.api\\.weibo\\.cn/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject",
+   "^https?://tqt\\.weibo\\.cn/overall/redirect\\.php\\?(?:[^#?&]+&)*r=tqtad - reject",
+   "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject",
+   "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject"
+  ],
+  "nested_quant_detail": [
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/p\\d\\.meituan\\.net\\/movie\\/\\w+\\.jpg\\?(?:[^#?&]+&)*may_covertWebp - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.*\\.meituan\\.com\\/api\\/v\\d\\/(openscreen\\?(?:[^#?&]+&)*ad|appstatus\\?(?:[^#?&]+&)*ad|loadInfo\\?|startpicture) - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^http:\\/\\/s3plus\\.meituan\\.net\\/.*\\/brandcpt-vedio\\/.*\\?(?:[^#?&]+&)*time - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/weibointl\\.api\\.weibo\\.c(n|om)\\/portal\\.php\\?(?:[^#?&]+&)*a=hot_search_users - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/m\\.ctrip\\.com\\/restapi\\/soa2\\/[0-9]{5}\\/json\\/getTimeZoneServerIpList\\?(?:[^#?&]+&)*__gw_os=IOS - reject-200",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/catfront\\.dianping\\.com\\/api\\/metric\\?(?:[^#?&]+&)*v=\\d&p=rn_gcbu_mrn-joy-poidetail - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/as\\.xiaojukeji\\.com\\/ep\\/as\\/conf\\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.weibo\\.cn\\/\\d\\/cardlist\\?(?:[^#?&]+&)*v_f=.*Weibo_intl - reject-dict",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=start - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/api\\.m\\.jd\\.com\\/client\\.action\\?(?:[^#?&]+&)*functionId=getWidgetV1052 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/amdc\\.m\\.taobao\\.com\\/amdc\\/mobileDispatch\\?(?:[^#?&]+&)*appkey=23782110 - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/acs\\.m\\.taobao\\.com\\/gw\\/mtop\\.trip\\.activity\\.querytmsresources\\/1\\.0\\?(?:[^#?&]+&)*type=originaljson - reject-img",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?:\\/\\/.+\\.pstatp\\.com\\/obj\\/mosaic-legacy\\/.+\\?(?:[^#?&]+&)*from\\=ad - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://weibointl\\.api\\.weibo\\.cn/portal\\.php\\?(?:[^#?&]+&)*a=get_coopen_ads - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://tqt\\.weibo\\.cn/overall/redirect\\.php\\?(?:[^#?&]+&)*r=tqtad - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=home_launchConfig - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ],
+   [
+    "^https?://api\\.m\\.jd.com/client\\.action\\?(?:[^#?&]+&)*functionId=(start|queryMaterialAdverts) - reject",
+    [
+     "group-quant (?:[^#?&]+&)*",
+     "nested (?:[^#?&]+&)*",
+     "segment-repeat (?:[^#?&]+&)*"
+    ]
+   ]
+  ],
+  "http_plain_lines": [],
+  "long_patterns": [],
+  "keywords": [
+   "tunion-api.m.taobao.com",
+   "s3.pstatp.com",
+   "s2.pstatp.com",
+   "s1.pstatp.com",
+   "p6-pack.byteimg.com",
+   "p3.pstatp.com",
+   "p3-pack.byteimg.com",
+   "log-api.pangolin-sdk-toutiao.com",
+   "log-api.pangolin-sdk-toutiao-b.com",
+   "dm.pstatp.com",
+   "dm.bytedance.com",
+   "bds.snssdk.com",
+   "api-access.pangolin-sdk-toutiao.com",
+   "adshare.toutiao.com",
+   "adash.man.aliyuncs.com",
+   "a3.pstatp.com",
+   "-be-pack-sign.pglstatp-toutiao.com"
+  ]
+ },
+ "YouTube": {
+  "urlrw_stats": {
+   "total": 3
+  },
+  "keyword_count": 0,
+  "arbitrary_host_lines": [],
+  "unanchored_lines": [],
+  "nested_quant_lines": [],
+  "nested_quant_detail": [],
+  "http_plain_lines": [],
+  "long_patterns": [],
+  "keywords": []
+ },
+ "scripts": {
+  "douyin-adblock.js": {
+   "regex_literals": [
+    "/ 关注 /",
+    "/ 搜索 /",
+    "/aweme/",
+    "/feed/",
+    "/follow/",
+    "/general/s",
+    "/github.com/",
+    "/hot/s",
+    "/nearby/",
+    "/search/i"
+   ],
+   "regexp_ctors": [],
+   "bytes": 2453,
+   "lines": 69
+  },
+  "jd.js": {
+   "regex_literals": [
+    "/%([0-9A-F]{2})/g",
+    "/* Invalid URL escapes must not prevent a pass-through. */",
+    "/* Non-JSON data fields stay untouched. */",
+    "/=+$/",
+    "/[?&]functionId=([^&#]*)/i",
+    "/\\s+/g",
+    "/^[A-Za-z0-9+/",
+    "/^https?:\\/\\/api\\.m\\.jd\\.com(?::443)?\\/client\\.action(?:\\?|$)/i",
+    "/g, \"+\").replace(/"
+   ],
+   "regexp_ctors": [],
+   "bytes": 7118,
+   "lines": 196
+  },
+  "pinduoduo.js": {
+   "regex_literals": [
+    "/(<script\\b(?=[^>]*\\bid\\s*=\\s*[\"']__NEXT_DATA__[\"'])[^>]*>)([\\s\\S]*?)(<\\/script\\s*>)/i",
+    "/(?:^|\\s)index_(?:gif-container|goods-list-big-container)(?:__[^\\s]*)?(?=\\s|$)/",
+    "/([a-z0-9])([A-Z])/g",
+    "/<(?:html|head|body)\\b/i",
+    "/<\\/head\\s*>/i",
+    "/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>|<!--[\\s\\S]*?-->|<\\/?div\\b[^>]*>/gi",
+    "/<script\\b[^>]*\\bnonce=[\"']([A-Za-z0-9+/",
+    "/<style\\b[^>]*\\bnonce=[\"']([A-Za-z0-9+/",
+    "/[?&]from_app_scan(?:=[^&#]*|)(?:&|#|$)/i",
+    "/[^a-z0-9]+/",
+    "/\\bclass\\s*=\\s*([\"'])(.*?)\\1/i",
+    "/\\bid=[\"']ukix-pickup-adblock[\"']/i",
+    "/^<\\/?div\\b/i",
+    "/^<\\/div\\b/i",
+    "/^https:\\/\\/m\\.pinduoduo\\.net(?::443)?\\/mdkd\\/package\\/?(?:\\?|$)/i"
+   ],
+   "regexp_ctors": [],
+   "bytes": 3373,
+   "lines": 52
+  },
+  "taobao.js": {
+   "regex_literals": [
+    "/^\\/[\\w-]+\\.json$/",
+    "/^\\/gw\\/mtop\\.taobao\\.cloudvideo\\.video\\.query(?:\\/|$)/",
+    "/^\\/gw\\/mtop\\.taobao\\.wireless\\.home\\.splash\\.awesome\\.get(?:\\/|$)/",
+    "/^https:\\/\\/(guide-acs\\.m\\.taobao\\.com|poplayer\\.template\\.alibaba\\.com)(?::443)?(\\/[^?#]*)(?:[?#]|$)/i"
+   ],
+   "regexp_ctors": [],
+   "bytes": 3022,
+   "lines": 51
+  },
+  "weibo_launch.js": {
+   "regex_literals": [
+    "/\\{.*\\}/",
+    "/interface/s",
+    "/wbapplua/"
+   ],
+   "regexp_ctors": [],
+   "bytes": 999,
+   "lines": 39
+  },
+  "weibo_main.js": {
+   "regex_literals": [
+    "/${n}/",
+    "/(y+)/",
+    "/*\"}};this.post(a,(t,e,i)=>s(i))}).catch(t=>this.logErr(t))}loaddata(){if(!this.isNode())return{};{this.fs=this.fs?this.fs:require(\"fs\"),this.path=this.path?this.path:require(\"path\");const t=this.path.resolve(this.dataFile),e=this.path.resolve(process.cwd(),this.dataFile),s=this.fs.existsSync(t),i=!s&&this.fs.existsSync(e);if(!s&&!i)return{};{const i=s?t:e;try{return JSON.parse(this.fs.readFileSync(i))}catch(t){return{}}}}}writedata(){if(this.isNode()){this.fs=this.fs?this.fs:require(\"fs\"),this.path=this.path?this.path:require(\"path\");const t=this.path.resolve(this.dataFile),e=this.path.resolve(process.cwd(),this.dataFile),s=this.fs.existsSync(t),i=!s&&this.fs.existsSync(e),r=JSON.stringify(this.data);s?this.fs.writeFileSync(t,r):i?this.fs.writeFileSync(e,r):this.fs.writeFileSync(t,r)}}lodash_get(t,e,s){const i=e.replace(/",
+    "/100505_-_meattent_-_\\d+/",
+    "/[^.[\\]]+/g",
+    "/^@(.*?)\\.(.*?)$/",
+    "/^@/",
+    "/cardlist', 'video/",
+    "/checkin/s",
+    "/client/",
+    "/comments/",
+    "/container/g",
+    "/h5.sinaimg.cn/u",
+    "/littleskin/",
+    "/live/m",
+    "/profile/",
+    "/profile/m",
+    "/search/",
+    "/statuses/",
+    "/video/",
+    "/广告 暂时判断逻辑根据图片\thttps:/",
+    "/超话签到的按钮 /"
+   ],
+   "regexp_ctors": [
+    "\"(\"+e+\""
+   ],
+   "bytes": 25783,
+   "lines": 720
+  },
+  "xiaohongshu.js": {
+   "regex_literals": [
+    "/ comment_type: 0-文字，2-图片/",
+    "/^https:\\/\\/(?:edith|rec|so|www)\\.xiaohongshu\\.com(?::443)?\\//",
+    "/^https?:\\/\\//",
+    "/raw.githubusercontent.com/",
+    "/v1/",
+    "/v1/i",
+    "/v1/sys",
+    "/v10/",
+    "/v10/s",
+    "/v2/",
+    "/v2/sys",
+    "/v2/us",
+    "/v3/",
+    "/v4/",
+    "/v5/",
+    "/v6/"
+   ],
+   "regexp_ctors": [],
+   "bytes": 17623,
+   "lines": 415
+  },
+  "youtube.request.js": {
+   "regex_literals": [
+    "/ Build: 2026/",
+    "/\".split(\"\"),ee=[];for(let n=0;n<C.length;n++)ee[C[n].charCodeAt(0)]=n;ee[\"-\".charCodeAt(0)]=C.indexOf(\"+\");ee[\"_\".charCodeAt(0)]=C.indexOf(\"/",
+    "/* Phase 4 (2026-12-10): no-worker route. initplayback always returns empty 200 so the app falls back to v1/",
+    "/^-?[0-9]+$/",
+    "/function xt(n){return{action:\"empty\",config:n.config,changed:Nt(n.config,n.platformKey)}}function He(n){return n.url.includes(\"log_event\")?kt(n):n.url.includes(\"initplayback\")?xt(n):{action:\"exit\",config:n.config,changed:!1}}var Xn=h(l(),1);var Cn=h(l(),1);var _=class{_times=new Map;name;isDebug;className;request;response;constructor(e,t,r){this.name=e??\"\",this.isDebug=r?.debug??!1,e&&this.debug(`${e} Start`),this.className=t??\"\",this.init()}static getInstance(e,t){let r=\"Surge\";return typeof $loon<\"u\"?r=\"Loon\":typeof $task<\"u\"&&(r=\"QuanX\"),_.instances[r]||(_.instances[r]=_.classNames[r](e,r,t)),_.instances[r]}createProxy(e){return new Proxy(e,{get:this.getFn,set:this.setFn})}getFn(e,t,r){return e[t]}setFn(e,t,r,i){return e[t]=r,!0}getJSON(e,t={}){let r=this.getVal(e);return r?JSON.parse(r):t}setJSON(e,t){this.setVal(JSON.stringify(e),t)}msg(e=this.name,t=\"\",r=\"\",i){}debug(e){this.isDebug&&(typeof e==\"object\"&&(e=JSON.stringify(e)),console.log(e))}log(e){typeof e==\"object\"&&(e=JSON.stringify(e)),console.log(e)}timeStart(e){this._times.set(e,Date.now())}timeEnd(e){if(this._times.has(e)){let t=this._times.get(e)??0,r=Date.now()-t;this.debug(`${e}: ${r}ms`),this._times.delete(e)}else this.debug(`Timer with label ${e} does not exist.`)}exit(){$done({})}reject(){$done()}decodeParams(e){return e}},$=_;Y($,\"instances\",{}),Y($,\"classNames\",{QuanX:(e,t,r)=>new de(e,t,r),Surge:(e,t,r)=>new H(e,t,r),Loon:(e,t,r)=>new Ee(e,t,r)});var pe=class extends ${getFn(e,t,r){let i=pe.clientAdapter[t]||t;return super.getFn(e,i,r)}setFn(e,t,r,i){let s=pe.clientAdapter[t]||t;return super.setFn(e,s,r,i)}init(){try{this.request=this.createProxy($request),this.response=this.createProxy($response)}catch(e){this.debug(e.toString())}}getVal(e){return $persistentStore.read(e)}setVal(e,t){$persistentStore.write(e,t)}msg(e=this.name,t=\"\",r=\"\",i){let s={};i&&(s={action:{\"open-url\":i}}),$notification.post(e,t,r,s)}async fetch(e){return await new Promise((t,r)=>{let{method:i,body:s,bodyBytes:o,...a}=e,u=o??s,c=u instanceof Uint8Array;$httpClient[i.toLowerCase()]({...a,body:u,\"binary-mode\":c},(d,I,y)=>{d&&r(d);let m=c?\"bodyBytes\":\"body\";t({status:I.status??I.statusCode,headers:I.headers,[m]:y})})})}done(e){let t=e.response??e;t.bodyBytes&&(t.body=t.bodyBytes,delete t.bodyBytes),$done(e.response?{response:t}:t)}decodeParams(e){return typeof $argument==\"string\"&&!$argument.includes(\"{{{\")&&Object.assign(e,JSON.parse($argument)),e}},H=pe;Y(H,\"clientAdapter\",{bodyBytes:\"body\"});var q=class extends ${static transferBodyBytes(e,t){return e instanceof ArrayBuffer?t===\"Uint8Array\"?new Uint8Array(e):e:e instanceof Uint8Array&&t===\"ArrayBuffer\"?e.buffer.slice(e.byteOffset,e.byteLength+e.byteOffset):e}init(){try{this.request=this.createProxy($request),this.response=this.createProxy($response)}catch(e){this.debug(e.toString())}}getFn(e,t,r){let i=q.clientAdapter[t]||t,s=super.getFn(e,i,r);return t===\"bodyBytes\"&&(s=q.transferBodyBytes(s,\"Uint8Array\")),s}setFn(e,t,r,i){let s=q.clientAdapter[t]||t,o=r;return t===\"bodyBytes\"&&(o=q.transferBodyBytes(o,\"Uint8Array\")),super.setFn(e,s,o,i)}getVal(e){return $prefs.valueForKey(e)}setVal(e,t){$prefs.setValueForKey(e,t)}msg(e=this.name,t=\"\",r=\"\",i){$notify(e,t,r,{\"open-url\":i??\"\"})}async fetch(e){return await new Promise(t=>{let r={url:\"\",method:\"GET\"};for(let[i,s]of Object.entries(e))i===\"id\"?r.sessionIndex=s:i===\"bodyBytes\"?r.bodyBytes=q.transferBodyBytes(s,\"ArrayBuffer\"):r[i]=s;e.bodyBytes&&delete r.body,$task.fetch(r).then(i=>{let s={status:200,headers:{}};for(let[o,a]of Object.entries(i))o===\"sessionIndex\"?s.id=a:o===\"bodyBytes\"?s.bodyBytes=q.transferBodyBytes(a,\"Uint8Array\"):o===\"statusCode\"?s.status=a:s[o]=a;t(s)})})}done(e){let t=e.response??e,r={};for(let[i,s]of Object.entries(t))i===\"status\"?r.status=`HTTP/",
+    "/github.com/"
+   ],
+   "regexp_ctors": [],
+   "bytes": 43443,
+   "lines": 4
+  },
+  "youtube.response.js": {
+   "regex_literals": [
+    "/ Build: 2026/",
+    "/\".split(\"\"),Ie=[];for(let l=0;l<v.length;l++)Ie[v[l].charCodeAt(0)]=l;Ie[\"-\".charCodeAt(0)]=v.indexOf(\"+\");Ie[\"_\".charCodeAt(0)]=v.indexOf(\"/",
+    "/^-?[0-9]+$/",
+    "/github.com/",
+    "/shorts(?!_pivot_item)/"
+   ],
+   "regexp_ctors": [],
+   "bytes": 132973,
+   "lines": 4
+  }
+ }
+}

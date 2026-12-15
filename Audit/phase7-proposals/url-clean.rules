@@ -1,0 +1,148 @@
+# URL 追踪参数清理 · 候选规则（Phase 7 worker 2）
+# SPDX-License-Identifier: MIT
+# ============================================================================
+# PROPOSAL — 提案文件，未并入模块，待协调员定夺、Van 拍板后方可落入
+# Van-ADBlock.sgmodule 的 [URL Rewrite] 段。独立文件，不改任何生产文件。
+#
+# 自写规则：参数名清单只取“需求”（各家文档记载的追踪参数名是事实性
+# 名称，不含任何上游原文）；正则写法全部自写，未复制 AdGuard / ClearURLs /
+# DandelionSprout / Brave / Firefox 任一来源的规则文本。
+# 许可证结论见 Audit/phase7-url-clean.md §2：
+#   AdGuard TrackParamFilter GPL-3.0、ClearURLs 规则 LGPL-3.0、Neat URL/
+#   Linkumori 许可证未核实、adfilt Dandelicence 为非标准自定义许可证、
+#   Brave/Firefox 清单 MPL-2.0——以上均只取参数名需求，不抄原文。
+#
+# 机制（详见报告 §3，摘要）：
+# - 每条规则只剥离“一个参数名族 × 一个位置”的一次出现，动作 302；
+#   含多个追踪参数的 URL 靠 302 链逐跳剥离（每跳去一个参数，参数耗尽
+#   即终止，不会循环；302 链对浏览器/WebView 有效，API 请求是否跟随
+#   302 取决于客户端实现，见报告 §3.4）。
+# - 每族 2 条规则即覆盖全部 4 个位置：
+#   A 规则：参数在首位（或唯一）——^(scheme+host+path+?)(族)=值&?(其余)$
+#   B 规则：参数在中间或末位——^(scheme+host+path+?惰性前缀)&(族)=值(&其余)?$
+# - 全部规则均为 host-scoped：只对列出的 13 个 Web 域生效；通用
+#   “全网去 utm”在 Shadowrocket 下做不到（HTTPS query 须 MITM 才能
+#   看见，见报告 §3.1），本文件不含任何通用规则。
+# - 分层（MITM 现状 2026-12-10 实测，模块 [MITM] 1,154 个主机名）：
+#   Tier 1 无需新增 MITM：微博（*.weibo.com / *.weibo.cn 已在列）、
+#     小红书（*.xiaohongshu.com / www.xiaohongshu.com 已在列）；
+#   Tier 2 须 Van 逐域批准新增 MITM：淘宝/天猫、京东、拼多多、
+#     YouTube、X、哔哩哔哩、知乎的 Web 域（API 域已在列的不算）。
+#   未批准新增 MITM 的域，其规则即使并入也是静默失效（不是误伤，
+#   是零效果），见报告 §3.1。
+# - 关键未验证点（并入前必须真机验证，见报告 §6）：
+#   ① Shadowrocket [URL Rewrite] 的 replacement 是否支持 $1/$2
+#   捕获引用——模块现有 1,603 行 URL Rewrite 中 0 行用过 $1，
+#   本文件全部规则都依赖它；若不支持，整组规则 inert。
+#   ② 首条匹配胜出、302 链逐跳重入改写引擎——Surge 文档与社区
+#   资料支持，Shadowrocket 官方文档未明确写出。
+#   ③ (?i) 未使用：本文件只写小写参数名，大写 UTM_SOURCE 不剥离
+#   （fail-closed，见报告 §5）。
+# - 风险总则：本文件只剥离白名单内的追踪参数名；业务参数（id/sku/
+#   goods_id/v/list/t/xsec_token/sign/token 等）一律不在剥离表内。
+#   支付/登录/签名类 URL 要么不在 host 覆盖内，要么参数名不在表内，
+#   测试用例见 url-clean.test.py（48 条，全部通过才可谈并入）。
+# ============================================================================
+
+# ---- 1. UTM  campaign 参数族（Google Analytics）----
+# 参数：utm_source / utm_medium / utm_campaign / utm_term / utm_content /
+#   utm_id / utm_source_platform / utm_creative_format / utm_marketing_tactic
+#   （Google 文档记载的 campaign 参数；正则 utm_[a-z_]+ 一并覆盖未来新增）。
+# 用途：全部 13 个 host 上的分享/落地链接去归因。
+# 风险：低。utm_* 命名空间本身就是归因专用，无业务用途。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?(?:weibo\.com|weibo\.cn|xiaohongshu\.com|zhihu\.com|taobao\.com|tmall\.com|jd\.com|pinduoduo\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|bilibili\.com)[^?#]*\?)(?:utm_[a-z_]+)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?(?:weibo\.com|weibo\.cn|xiaohongshu\.com|zhihu\.com|taobao\.com|tmall\.com|jd\.com|pinduoduo\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|bilibili\.com)[^?#]*\?[^#]*?)&(?:utm_[a-z_]+)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 2. 广告点击 ID 族（各广告平台归因 ID）----
+# 参数：gclid / gbraid / wbraid / dclid（Google）、msclkid（Microsoft）、
+#   fbclid / fb_action_ids / fb_source（Meta）、ttclid（TikTok）、
+#   twclid（X）、li_fat_id（LinkedIn）、yclid（Yandex）、igshid（Instagram）、
+#   mc_cid / mc_eid（Mailchimp）、srsltid（Google Shopping）、vero_id、
+#   _ga / _gl / gclsrc（Google Analytics）、_hsenc / _hsmi（HubSpot）、
+#   oly_anon_id / oly_enc_id、__s（Firefox 清单）。
+# 用途：点击 ID 只用于广告归因，剥离后页面本身不受影响。
+# 风险：低。唯一注意：Van 若自己投放广告并用点击 ID 做转化归因会受
+#   影响——Van 不投广告，此条不适用；若将来投广告，须先关本组规则。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?(?:weibo\.com|weibo\.cn|xiaohongshu\.com|zhihu\.com|taobao\.com|tmall\.com|jd\.com|pinduoduo\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|bilibili\.com)[^?#]*\?)(?:gclid|gbraid|wbraid|dclid|msclkid|fbclid|fb_action_ids|fb_source|ttclid|twclid|li_fat_id|yclid|igshid|mc_cid|mc_eid|srsltid|vero_id|_ga|_gl|gclsrc|_hsenc|_hsmi|oly_anon_id|oly_enc_id|__s)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?(?:weibo\.com|weibo\.cn|xiaohongshu\.com|zhihu\.com|taobao\.com|tmall\.com|jd\.com|pinduoduo\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|bilibili\.com)[^?#]*\?[^#]*?)&(?:gclid|gbraid|wbraid|dclid|msclkid|fbclid|fb_action_ids|fb_source|ttclid|twclid|li_fat_id|yclid|igshid|mc_cid|mc_eid|srsltid|vero_id|_ga|_gl|gclsrc|_hsenc|_hsmi|oly_anon_id|oly_enc_id|__s)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 3. 微博：wm（Tier 1，无需新增 MITM）----
+# 参数：wm（微博分享链接自带，如 wm=3333_2001）。
+# 用途：微博分享链接去追踪；*.weibo.com / *.weibo.cn 已在 MITM。
+# 风险：低。wm 只做来源标记，不参与页面渲染与登录态。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?weibo\.(?:com|cn)[^?#]*\?)(?:wm)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?weibo\.(?:com|cn)[^?#]*\?[^#]*?)&(?:wm)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 4. 小红书：xhsshare / appuid / apptime（Tier 1，无需新增 MITM）----
+# 参数：xhsshare（分享标记）、appuid / apptime（分享链接里带的用户与
+#   时间标识，如 xhsshare=CopyLink&appuid=xxx&apptime=xxx）。
+# 用途：小红书分享链接去追踪；*.xiaohongshu.com 已在 MITM。
+# 风险：中。appuid/apptime 是用户级标识，剥离收益大；但小红书笔记页
+#   偶有靠 apptime 做时效校验的传闻，未证实。并入后若个别笔记打不开，
+#   先关本组再复核。xsec_token / xsec_source 是签名类参数，本文件
+#   明确不碰（见测试 keep 用例）。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?xiaohongshu\.com[^?#]*\?)(?:xhsshare|appuid|apptime)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?xiaohongshu\.com[^?#]*\?[^#]*?)&(?:xhsshare|appuid|apptime)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 5. 淘宝/天猫：spm / scm / ali_trackid / utparam（Tier 2，须新增 MITM）----
+# 参数：spm（Super Position Model，位置归因）、scm、ali_trackid、utparam。
+# 用途：淘宝/天猫商品与活动分享链接去归因；商品页靠 id 加载，spm 不
+#   参与选品与下单。须新增 MITM：item.taobao.com / m.taobao.com /
+#   www.taobao.com / item.tmall.com 等 Web 域（API 域 acs.m.taobao.com
+#   已在列，但分享链接不走 API 域）。
+# 风险：低-中。spm 在淘宝站内也用于模块曝光统计，剥离只影响商家侧
+#   归因，不影响买家下单；scm/ali_trackid 同理。活动页若校验 spm 才
+#   发券（未见实例），属理论风险。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?(?:taobao\.com|tmall\.com)[^?#]*\?)(?:spm|scm|ali_trackid|utparam)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?(?:taobao\.com|tmall\.com)[^?#]*\?[^#]*?)&(?:spm|scm|ali_trackid|utparam)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 6. YouTube：si（Tier 2，须新增 MITM）----
+# 参数：si（YouTube 分享链接的分享标识，如 youtu.be/ID?si=xxx）。
+# 用途：油管分享链接去追踪。须新增 MITM：www.youtube.com / youtu.be
+#   （youtubei.googleapis.com 与 *.googlevideo.com 已在列，但分享链接
+#   不走这两个域）。
+# 风险：低。si 只做分享来源标记；播放进度 t= 与播放列表 list= 不在
+#   剥离表内（见测试 keep 用例）。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?(?:youtube\.com|youtu\.be)[^?#]*\?)(?:si)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?(?:youtube\.com|youtu\.be)[^?#]*\?[^#]*?)&(?:si)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 7. X / Twitter：s（Tier 2，须新增 MITM）----
+# 参数：s（X 分享链接的分享标记，如 x.com/user/status/ID?s=20）。
+# 用途：X 分享链接去追踪。须新增 MITM：x.com / twitter.com。
+# 风险：低-中。s 是单字母参数名，只在本 host 范围内剥离才安全；
+#   本文件绝不通用剥离 s（其他站的 s 常是 search 的缩写，见测试）。
+#   t= 未列入：X 链接里的 t= 含义未核实，宁缺勿滥。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:[a-z0-9-]+\.)?(?:x\.com|twitter\.com)[^?#]*\?)(?:s)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:[a-z0-9-]+\.)?(?:x\.com|twitter\.com)[^?#]*\?[^#]*?)&(?:s)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 8. 哔哩哔哩：spm_id_from / vd_source / share_* / timestamp / unique_k
+#      （Tier 2，须新增 MITM）----
+# 参数：spm_id_from、vd_source、share_source、share_medium、share_plat、
+#   share_tag、timestamp、unique_k（B 站分享链接自带）。
+# 用途：B 站分享链接去追踪。须新增 MITM：www.bilibili.com / m.bilibili.com。
+# 风险：中。host 刻意只限 www./m.（不含 api.bilibili.com），因为
+#   timestamp 在 API 侧可能参与签名；Web 页的 timestamp 只是分享时间
+#   戳。BV 号（bvid）与分 P（p=）不在剥离表内。
+# 位置：A=首位/唯一，B=中间/末位。
+^(https?://(?:www\.|m\.)?bilibili\.com[^?#]*\?)(?:spm_id_from|vd_source|share_source|share_medium|share_plat|share_tag|timestamp|unique_k)=[^&#]*&?(.*)$ $1$2 302
+^(https?://(?:www\.|m\.)?bilibili\.com[^?#]*\?[^#]*?)&(?:spm_id_from|vd_source|share_source|share_medium|share_plat|share_tag|timestamp|unique_k)=[^&#]*(&[^#]*)?$ $1$2 302
+
+# ---- 9. 知乎：仅 UTM 与点击 ID（Tier 2，须新增 MITM；短链/跳转展开不做）----
+# 说明：知乎分享链接的追踪参数就是 utm_* 与点击 ID，已由第 1、2 组覆盖。
+#   link.zhihu.com/?target=<编码后目标> 这类跳转包装无法用 302 安全展开
+#   （目标是百分号编码，$1 不解码，见报告 §4），故本文件不给知乎单列
+#   规则；link.zhihu.com 虽已在 MITM，仍不写 unwrap 规则。
+#   本节为空节，占位说明，不产生规则。
+
+# ---- 0. 通用收尾：剥离后残留的空 query（末尾孤 ?）----
+# 用途：A 规则剥掉唯一参数后会留下 "https://host/path?"，本条收掉孤 ?。
+# 风险：极低。只匹配 query 严格为空的 URL；任何带参数的 URL 都不匹配。
+# 顺序：放在最后（功能上不依赖顺序，放最后最易读）。
+^(https?://[^?#]+)\?$ $1 302
