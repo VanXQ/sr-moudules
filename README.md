@@ -60,7 +60,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ### AI 账号固定出口策略组（2026-12-15 新增）
 
-- `AI-US`（`select`）：仅筛选阿伟云/克罗斯非实验美国优化节点，首选实测最稳的 `美国 02 优化`（排除 GLaDOS、克罗斯实验节点及拥堵节点）；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
+- `AI-US`（`select`）：筛选阿伟云美国优化节点及克罗斯 `美国F3` / `美国CG2`，默认首选 `🇺🇸 美国CG2|实验|1倍|V1`（备选 `美国 02 优化` 等，排除 GLaDOS 及拥堵节点）；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
 - `AI-JP`（`select`）：仅筛选阿伟云日本优化节点，首选实测最稳且 `hosting=False` 的 `日本 02-大厂优化-GPT`（排除 GLaDOS、死节点 `AnyTLS-A` 及 AWS 机房段）。
 - `AI-Google`（`select, AI-US, AI-JP`）：承载 Google / Gemini / Antigravity 全家桶，默认走 `AI-US`（`iagogary1` / `wanvxq` 美区）；切 `vanxq6` 日区账号时在策略组手动切 `AI-JP`（不影响 OpenAI/Claude 及日常主节点）。
 - `AI-Claude`（`select, AI-US, AI-JP`）：承载 Claude / Anthropic 域名，默认 `AI-US`，用日区号可切 `AI-JP`。
