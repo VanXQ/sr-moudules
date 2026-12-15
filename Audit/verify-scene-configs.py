@@ -121,20 +121,29 @@ def main():
         groups = parse_proxy_groups(secs["Proxy Group"])
         valid_policies = BUILTIN_POLICIES | set(groups.keys())
 
-        # Verify expected 4 AI groups exist and are manual select (no auto speed-test hopping)
-        for gname in ("AI-US", "AI-JP", "AI-Google", "AI-Claude"):
+        # Verify ordered fallback topology for AI-US / AI-JP and manual select for AI-Google / AI-Claude
+        expected_children = {
+            "AI-US": ["AI-US-1", "AI-US-2", "AI-US-3"],
+            "AI-JP": ["AI-JP-1", "AI-JP-2", "AI-JP-3"],
+        }
+        for parent, children in expected_children.items():
+            assert parent in groups, f"{scene}: missing group {parent}"
+            assert groups[parent]["type"] == "fallback", f"{scene}: {parent} must be fallback, got {groups[parent]['type']}"
+            assert groups[parent]["members"] == children, f"{scene}: {parent} members {groups[parent]['members']} != {children}"
+            assert "DIRECT" not in groups[parent]["members"], f"{scene}: {parent} must not contain DIRECT"
+            assert groups[parent]["params"].get("interval") == "600", f"{scene}: {parent} interval must be 600"
+            assert groups[parent]["params"].get("timeout") == "8", f"{scene}: {parent} timeout must be 8"
+            assert groups[parent]["params"].get("url"), f"{scene}: {parent} missing healthcheck url"
+            for child in children:
+                assert child in groups, f"{scene}: missing child group {child}"
+                assert groups[child]["type"] == "select", f"{scene}: {child} must be select"
+                assert "DIRECT" not in groups[child]["members"], f"{scene}: {child} must not contain DIRECT"
+                assert groups[child]["params"].get("hidden") == "true", f"{scene}: {child} must set hidden=true"
+                assert groups[child]["params"].get("policy-regex-filter"), f"{scene}: {child} missing policy-regex-filter"
+
+        for gname in ("AI-Google", "AI-Claude"):
             assert gname in groups, f"{scene}: missing group {gname}"
             assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
-
-        # Verify AI-US / AI-JP do NOT accidentally put DIRECT first in any scene
-        for gname in ("AI-US", "AI-JP"):
-            assert "DIRECT" not in groups[gname]["members"], f"{scene}: {gname} must not contain DIRECT"
-            params = groups[gname]["params"]
-            if "policy-regex-filter" in params and "policy-select-name" in params:
-                assert re.search(params["policy-regex-filter"], params["policy-select-name"]), (
-                    f"{scene}: {gname} policy-select-name {params['policy-select-name']!r} "
-                    f"does not match policy-regex-filter {params['policy-regex-filter']!r}"
-                )
         if scene == "出境":
             assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]

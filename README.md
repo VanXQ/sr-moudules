@@ -54,15 +54,15 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 | 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口 |
 |---|---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP` / `AI-Google` / `AI-Claude`（`select` 防跳区） |
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP`（顺序 `fallback`）+ `AI-Google` / `AI-Claude`（`select`） |
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
 | [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选） |
 
 ### AI 账号固定出口策略组（2026-12-15 新增）
 
-- `AI-US`（`select`）：筛选阿伟云美国优化节点及克罗斯 `美国F3` / `美国CG2`，默认首选 `🇺🇸 美国CG2|实验|1倍|V1`（备选 `美国 02 优化` 等，排除 GLaDOS 及拥堵节点）；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
-- `AI-JP`（`select`）：仅筛选阿伟云日本优化节点，首选实测最稳且 `hosting=False` 的 `日本 02-大厂优化-GPT`（排除 GLaDOS、死节点 `AnyTLS-A` 及 AWS 机房段）。
-- `AI-Google`（`select, AI-US, AI-JP`）：承载 Google / Gemini / Antigravity 全家桶，默认走 `AI-US`（`iagogary1` / `wanvxq` 美区）；切 `vanxq6` 日区账号时在策略组手动切 `AI-JP`（不影响 OpenAI/Claude 及日常主节点）。
+- `AI-US`（顺序 `fallback`，`interval=600, timeout=8`，通过隐藏单节点子组 `AI-US-1..3` 锁定高分顺位）：平时死锁 ① `🇺🇸 美国CG2|实验|1倍|V1`（70 B 纯净低风险），仅超时/失效时自动顺延 ② `🇺🇸 美国F3|电信联通|1倍|V1`（51 B 正式线、非代理）→ ③ `美国 02 优化`（42 C 延迟最稳兜底），恢复后自动切回；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
+- `AI-JP`（顺序 `fallback`，`interval=600, timeout=8`，隐藏子组 `AI-JP-1..3`）：① `日本 02-大厂优化-GPT` → ② `日本 03 优化` → ③ `日本 02-优化-GPT`（全部位于东京 `AS51847` `hosting=False, proxy=False` 段，排除 GLaDOS 与死/AWS 节点）。
+- `AI-Google`（`select, AI-US, AI-JP`）：承载 Google / Gemini / Antigravity 全家桶，默认走 `AI-US`（`iagogary1` / `wanvxq` 美区）；切 `vanxq6` 日区账号时在策略组手动切 `AI-JP`（或通过 Cockpit Tools 为 `vanxq6` 单独绑定日区代理）。
 - `AI-Claude`（`select, AI-US, AI-JP`）：承载 Claude / Anthropic 域名，默认 `AI-US`，用日区号可切 `AI-JP`。
 - 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
 
