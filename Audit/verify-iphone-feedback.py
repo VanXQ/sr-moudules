@@ -97,6 +97,8 @@ allow = [
     "https://vcs.zijieapi.com/config",
     "https://mssdk.zijieapi.com/v1/check",
     "https://p3-dy.byteimg.com/img/normal-cover.jpg",
+    "https://m5.amap.com/ws/mapapi/poi/info?id=123",
+    "https://free-aos-cdn-image.amap.com/img/normal-icon.png",
 ]
 block = [
     "https://s3plus.meituan.net/v1/mss_example/brandcpt-vedio/launch.zip",
@@ -113,6 +115,14 @@ block = [
     "https://m.ctrip.com/restapi/soa2/13916/json/getAdsList?fixture=1",
     "https://m.ctrip.com/restapi/soa2/13916/scjson/tripAds",
     "https://m.ctrip.com/restapi/soa2/13916/json/tripAds",
+    "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt",
+    "https://m5.amap.com/ws/valueadded/alimama/splash_screen?fixture=1",
+    "https://m5.amap.com/ws/shield/dsp/app/startup/init?fixture=1",
+    "https://m5.amap.com/ws/shield/search/new_hotword?fixture=1",
+    "https://m5.amap.com/ws/shield/search_poi/tips_adv?fixture=1",
+    "https://m5.amap.com/ws/mapapi/hint_text/offline_data?fixture=1",
+    "https://m5.amap.com/ws/shield/scene/recommend?fixture=1",
+    "https://m5.amap.com/ws/message/notice/list?fixture=1",
 ]
 # URLs that MUST reach a [Script] (and MUST NOT be shadowed by Rule REJECT / URL Rewrite / Map Local)
 script_intercept = [
@@ -169,6 +179,7 @@ for hostname in (
     "api5-normal-c-hl.amemv.com",
     "v1-cold.snssdk.com",
     "p3.pstatp.com",
+    "free-aos-cdn-image.amap.com",
 ):
     assert not any(fnmatchcase(hostname, pattern) for pattern in all_hosts), hostname
 for hostname in (
@@ -178,6 +189,7 @@ for hostname in (
     "sdkapp.uve.weibo.com",
     "wbapp.uve.weibo.com",
     "m.ctrip.com",
+    "m5.amap.com",
 ):
     assert hostname in all_hosts, hostname
 parts = [hosts(modules[m]) for m in ("Base", "AppCleanup", "YouTube")]
