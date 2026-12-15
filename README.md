@@ -52,11 +52,19 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
 
-| 配置 | NAS | 大陆服务 | 海外服务 |
-|---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
-| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 |
-| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 |
+| 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口 |
+|---|---|---|---|---|
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP` / `AI-Google` / `AI-Claude`（`select` 防跳区） |
+| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
+| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选） |
+
+### AI 账号固定出口策略组（2026-12-15 新增）
+
+- `AI-US`（`select`）：仅筛选阿伟云/克罗斯非实验美国优化节点，首选实测最稳的 `美国 02 优化`（排除 GLaDOS、克罗斯实验节点及拥堵节点）；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
+- `AI-JP`（`select`）：仅筛选阿伟云日本优化节点，首选实测最稳且 `hosting=False` 的 `日本 02-大厂优化-GPT`（排除 GLaDOS、死节点 `AnyTLS-A` 及 AWS 机房段）。
+- `AI-Google`（`select, AI-US, AI-JP`）：承载 Google / Gemini / Antigravity 全家桶，默认走 `AI-US`（`iagogary1` / `wanvxq` 美区）；切 `vanxq6` 日区账号时在策略组手动切 `AI-JP`（不影响 OpenAI/Claude 及日常主节点）。
+- `AI-Claude`（`select, AI-US, AI-JP`）：承载 Claude / Anthropic 域名，默认 `AI-US`，用日区号可切 `AI-JP`。
+- 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
 
 **Tinycast 的 Web UI Address** 三档固定为 `https://hwnas.tailb2c131.ts.net:18081`。证书按域名校验，测试指定 IPv4 或 IPv6 时也要保留该域名。其他设备同样优先填 MagicDNS 名称。直接访问局域网地址 `192.168.10.2` 仍走本地网络。
 
