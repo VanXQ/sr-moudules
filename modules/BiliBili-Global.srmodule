@@ -1,5 +1,5 @@
 #!name=B站港澳台漫游
-#!desc=哔哩哔哩港澳台番剧换区线路与全区搜索
+#!desc=哔哩哔哩港澳台番剧换区线路与全区搜索，当前未启用且外链上游脚本
 #!openUrl = http://boxjs.com/#/app/BiliBili.Global
 #!author = VirgilClyne[https://github.com/VirgilClyne]
 #!homepage = https://biliverse.github.io/guide/global
@@ -7,6 +7,7 @@
 #!category=流媒体增强
 #!date = 2026-10-17 07:17:30
 #!version = 0.9.3
+# 状态：当前未启用，存在外链上游脚本风险（外部脚本已钉死版本号，暂未镜像进本仓；启用前请复核上游或先镜像入仓）
 
 [Script]
 PreferencePanes.Config.Global = type=http-request, pattern=^https:\/\/(?:biliverse\.github\.io|app\.bilibili\.com)\/api\/Global(?:\?.*)?$, script-path=https://github.com/Biliverse/Global/releases/download/v0.9.3/config.bundle.js

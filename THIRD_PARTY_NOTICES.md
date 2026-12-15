@@ -20,6 +20,23 @@
 - 来源：https://github.com/dmulle12/surge（HEAD `9dbacc3ecd75d1a4501cbc462cfed40edf03d346`）；LICENSE 文件已实读：MIT License, Copyright (c) 2026 dmulle12（2026-12-10 核实）
 - 涉及：`sources/douyin-adblock.js`、`sources/douyin-adblock.sgmodule` 及 `scripts/douyin-adblock.js`
 
+### NSRingo/WeatherKit (v3.3.2) — Apache License 2.0
+- 来源：https://github.com/NSRingo/WeatherKit（Release `v3.3.2`，作者 VirgilClyne / NSRingo）
+- 许可证：Apache License 2.0（与本仓库 MIT 兼容，保留上游署名与版本溯源）
+- 涉及：`Van-WeatherKit.sgmodule`、`scripts/third-party/weatherkit/v3.3.2/request.bundle.js`、`scripts/third-party/weatherkit/v3.3.2/response.bundle.js`
+- 逐字节校验（2026-12-15 镜像自上游 Release `v3.3.2`，零改动）：
+  - `request.bundle.js`：`180,133 bytes`，SHA256 `da05af299dd2172e1c25a2bff349cdda268114ee7fc43340cc48da29c76ea033`
+  - `response.bundle.js`：`286,476 bytes`，SHA256 `ce1db90d77c44fce972db0c2e319845fc1d6a276d41d772c0294882e59d7f999`
+- 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
+
+### 未启用备用模块（`modules/`，保留外链上游 Release，未镜像脚本本体）
+- 状态：以下 5 个模块均为 **未启用备用**，为避免仓库体积膨胀暂未镜像其上游压缩 bundle；已统一标注「未启用 / 外链上游风险」，并将原 `releases/latest` 动态链接全部钉死至对应确定版本号。未来如需长期启用其中任一模块，须先仿照 WeatherKit 将脚本镜像进 `scripts/third-party/` 并登记 SHA256。
+- **Biliverse/ADBlock**（Apache-2.0，https://github.com/Biliverse/ADBlock ）：`modules/BiliBili-ADBlock.srmodule`，钉死 `v0.7.5`（3 条外部脚本）
+- **Biliverse/Enhanced**（Apache-2.0，https://github.com/Biliverse/Enhanced ）：`modules/BiliBili-Enhanced.srmodule`，钉死 `v0.6.4`（3 条外部脚本）+ `NSNanoCat/PreferencePanes`（Apache-2.0）钉死 `v1.3.3`（`api.js` + `home.html`）
+- **Biliverse/Global**（Apache-2.0，https://github.com/Biliverse/Global ）：`modules/BiliBili-Global.srmodule`，钉死 `v0.9.3`（3 条外部脚本）
+- **DualSubs/Netflix**（Apache-2.0，https://github.com/DualSubs/Netflix ）：`modules/DualSubs-Netflix.srmodule`，钉死 `v0.6.1` + `DualSubs/Universal` 钉死 `v1.8.4` + `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`
+- **DualSubs/Universal**（Apache-2.0，https://github.com/DualSubs/Universal ）：`modules/DualSubs-Universal.srmodule`，钉死 `v1.8.4`（8 条外部脚本）+ `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`
+
 ### zmqcherish/proxy-script — 无许可证
 - 来源：https://github.com/zmqcherish/proxy-script（HEAD `1d9f51bc9a0077d81998bb503ee6158ca83faa73`）；仓库根目录无 LICENSE 文件（2026-12-10 核实）
 - 涉及：`sources/weibo_launch.js`、`sources/weibo_main.js` 及 `scripts/` 下同名副本
@@ -83,7 +100,7 @@
 - 仅开发期转换器使用，不进模块。
 
 ### VirgilClyne 相关 — MIT / Apache-2.0
-- VirgilClyne/Cloudflare 为 MIT；NSRingo 各子仓（WeatherKit 等）为 Apache-2.0。仅个别独立模块的候选参考，未并入。
+- VirgilClyne/Cloudflare 为 MIT；NSRingo / Biliverse / DualSubs / NSNanoCat 各子仓为 Apache-2.0。其中 `NSRingo/WeatherKit v3.3.2` 已镜像并入本仓库（见上方「已并入」）；其余 `modules/` 下 5 个备用模块仅保留改名封装与钉版外链（当前未启用），未镜像脚本本体。
 
 ### RuCu6/Loon — 许可证未知，仓库不可达
 - `ukix-xiaohongshu.js` 头部引用的来源；2026-12-10 核查返回 404（可能已删除/改名/设为私有），引用链无法验证。待 Van 决定该引用链的处理。
