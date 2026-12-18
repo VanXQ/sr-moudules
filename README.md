@@ -38,6 +38,45 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | `scripts/` | 全部 9 个 `.js`（95/95 fail-open 通过），模块里的 script-path 全部指向本分支 `scripts/` |
 | `README.md` | 本文件 |
 
+## 场景配置
+
+### 场景定版表（Van，2026-12-12）
+
+| 项目 | 在家 | 出门 | 出境 |
+|---|---|---|---|
+| 去广告模块 | 全局共用 | 同左 | 同左 |
+| 内置 Tailscale | 常开，优先局域网 P2P | 常开，优先 P2P | 常开，优先 P2P |
+| NAS 三入口 | 精确匹配域名、IPv4 /32 和 IPv6 /128，走 `TAILSCALE` | 按 ts.net 和 tailnet 网段走 `TAILSCALE` | 同出门 |
+| Tinycast | 统一使用下方的 HTTPS 地址 | 同左 | 同左 |
+| 境内外分流 | 境内直连、境外代理 | 境内直连、境外代理 | 默认直连，暂未启用回国影音 |
+
+在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
+
+| 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口与邮件分流 |
+|---|---|---|---|---|
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP`（纯手动通用正则 `select`，绝不自动跳节点）+ `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP` |
+| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
+| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选；邮件默认直连） |
+
+### AI 固定出口与邮件分流（2026-12-18 实测升级）
+
+- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（仅排除 `自动选择`/`剩余`/`到期`/`官网`），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
+- `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
+- `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
+- 邮件分流（`在家` / `出门`）：
+  - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；
+  - `imap.gmail.com` 随 `AI-Google` 同出口；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 | AnyTLS` → `美国 02 | AnyTLS` → `US-Fixed-03`，精准绕开优化线封禁出站 `587` 端口的问题）。
+- 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
+
+**Tinycast 的 Web UI Address** 三档固定为 `https://hwnas.tailb2c131.ts.net:18081`。证书按域名校验，测试指定 IPv4 或 IPv6 时也要保留该域名。其他设备同样优先填 MagicDNS 名称。直接访问局域网地址 `192.168.10.2` 仍走本地网络。
+
+在家档将 `hwnas.tailb2c131.ts.net`、`100.121.41.99/32` 和 `fd7a:115c:a1e0::e739:2964/128` 交给 `TAILSCALE`，移除三条旧的 `[Host]` 映射。Tailscale 根据网络条件选择实际路径。2026-12-12 在家实测，NAS 看到 Mac 对端为 `192.168.10.3:41641`，当时数据经局域网 P2P 传输。关闭「始终使用 DERP」仍允许在直连不可用时回退。
+
+**对照实验**中，开启内置 TS 时旧映射未将目标转到局域网地址。关闭 TS 后，仅 MagicDNS 映射到 `192.168.10.2`，两个字面 IP 仍未转换，Tinycast 所需的 Tailscale Serve 也无法访问。此前 IPv6 明文 HTTP 18080 超时，HTTPS 18081 使用域名校验证书并指定 IPv6 时可用。
+
+出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
+
 ## 覆盖表（v1）
 
 | App | 去广告手段 | 备注 |
