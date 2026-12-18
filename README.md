@@ -54,17 +54,15 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 | 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口与邮件分流 |
 |---|---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US`（外 `select` + 内隐藏 `AI-US-Auto` `fallback`）+ 单行 `AI-JP` + `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP` |
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP`（纯手动通用正则 `select`，绝不自动跳节点）+ `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP` |
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
 | [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选；邮件默认直连） |
 
 ### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（纯子组 `select, AI-US-Auto, AI-US-Manual`，默认 `AI-US-Auto`；因 Shadowrocket 同行混写子组与 `policy-regex-filter` 会忽略子组，故将逃生池独立为 `AI-US-Manual`）：
-  - 内层 `AI-US-Auto`（`fallback`，`interval=600, timeout=8`，`hidden=true`）：平时死锁 ① `美国 01-优化-GPT`（实测 `124ms`），超时 `>8s` 自动跨机场顺延 ② `美国F3`（正式线、`148ms`）→ ③ `美国 02 优化`（非机房标兜底）；
-  - `AI-US-Manual`（纯正则 `select`，默认 `美国 01-优化-GPT`）：收录 12 个美区固定 IP 逃生节点，剔除动态 `US-BALANCER-*` 与已失效 `AG4`。
-- `AI-JP`（精简为单行 `select`，移除后台 `fallback` 定时测速）：Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处仅保留东京 3 个 `AS51847` 节点供 iPhone 或跨区应急。
-- `AI-Google`（`select, AI-US, AI-US-Manual, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`；Google 单独送中时只需在 `AI-US-Manual` 选好逃生节点并将 `AI-Google` 切到 `AI-US-Manual`（或 `AI-JP`），不连坐 OpenAI 和 Claude。
+- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（仅排除 `自动选择`/`剩余`/`到期`/`官网`），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
+- `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
 - `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
 - 邮件分流（`在家` / `出门`）：
   - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；

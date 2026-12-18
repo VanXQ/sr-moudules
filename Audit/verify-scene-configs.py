@@ -139,43 +139,19 @@ def main():
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
 
-        # Verify outer-select + inner-hidden-fallback topology for AI-US, single-line AI-JP,
-        # independent Google escape on AI-Google, AI-Claude, and hidden Mail-SMTP (在家/出门)
-        expected_fallbacks = {
-            "AI-US-Auto": ["AI-US-1", "AI-US-2", "AI-US-3"],
-        }
-        if scene != "出境":
-            expected_fallbacks["Mail-SMTP"] = ["Mail-SMTP-1", "Mail-SMTP-2", "Mail-SMTP-3"]
-
-        for parent, children in expected_fallbacks.items():
-            assert parent in groups, f"{scene}: missing group {parent}"
-            assert groups[parent]["type"] == "fallback", f"{scene}: {parent} must be fallback, got {groups[parent]['type']}"
-            assert groups[parent]["members"] == children, f"{scene}: {parent} members {groups[parent]['members']} != {children}"
-            assert "DIRECT" not in groups[parent]["members"], f"{scene}: {parent} must not contain DIRECT"
-            assert groups[parent]["params"].get("hidden") == "true", f"{scene}: {parent} must set hidden=true"
-            assert groups[parent]["params"].get("interval") == "600", f"{scene}: {parent} interval must be 600"
-            assert groups[parent]["params"].get("timeout") == "8", f"{scene}: {parent} timeout must be 8"
-            assert groups[parent]["params"].get("url"), f"{scene}: {parent} missing healthcheck url"
-            for child in children:
-                assert child in groups, f"{scene}: missing child group {child}"
-                assert groups[child]["type"] == "select", f"{scene}: {child} must be select"
-                assert "DIRECT" not in groups[child]["members"], f"{scene}: {child} must not contain DIRECT"
-                assert groups[child]["params"].get("hidden") == "true", f"{scene}: {child} must set hidden=true"
-                assert groups[child]["params"].get("policy-regex-filter"), f"{scene}: {child} missing policy-regex-filter"
-
         # Guardrail: Shadowrocket ignores explicit subgroup members when policy-regex-filter is set on the same line
         for gname, g in groups.items():
             assert not (g["members"] and "policy-regex-filter" in g["params"]), (
                 f"{scene}: {gname} mixes explicit members {g['members']} with policy-regex-filter"
             )
 
-        # Outer AI-US (pure subgroup list) + AI-US-Manual (pure regex escape pool, excluding Balancer & dead AG4)
-        assert "AI-US-Manual" in groups and groups["AI-US-Manual"]["type"] == "select", f"{scene}: AI-US-Manual must be select"
-        assert groups["AI-US-Manual"]["params"].get("policy-select-name") == "美国 01-优化-GPT"
-        assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be select"
-        assert groups["AI-US"]["members"] == ["AI-US-Auto", "AI-US-Manual"], f"{scene}: AI-US members mismatch: {groups['AI-US']['members']}"
-        assert groups["AI-US"]["params"].get("policy-select-name") == "AI-US-Auto"
-        us_re = re.compile(groups["AI-US-Manual"]["params"]["policy-regex-filter"])
+        # AI-US and AI-JP: pure manual select with universal region regex (no auto-switching / no AI-US-Auto/Manual split)
+        for legacy in ("AI-US-1", "AI-US-2", "AI-US-3", "AI-US-Auto", "AI-US-Manual", "AI-JP-1", "AI-JP-2", "AI-JP-3"):
+            assert legacy not in groups, f"{scene}: legacy/redundant group {legacy} should be removed"
+
+        assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be pure manual select"
+        assert groups["AI-US"]["params"].get("policy-select-name") == "美国 01-优化-GPT"
+        us_re = re.compile(groups["AI-US"]["params"]["policy-regex-filter"])
         for must_match in (
             "美国 02 优化",
             "美国 01-优化-GPT",
@@ -186,30 +162,44 @@ def main():
             "🇺🇸 美国F3|电信联通|1倍|V1",
             "美国 F3|电信联通|1倍|V1",
             "🇺🇸 美国G1|实验|1倍|V1",
+            "🇺🇸 美国AG4|实验|1倍|V1",
             "美国 CG2|实验|1倍|V1",
-            "🇺🇸 美国CG2|实验|1倍|V1",
             "US-FIXED-01",
             "US-Fixed-03",
-        ):
-            assert us_re.search(must_match), f"{scene}: AI-US-Manual regex failed to match {must_match!r}"
-        for must_exclude in (
             "US-BALANCER-08",
-            "US-Balancer-01",
-            "🇺🇸 美国AG4|实验|1倍|V1",
-            "🇺🇸美国自动选择",
-            "日本 02-大厂优化-GPT",
+            "US Fixed IP",
+            "🇺🇸 美国 03 新节点",
         ):
-            assert not us_re.search(must_exclude), f"{scene}: AI-US-Manual regex must exclude {must_exclude!r}"
+            assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
+        for must_exclude in (
+            "🇺🇸美国自动选择",
+            "剩余流量：100GB",
+            "日本 02-大厂优化-GPT",
+            "Australia-01",
+            "Russia-01",
+        ):
+            assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
 
-        # Verify single-line AI-JP (no background fallback polling; Cockpit Tools handles JP on Mac)
-        assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be single-line select"
-        assert "AI-JP-1" not in groups, f"{scene}: legacy AI-JP-1 should be removed"
+        assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be pure manual select"
+        assert groups["AI-JP"]["params"].get("policy-select-name") == "日本 02-大厂优化-GPT"
         jp_re = re.compile(groups["AI-JP"]["params"]["policy-regex-filter"])
-        for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 03 优化"):
+        for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 01 | AnyTLS", "JP-FIXED-01", "JP-BALANCER-01"):
             assert jp_re.search(jp_node), f"{scene}: AI-JP regex failed to match {jp_node!r}"
+        for jp_exc in ("日本自动选择", "美国 01-优化-GPT", "新加坡 01"):
+            assert not jp_re.search(jp_exc), f"{scene}: AI-JP regex must exclude {jp_exc!r}"
 
-        # Verify Mail-SMTP regex matching on both AnyTLS and ANYTLS casing
+        # Hidden Mail-SMTP fallback (在家/出门 only) for Gmail SMTP 587
         if scene != "出境":
+            parent, children = "Mail-SMTP", ["Mail-SMTP-1", "Mail-SMTP-2", "Mail-SMTP-3"]
+            assert parent in groups and groups[parent]["type"] == "fallback"
+            assert groups[parent]["members"] == children
+            assert groups[parent]["params"].get("hidden") == "true"
+            assert groups[parent]["params"].get("interval") == "600"
+            assert groups[parent]["params"].get("timeout") == "8"
+            assert groups[parent]["params"].get("url")
+            for child in children:
+                assert child in groups and groups[child]["type"] == "select"
+                assert groups[child]["params"].get("hidden") == "true"
             assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | ANYTLS")
             assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | AnyTLS")
             assert re.search(groups["Mail-SMTP-2"]["params"]["policy-regex-filter"], "美国 02 | ANYTLS")
@@ -221,10 +211,10 @@ def main():
             assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
             assert groups[gname]["params"].get("policy-select-name") == "AI-US"
         if scene == "出境":
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-US-Manual", "AI-JP", "DIRECT"]
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
         else:
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-US-Manual", "AI-JP"]
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
 
         # Verify every rule policy is valid and no duplicate (type, value) keys exist
