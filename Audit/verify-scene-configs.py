@@ -121,16 +121,38 @@ def main():
         groups = parse_proxy_groups(secs["Proxy Group"])
         valid_policies = BUILTIN_POLICIES | set(groups.keys())
 
-        # Verify ordered fallback topology for AI-US / AI-JP and manual select for AI-Google / AI-Claude
-        expected_children = {
-            "AI-US": ["AI-US-1", "AI-US-2", "AI-US-3"],
-            "AI-JP": ["AI-JP-1", "AI-JP-2", "AI-JP-3"],
+        # Verify General always-real-ip contains direct mail & Exchange/iCloud mail hosts
+        gen_kv = dict(line.split("=", 1) for _, line in secs["General"] if "=" in line)
+        real_ips = {x.strip() for x in gen_kv.get("always-real-ip ", gen_kv.get("always-real-ip", "")).split(",") if x.strip()}
+        for mail_host in (
+            "mail.bjtu.edu.cn",
+            "edu.icoremail.net",
+            "appleimap.163.com",
+            "applesmtp.163.com",
+            "imap.qq.com",
+            "smtp.qq.com",
+            "imap.mail.me.com",
+            "smtp.mail.me.com",
+            "outlook.office365.com",
+            "smtp.office365.com",
+            "login.microsoftonline.com",
+        ):
+            assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
+
+        # Verify outer-select + inner-hidden-fallback topology for AI-US, single-line AI-JP,
+        # independent Google escape on AI-Google, AI-Claude, and hidden Mail-SMTP (在家/出门)
+        expected_fallbacks = {
+            "AI-US-Auto": ["AI-US-1", "AI-US-2", "AI-US-3"],
         }
-        for parent, children in expected_children.items():
+        if scene != "出境":
+            expected_fallbacks["Mail-SMTP"] = ["Mail-SMTP-1", "Mail-SMTP-2", "Mail-SMTP-3"]
+
+        for parent, children in expected_fallbacks.items():
             assert parent in groups, f"{scene}: missing group {parent}"
             assert groups[parent]["type"] == "fallback", f"{scene}: {parent} must be fallback, got {groups[parent]['type']}"
             assert groups[parent]["members"] == children, f"{scene}: {parent} members {groups[parent]['members']} != {children}"
             assert "DIRECT" not in groups[parent]["members"], f"{scene}: {parent} must not contain DIRECT"
+            assert groups[parent]["params"].get("hidden") == "true", f"{scene}: {parent} must set hidden=true"
             assert groups[parent]["params"].get("interval") == "600", f"{scene}: {parent} interval must be 600"
             assert groups[parent]["params"].get("timeout") == "8", f"{scene}: {parent} timeout must be 8"
             assert groups[parent]["params"].get("url"), f"{scene}: {parent} missing healthcheck url"
@@ -141,15 +163,62 @@ def main():
                 assert groups[child]["params"].get("hidden") == "true", f"{scene}: {child} must set hidden=true"
                 assert groups[child]["params"].get("policy-regex-filter"), f"{scene}: {child} missing policy-regex-filter"
 
+        # Outer AI-US: select wrapping AI-US-Auto + fixed US escape pool (excluding Balancer & dead AG4)
+        assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be select"
+        assert groups["AI-US"]["members"] == ["AI-US-Auto"], f"{scene}: AI-US members mismatch: {groups['AI-US']['members']}"
+        assert groups["AI-US"]["params"].get("policy-select-name") == "AI-US-Auto"
+        us_re = re.compile(groups["AI-US"]["params"]["policy-regex-filter"])
+        for must_match in (
+            "美国 02 优化",
+            "美国 01-优化-GPT",
+            "美国 01-大厂优化-GPT",
+            "美国 02 大厂优化",
+            "美国 01 | ANYTLS",
+            "美国 02 | AnyTLS",
+            "🇺🇸 美国F3|电信联通|1倍|V1",
+            "美国 F3|电信联通|1倍|V1",
+            "🇺🇸 美国G1|实验|1倍|V1",
+            "美国 CG2|实验|1倍|V1",
+            "🇺🇸 美国CG2|实验|1倍|V1",
+            "US-FIXED-01",
+            "US-Fixed-03",
+        ):
+            assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
+        for must_exclude in (
+            "US-BALANCER-08",
+            "US-Balancer-01",
+            "🇺🇸 美国AG4|实验|1倍|V1",
+            "🇺🇸美国自动选择",
+            "日本 02-大厂优化-GPT",
+        ):
+            assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
+
+        # Verify single-line AI-JP (no background fallback polling; Cockpit Tools handles JP on Mac)
+        assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be single-line select"
+        assert "AI-JP-1" not in groups, f"{scene}: legacy AI-JP-1 should be removed"
+        jp_re = re.compile(groups["AI-JP"]["params"]["policy-regex-filter"])
+        for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 03 优化"):
+            assert jp_re.search(jp_node), f"{scene}: AI-JP regex failed to match {jp_node!r}"
+
+        # Verify Mail-SMTP regex matching on both AnyTLS and ANYTLS casing
+        if scene != "出境":
+            assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | ANYTLS")
+            assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | AnyTLS")
+            assert re.search(groups["Mail-SMTP-2"]["params"]["policy-regex-filter"], "美国 02 | ANYTLS")
+            assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-FIXED-03")
+            assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-Fixed-03")
+
         for gname in ("AI-Google", "AI-Claude"):
             assert gname in groups, f"{scene}: missing group {gname}"
             assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
+            assert groups[gname]["params"].get("policy-select-name") == "AI-US"
         if scene == "出境":
             assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
         else:
             assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
+        assert groups["AI-Google"]["params"].get("policy-regex-filter") == groups["AI-US"]["params"]["policy-regex-filter"]
 
         # Verify every rule policy is valid and no duplicate (type, value) keys exist
         seen_keys = Counter()
@@ -246,9 +315,28 @@ def main():
             ("is1-ssl.mzstatic.com", "TCP", 443, None, "DIRECT"),
             ("", "TCP", 443, "17.253.31.134", "DIRECT"),
             ("", "TCP", 443, "2620:149:a06:f000::137", "DIRECT"),
+            # Domestic & Outlook mail -> DIRECT across all scenes
+            ("mail.bjtu.edu.cn", "TCP", 993, None, "DIRECT"),
+            ("edu.icoremail.net", "TCP", 993, None, "DIRECT"),
+            ("appleimap.163.com", "TCP", 993, None, "DIRECT"),
+            ("applesmtp.163.com", "TCP", 465, None, "DIRECT"),
+            ("imap.qq.com", "TCP", 993, None, "DIRECT"),
+            ("smtp.qq.com", "TCP", 465, None, "DIRECT"),
+            ("outlook.office365.com", "TCP", 443, None, "DIRECT"),
+            ("smtp.office365.com", "TCP", 587, None, "DIRECT"),
+            ("login.microsoftonline.com", "TCP", 443, None, "DIRECT"),
         ]
         if scene != "出境":
-            cases.append(("", "UDP", 11010, "1.2.3.4", "DIRECT"))
+            cases.extend([
+                ("", "UDP", 11010, "1.2.3.4", "DIRECT"),
+                ("imap.gmail.com", "TCP", 993, None, "AI-Google"),
+                ("smtp.gmail.com", "TCP", 587, None, "Mail-SMTP"),
+            ])
+        else:
+            cases.extend([
+                ("imap.gmail.com", "TCP", 993, None, "DIRECT"),
+                ("smtp.gmail.com", "TCP", 587, None, "DIRECT"),
+            ])
         passed = 0
         for host, proto, port, ip, exp in cases:
             got, ln, rline = eval_rules(secs["Rule"], host, proto, port, ip)

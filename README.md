@@ -52,18 +52,22 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
 
-| 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口 |
+| 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口与邮件分流 |
 |---|---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP`（顺序 `fallback`）+ `AI-Google` / `AI-Claude`（`select`） |
+| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US`（外 `select` + 内隐藏 `AI-US-Auto` `fallback`）+ 单行 `AI-JP` + `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP` |
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
-| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选） |
+| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选；邮件默认直连） |
 
-### AI 账号固定出口策略组（2026-12-15 新增）
+### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（顺序 `fallback`，`interval=600, timeout=8`，通过隐藏单节点子组 `AI-US-1..3` 锁定高分顺位）：平时死锁 ① `🇺🇸 美国CG2|实验|1倍|V1`（70 B 纯净低风险），仅超时/失效时自动顺延 ② `🇺🇸 美国F3|电信联通|1倍|V1`（51 B 正式线、非代理）→ ③ `美国 02 优化`（42 C 延迟最稳兜底），恢复后自动切回；固定承载 OpenAI / ChatGPT / Codex 及强绑定认证域。
-- `AI-JP`（顺序 `fallback`，`interval=600, timeout=8`，隐藏子组 `AI-JP-1..3`）：① `日本 02-大厂优化-GPT` → ② `日本 03 优化` → ③ `日本 02-优化-GPT`（全部位于东京 `AS51847` `hosting=False, proxy=False` 段，排除 GLaDOS 与死/AWS 节点）。
-- `AI-Google`（`select, AI-US, AI-JP`）：承载 Google / Gemini / Antigravity 全家桶，默认走 `AI-US`（`iagogary1` / `wanvxq` 美区）；切 `vanxq6` 日区账号时在策略组手动切 `AI-JP`（或通过 Cockpit Tools 为 `vanxq6` 单独绑定日区代理）。
-- `AI-Claude`（`select, AI-US, AI-JP`）：承载 Claude / Anthropic 域名，默认 `AI-US`，用日区号可切 `AI-JP`。
+- `AI-US`（外层 `select`，默认指向隐藏容灾组 `AI-US-Auto`；并展开所有美区固定 IP 逃生节点，剔除动态 `US-BALANCER-*` 与已失效 `AG4`）：
+  - 内层 `AI-US-Auto`（`fallback`，`interval=600, timeout=8`，`hidden=true`）：平时死锁 ① `美国 02 优化`（非机房标、稳态 `263ms`），超时 `>8s` 自动跨机场顺延 ② `美国F3`（正式线、稳态 `305ms`）→ ③ `美国 01-优化-GPT`（稳态 `247ms`）；遇到节点活着却被 Google 送中时，可直接在 `AI-US` 1 秒切至任意固定美区逃生。
+- `AI-JP`（精简为单行 `select`，移除后台 `fallback` 定时测速）：Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处仅保留东京 3 个 `AS51847` 节点供 iPhone 或跨区应急。
+- `AI-Google`（`select`，默认 `AI-US`，包含 `AI-JP` 与固定美区逃生节点）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`；Google 单独送中时只切这一项，不连坐 OpenAI 和 Claude。
+- `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
+- 邮件分流（`在家` / `出门`）：
+  - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；
+  - `imap.gmail.com` 随 `AI-Google` 同出口；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 | AnyTLS` → `美国 02 | AnyTLS` → `US-Fixed-03`，精准绕开优化线封禁出站 `587` 端口的问题）。
 - 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
 
 **Tinycast 的 Web UI Address** 三档固定为 `https://hwnas.tailb2c131.ts.net:18081`。证书按域名校验，测试指定 IPv4 或 IPv6 时也要保留该域名。其他设备同样优先填 MagicDNS 名称。直接访问局域网地址 `192.168.10.2` 仍走本地网络。
