@@ -163,11 +163,19 @@ def main():
                 assert groups[child]["params"].get("hidden") == "true", f"{scene}: {child} must set hidden=true"
                 assert groups[child]["params"].get("policy-regex-filter"), f"{scene}: {child} missing policy-regex-filter"
 
-        # Outer AI-US: select wrapping AI-US-Auto + fixed US escape pool (excluding Balancer & dead AG4)
+        # Guardrail: Shadowrocket ignores explicit subgroup members when policy-regex-filter is set on the same line
+        for gname, g in groups.items():
+            assert not (g["members"] and "policy-regex-filter" in g["params"]), (
+                f"{scene}: {gname} mixes explicit members {g['members']} with policy-regex-filter"
+            )
+
+        # Outer AI-US (pure subgroup list) + AI-US-Manual (pure regex escape pool, excluding Balancer & dead AG4)
+        assert "AI-US-Manual" in groups and groups["AI-US-Manual"]["type"] == "select", f"{scene}: AI-US-Manual must be select"
+        assert groups["AI-US-Manual"]["params"].get("policy-select-name") == "美国 01-优化-GPT"
         assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be select"
-        assert groups["AI-US"]["members"] == ["AI-US-Auto"], f"{scene}: AI-US members mismatch: {groups['AI-US']['members']}"
+        assert groups["AI-US"]["members"] == ["AI-US-Auto", "AI-US-Manual"], f"{scene}: AI-US members mismatch: {groups['AI-US']['members']}"
         assert groups["AI-US"]["params"].get("policy-select-name") == "AI-US-Auto"
-        us_re = re.compile(groups["AI-US"]["params"]["policy-regex-filter"])
+        us_re = re.compile(groups["AI-US-Manual"]["params"]["policy-regex-filter"])
         for must_match in (
             "美国 02 优化",
             "美国 01-优化-GPT",
@@ -183,7 +191,7 @@ def main():
             "US-FIXED-01",
             "US-Fixed-03",
         ):
-            assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
+            assert us_re.search(must_match), f"{scene}: AI-US-Manual regex failed to match {must_match!r}"
         for must_exclude in (
             "US-BALANCER-08",
             "US-Balancer-01",
@@ -191,7 +199,7 @@ def main():
             "🇺🇸美国自动选择",
             "日本 02-大厂优化-GPT",
         ):
-            assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
+            assert not us_re.search(must_exclude), f"{scene}: AI-US-Manual regex must exclude {must_exclude!r}"
 
         # Verify single-line AI-JP (no background fallback polling; Cockpit Tools handles JP on Mac)
         assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be single-line select"
@@ -213,12 +221,11 @@ def main():
             assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
             assert groups[gname]["params"].get("policy-select-name") == "AI-US"
         if scene == "出境":
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-US-Manual", "AI-JP", "DIRECT"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
         else:
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-US-Manual", "AI-JP"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
-        assert groups["AI-Google"]["params"].get("policy-regex-filter") == groups["AI-US"]["params"]["policy-regex-filter"]
 
         # Verify every rule policy is valid and no duplicate (type, value) keys exist
         seen_keys = Counter()

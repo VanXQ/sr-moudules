@@ -60,10 +60,11 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（外层 `select`，默认指向隐藏容灾组 `AI-US-Auto`；并展开所有美区固定 IP 逃生节点，剔除动态 `US-BALANCER-*` 与已失效 `AG4`）：
-  - 内层 `AI-US-Auto`（`fallback`，`interval=600, timeout=8`，`hidden=true`）：平时死锁 ① `美国 02 优化`（非机房标、稳态 `263ms`），超时 `>8s` 自动跨机场顺延 ② `美国F3`（正式线、稳态 `305ms`）→ ③ `美国 01-优化-GPT`（稳态 `247ms`）；遇到节点活着却被 Google 送中时，可直接在 `AI-US` 1 秒切至任意固定美区逃生。
+- `AI-US`（纯子组 `select, AI-US-Auto, AI-US-Manual`，默认 `AI-US-Auto`；因 Shadowrocket 同行混写子组与 `policy-regex-filter` 会忽略子组，故将逃生池独立为 `AI-US-Manual`）：
+  - 内层 `AI-US-Auto`（`fallback`，`interval=600, timeout=8`，`hidden=true`）：平时死锁 ① `美国 01-优化-GPT`（实测 `124ms`），超时 `>8s` 自动跨机场顺延 ② `美国F3`（正式线、`148ms`）→ ③ `美国 02 优化`（非机房标兜底）；
+  - `AI-US-Manual`（纯正则 `select`，默认 `美国 01-优化-GPT`）：收录 12 个美区固定 IP 逃生节点，剔除动态 `US-BALANCER-*` 与已失效 `AG4`。
 - `AI-JP`（精简为单行 `select`，移除后台 `fallback` 定时测速）：Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处仅保留东京 3 个 `AS51847` 节点供 iPhone 或跨区应急。
-- `AI-Google`（`select`，默认 `AI-US`，包含 `AI-JP` 与固定美区逃生节点）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`；Google 单独送中时只切这一项，不连坐 OpenAI 和 Claude。
+- `AI-Google`（`select, AI-US, AI-US-Manual, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`；Google 单独送中时只需在 `AI-US-Manual` 选好逃生节点并将 `AI-Google` 切到 `AI-US-Manual`（或 `AI-JP`），不连坐 OpenAI 和 Claude。
 - `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
 - 邮件分流（`在家` / `出门`）：
   - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；
