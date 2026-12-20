@@ -139,6 +139,17 @@ def main():
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
 
+        # Verify 在家.conf uses [Host] LAN mapping + always-real-ip for NAS MagicDNS (avoid waking built-in Tailscale at home)
+        if scene == "在家":
+            assert "hwnas.tailb2c131.ts.net" in real_ips, "在家: always-real-ip missing hwnas.tailb2c131.ts.net"
+            assert "Host" in secs, "在家: missing [Host] section for NAS LAN mapping"
+            host_kv = {k.strip(): v.strip() for _, l in secs["Host"] if "=" in l for k, v in [l.split("=", 1)]}
+            assert host_kv.get("hwnas.tailb2c131.ts.net") == "192.168.10.2", (
+                f"在家: [Host] must map hwnas.tailb2c131.ts.net = 192.168.10.2, got {host_kv}"
+            )
+        else:
+            assert "Host" not in secs, f"{scene}: should not override NAS MagicDNS via [Host]"
+
         # Guardrail: Shadowrocket ignores explicit subgroup members when policy-regex-filter is set on the same line
         for gname, g in groups.items():
             assert not (g["members"] and "policy-regex-filter" in g["params"]), (
@@ -273,8 +284,8 @@ def main():
             ("challenges.cloudflare.com", "TCP", 443, None, expected_non_ai),
             ("github.com", "TCP", 443, None, expected_non_ai),
             ("stripe.com", "TCP", 443, None, expected_non_ai),
-            # Tailscale NAS
-            ("hwnas.tailb2c131.ts.net", "TCP", 18081, None, "TAILSCALE"),
+            # NAS MagicDNS: 在家 maps to LAN 192.168.10.2 via [Host] + DIRECT; 出门/出境 route via TAILSCALE
+            ("hwnas.tailb2c131.ts.net", "TCP", 18080, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
             ("", "TCP", 31805, "100.121.41.99", "TAILSCALE"),
             # Self-hosted VPS & CN direct
             ("", "TCP", 13789, "8.140.212.247", "DIRECT"),
