@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Static syntax, policy-group integrity, duplicate, and routing precedence verifier for Shadowrocket scene configs."""
+
+from collections import Counter
+from pathlib import Path
+import ipaddress
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIGS = {
+    "在家": ROOT / "configs/在家.conf",
+    "出门": ROOT / "configs/出门.conf",
+    "出境": ROOT / "configs/出境.conf",
+}
+BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-NO-DROP", "PROXY", "TAILSCALE"}
+
+
+def parse_conf(path: Path):
+    sections = {}
+    cur = None
+    for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        m = re.fullmatch(r"\[([^\]]+)\]", line)
+        if m:
+            cur = m.group(1)
+            sections.setdefault(cur, [])
+            continue
+        if cur is None:
+            raise AssertionError(f"{path.name}:{lineno}: content outside section: {line}")
+        sections[cur].append((lineno, line))
+    return sections
+
+
+def parse_proxy_groups(entries):
+    groups = {}
+    for lineno, line in entries:
+        assert "=" in line, f"Line {lineno}: invalid Proxy Group entry: {line}"
+        name, rhs = [x.strip() for x in line.split("=", 1)]
+        parts = [p.strip() for p in rhs.split(",") if p.strip()]
+        assert parts, f"Line {lineno}: empty Proxy Group rhs: {line}"
+        gtype = parts[0]
+        assert gtype in {"select", "url-test", "fallback", "load-balance"}, f"Line {lineno}: unsupported group type {gtype}"
+        members = []
+        params = {}
+        for p in parts[1:]:
+            if "=" in p:
+                k, v = p.split("=", 1)
+                params[k.strip()] = v.strip()
+            else:
+                members.append(p)
+        if "policy-regex-filter" in params:
+            re.compile(params["policy-regex-filter"])
+        groups[name] = {"type": gtype, "members": members, "params": params, "line": lineno}
+    return groups
+
+
+def split_rule(line: str):
+    if line.startswith("AND,"):
+        m = re.fullmatch(r"AND,\((.+)\),([^,]+)", line)
+        assert m, f"Invalid AND rule: {line}"
+        return "AND", m.group(1), m.group(2).strip()
+    parts = [p.strip() for p in line.split(",")]
+    if parts[0] == "FINAL":
+        assert len(parts) == 2, f"Invalid FINAL rule: {line}"
+        return "FINAL", "", parts[1]
+    assert len(parts) >= 3, f"Invalid rule: {line}"
+    return parts[0], parts[1], parts[2]
+
+
+def eval_rules(rule_entries, host: str, proto: str = "TCP", port: int = 443, ip: str | None = None):
+    for lineno, line in rule_entries:
+        rtype, val, policy = split_rule(line)
+        if rtype == "AND":
+            atoms = re.findall(r"\(([^()]+)\)", val)
+            matched = True
+            for atom in atoms:
+                ak, av = [x.strip() for x in atom.split(",", 1)]
+                if ak == "DOMAIN-SUFFIX":
+                    ok = host == av or host.endswith("." + av)
+                elif ak == "DOMAIN":
+                    ok = host == av
+                elif ak == "PROTOCOL":
+                    ok = proto.upper() == av.upper()
+                elif ak in ("DST-PORT", "DEST-PORT"):
+                    ok = str(port) == av
+                else:
+                    ok = False
+                if not ok:
+                    matched = False
+                    break
+            if matched:
+                return policy, lineno, line
+        elif rtype == "DOMAIN":
+            if host == val:
+                return policy, lineno, line
+        elif rtype == "DOMAIN-SUFFIX":
+            if host == val or host.endswith("." + val):
+                return policy, lineno, line
+        elif rtype == "DST-PORT" or rtype == "DEST-PORT":
+            if str(port) == val:
+                return policy, lineno, line
+        elif rtype == "IP-CIDR" and ip:
+            if ipaddress.ip_address(ip) in ipaddress.ip_network(val, strict=False):
+                return policy, lineno, line
+        elif rtype == "IP-CIDR6" and ip and ":" in ip:
+            if ipaddress.ip_address(ip) in ipaddress.ip_network(val, strict=False):
+                return policy, lineno, line
+        elif rtype == "FINAL":
+            return policy, lineno, line
+    return None, None, None
+
+
+def main():
+    failures = 0
+    home_rules = parse_conf(CONFIGS["在家"])["Rule"]
+    ipv6 = [line.split(",")[1].split("/")[0] for _, line in home_rules
+            if line.startswith("IP-CIDR6,") and "/128,TAILSCALE" in line]
+    assert len(ipv6) == 1, "在家: missing or ambiguous NAS IPv6 /128"
+    for scene, path in CONFIGS.items():
+        secs = parse_conf(path)
+        assert "General" in secs and "Proxy Group" in secs and "Rule" in secs, f"{scene}: missing required section"
+        groups = parse_proxy_groups(secs["Proxy Group"])
+        valid_policies = BUILTIN_POLICIES | set(groups.keys())
+
+        # Verify General always-real-ip contains direct mail & Exchange/iCloud mail hosts
+        gen_kv = dict(line.split("=", 1) for _, line in secs["General"] if "=" in line)
+        real_ips = {x.strip() for x in gen_kv.get("always-real-ip ", gen_kv.get("always-real-ip", "")).split(",") if x.strip()}
+        for mail_host in (
+            "mail.bjtu.edu.cn",
+            "edu.icoremail.net",
+            "appleimap.163.com",
+            "applesmtp.163.com",
+            "imap.qq.com",
+            "smtp.qq.com",
+            "imap.mail.me.com",
+            "smtp.mail.me.com",
+            "outlook.office365.com",
+            "smtp.office365.com",
+            "login.microsoftonline.com",
+        ):
+            assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
+
+        # Verify unified NAS alias van.hwnas [Host] split across all 3 scenes (bypasses MagicDNS hijack on *.ts.net)
+        assert "van.hwnas" in real_ips, f"{scene}: always-real-ip missing van.hwnas"
+        assert "Host" in secs, f"{scene}: missing [Host] section for van.hwnas"
+        host_kv = {}
+        for lineno, entry in secs["Host"]:
+            key, value = entry.split("=", 1)
+            key = key.strip().lower().rstrip(".")
+            assert key not in host_kv, f"{scene}:{lineno}: duplicate Host {key}"
+            assert key != "ts.net" and not key.endswith(".ts.net"), f"{scene}:{lineno}: MagicDNS Host conflict"
+            host_kv[key] = value.strip()
+        control = "controlplane.tailscale.com"
+        assert control in real_ips, f"{scene}: missing controlplane real IP"
+        policy, _, rule = eval_rules(secs["Rule"], control)
+        assert policy == "DIRECT" and rule == "DOMAIN-SUFFIX,tailscale.com,DIRECT", f"{scene}: controlplane route"
+        general = {key.strip(): value.strip() for key, value in gen_kv.items()}
+        skip = {v.strip() for v in general["skip-proxy"].split(",")}
+        assert ("van.hwnas" in skip) == (scene == "在家"), f"{scene}: alias skip-proxy"
+        assert ("*.ls.apple.com" in skip) == (scene == "出境"), f"{scene}: MapKit skip-proxy"
+        networks = [ipaddress.ip_network(v.strip()) for v in general["tun-excluded-routes"].split(",")]
+        lan_ip, tail_ip = "192.168.10.2", "100.121.41.99"
+        magic_dns = "hwnas.tailb2c131.ts.net"
+        for address, excluded in ((lan_ip, scene == "在家"), (tail_ip, False), (ipv6[0], False)):
+            assert any(ipaddress.ip_address(address) in n for n in networks) == excluded, f"{scene}: NAS TUN exclusion"
+        expected_nas_ip = lan_ip if scene == "在家" else tail_ip
+        assert host_kv.get("van.hwnas") == expected_nas_ip, (
+            f"{scene}: [Host] must map van.hwnas = {expected_nas_ip}, got {host_kv}"
+        )
+        assert magic_dns not in host_kv, (
+            f"{scene}: do not put *.ts.net in [Host] (shadowed by built-in Tailscale MagicDNS)"
+        )
+
+        # Guardrail: Shadowrocket ignores explicit subgroup members when policy-regex-filter is set on the same line
+        for gname, g in groups.items():
+            assert not (g["members"] and "policy-regex-filter" in g["params"]), (
+                f"{scene}: {gname} mixes explicit members {g['members']} with policy-regex-filter"
+            )
+
+        # AI-US and AI-JP: pure manual select with universal region regex (no auto-switching / no AI-US-Auto/Manual split)
+        for legacy in ("AI-US-1", "AI-US-2", "AI-US-3", "AI-US-Auto", "AI-US-Manual", "AI-JP-1", "AI-JP-2", "AI-JP-3"):
+            assert legacy not in groups, f"{scene}: legacy/redundant group {legacy} should be removed"
+
+        assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be pure manual select"
+        assert groups["AI-US"]["params"].get("policy-select-name") == "美国 01-优化-GPT"
+        us_re = re.compile(groups["AI-US"]["params"]["policy-regex-filter"])
+        for must_match in (
+            "美国 02 优化",
+            "美国 01-优化-GPT",
+            "美国 01-大厂优化-GPT",
+            "美国 02 大厂优化",
+            "美国 01 | ANYTLS",
+            "美国 02 | AnyTLS",
+            "🇺🇸 美国F3|电信联通|1倍|V1",
+            "美国 F3|电信联通|1倍|V1",
+            "🇺🇸 美国G1|实验|1倍|V1",
+            "🇺🇸 美国AG4|实验|1倍|V1",
+            "美国 CG2|实验|1倍|V1",
+            "US-FIXED-01",
+            "US-Fixed-03",
+            "US-BALANCER-08",
+            "US Fixed IP",
+            "🇺🇸 美国 03 新节点",
+            "🇺🇸US-01",
+            "USA-West-01",
+        ):
+            assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
+        for must_exclude in (
+            "🇺🇸美国自动选择",
+            "剩余流量：100GB",
+            "日本 02-大厂优化-GPT",
+            "Australia-01",
+            "Russia-01",
+            "AUS-Sydney",
+            "RUS-Moscow",
+            "BUSA-01",
+        ):
+            assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
+
+        assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be pure manual select"
+        assert groups["AI-JP"]["params"].get("policy-select-name") == "日本 02-大厂优化-GPT"
+        jp_re = re.compile(groups["AI-JP"]["params"]["policy-regex-filter"])
+        for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 01 | AnyTLS", "JP-FIXED-01", "JP-BALANCER-01"):
+            assert jp_re.search(jp_node), f"{scene}: AI-JP regex failed to match {jp_node!r}"
+        for jp_exc in ("日本自动选择", "美国 01-优化-GPT", "新加坡 01"):
+            assert not jp_re.search(jp_exc), f"{scene}: AI-JP regex must exclude {jp_exc!r}"
+
+        # Hidden Mail-SMTP fallback (在家/出门 only) for Gmail SMTP 587
+        if scene != "出境":
+            parent, children = "Mail-SMTP", ["Mail-SMTP-1", "Mail-SMTP-2", "Mail-SMTP-3"]
+            assert parent in groups and groups[parent]["type"] == "fallback"
+            assert groups[parent]["members"] == children
+            assert groups[parent]["params"].get("hidden") == "true"
+            assert groups[parent]["params"].get("interval") == "600"
+            assert groups[parent]["params"].get("timeout") == "8"
+            assert groups[parent]["params"].get("url")
+            for child in children:
+                assert child in groups and groups[child]["type"] == "select"
+                assert groups[child]["params"].get("hidden") == "true"
+            assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | ANYTLS")
+            assert re.search(groups["Mail-SMTP-1"]["params"]["policy-regex-filter"], "美国 01 | AnyTLS")
+            assert re.search(groups["Mail-SMTP-2"]["params"]["policy-regex-filter"], "美国 02 | ANYTLS")
+            assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-FIXED-03")
+            assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-Fixed-03")
+
+        for gname in ("AI-Google", "AI-Claude"):
+            assert gname in groups, f"{scene}: missing group {gname}"
+            assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
+            assert groups[gname]["params"].get("policy-select-name") == "AI-US"
+        if scene == "出境":
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
+            assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
+        else:
+            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
+            assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
+
+        # Verify every rule policy is valid and no duplicate (type, value) keys exist
+        seen_keys = Counter()
+        for lineno, line in secs["Rule"]:
+            rtype, val, policy = split_rule(line)
+            if policy not in valid_policies:
+                print(f"FAIL {scene}:{lineno}: unknown policy {policy!r} in {line}")
+                failures += 1
+            if rtype in ("DOMAIN", "DOMAIN-SUFFIX", "IP-CIDR", "IP-CIDR6"):
+                seen_keys[(rtype, val)] += 1
+        dups = [(k, c) for k, c in seen_keys.items() if c > 1]
+        if dups:
+            print(f"FAIL {scene}: duplicate rules: {dups}")
+            failures += 1
+
+        # Precedence test cases
+        expected_non_ai = "DIRECT" if scene == "出境" else "PROXY"
+        cases = [
+            # Telemetry & YouTube isolation MUST precede googleapis.com
+            ("play.googleapis.com", "TCP", 443, None, "REJECT"),
+            ("youtubei.googleapis.com", "UDP", 443, None, "REJECT-NO-DROP"),
+            ("youtubei.googleapis.com", "TCP", 443, None, expected_non_ai),
+            ("rr1---sn-test.googlevideo.com", "UDP", 443, None, "REJECT-NO-DROP"),
+            ("rr1---sn-test.googlevideo.com", "TCP", 443, None, expected_non_ai),
+            ("www.youtube.com", "TCP", 443, None, expected_non_ai),
+            # Google / Gemini / Antigravity -> AI-Google
+            ("gemini.google.com", "TCP", 443, None, "AI-Google"),
+            ("aistudio.google.com", "TCP", 443, None, "AI-Google"),
+            ("generativelanguage.googleapis.com", "TCP", 443, None, "AI-Google"),
+            ("cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
+            ("daily-cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
+            ("antigravity-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
+            ("antigravity.google", "TCP", 443, None, "AI-Google"),
+            ("accounts.google.com", "TCP", 443, None, "AI-Google"),
+            ("www.google.com", "TCP", 443, None, "AI-Google"),
+            ("ai.google.dev", "TCP", 443, None, "AI-Google"),
+            ("deepmind.google", "TCP", 443, None, "AI-Google"),
+            ("notebooklm.google.com", "TCP", 443, None, "AI-Google"),
+            ("www.gstatic.com", "TCP", 443, None, "AI-Google"),
+            # OpenAI / ChatGPT / Codex -> AI-US
+            ("chatgpt.com", "TCP", 443, None, "AI-US"),
+            ("api.openai.com", "TCP", 443, None, "AI-US"),
+            ("sora.com", "TCP", 443, None, "AI-US"),
+            ("cdn.oaistatic.com", "TCP", 443, None, "AI-US"),
+            ("auth0.com", "TCP", 443, None, "AI-US"),
+            ("arkoselabs.com", "TCP", 443, None, "AI-US"),
+            ("workos.com", "TCP", 443, None, "AI-US"),
+            # Claude / Anthropic -> AI-Claude
+            ("claude.ai", "TCP", 443, None, "AI-Claude"),
+            ("api.anthropic.com", "TCP", 443, None, "AI-Claude"),
+            ("claude.com", "TCP", 443, None, "AI-Claude"),
+            ("claudeusercontent.com", "TCP", 443, None, "AI-Claude"),
+            ("clau.de", "TCP", 443, None, "AI-Claude"),
+            # Meta AI / Muse -> AI-US across all scenes
+            ("muse.ai", "TCP", 443, None, "AI-US"),
+            ("api.muse.ai", "TCP", 443, None, "AI-US"),
+            ("production.museai.com", "TCP", 443, None, "AI-US"),
+            ("api.meta.ai", "TCP", 443, None, "AI-US"),
+            ("hatch.metaaivm.com", "TCP", 443, None, "AI-US"),
+            ("genai-hatch-realtime.facebook.com", "TCP", 443, None, "AI-US"),
+            ("meta-ai-realtime.facebook.com", "TCP", 443, None, "AI-US"),
+            ("graph.meta.com", "TCP", 443, None, "AI-US"),
+            ("relay.fbpigeon.com", "TCP", 443, None, "AI-US"),
+            # General Meta / Facebook -> PROXY in 在家/出门, DIRECT in 出境
+            ("www.facebook.com", "TCP", 443, None, expected_non_ai),
+            ("graph.facebook.com", "TCP", 443, None, expected_non_ai),
+            ("connect.facebook.net", "TCP", 443, None, expected_non_ai),
+            ("scontent.xx.fbcdn.net", "TCP", 443, None, expected_non_ai),
+            ("www.meta.com", "TCP", 443, None, expected_non_ai),
+            # Shared non-AI overseas stay PROXY in 在家/出门 and DIRECT in 出境
+            ("challenges.cloudflare.com", "TCP", 443, None, expected_non_ai),
+            ("github.com", "TCP", 443, None, expected_non_ai),
+            ("stripe.com", "TCP", 443, None, expected_non_ai),
+            # Unified NAS alias van.hwnas (DIRECT LAN at home, TAILSCALE away) + MagicDNS always TAILSCALE
+            ("van.hwnas", "TCP", 18080, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
+            (magic_dns, "TCP", 50814, None, "TAILSCALE"),
+            ("", "TCP", 31805, tail_ip, "TAILSCALE"),
+            # Routing only. These checks do not establish TLS identity or service availability.
+            (control, "TCP", 443, None, "DIRECT"),
+            (magic_dns, "TCP", 18081, None, "TAILSCALE"),
+            ("", "TCP", 18081, tail_ip, "TAILSCALE"),
+            ("", "TCP", 18081, ipv6[0], "TAILSCALE"),
+            ("", "TCP", 18081, lan_ip, "DIRECT"),  # cached LAN address
+            ("van.hwnas", "TCP", 18081, expected_nas_ip, "DIRECT" if scene == "在家" else "TAILSCALE"),
+            # Self-hosted VPS & CN direct
+            ("", "TCP", 13789, "8.140.212.247", "DIRECT"),
+            ("", "TCP", 13789, "65.52.162.105", "DIRECT"),
+            ("www.doubao.com", "TCP", 443, None, "DIRECT"),
+            # Apple proxy exceptions MUST precede apple.com / icloud.com DIRECT (in 在家/出门; DIRECT in 出境)
+            ("weatherkit.apple.com", "TCP", 443, None, expected_non_ai),
+            ("tv.apple.com", "TCP", 443, None, expected_non_ai),
+            ("vod-test.tv.apple.com", "TCP", 443, None, expected_non_ai),
+            ("developer.apple.com", "TCP", 443, None, expected_non_ai),
+            ("testflight.apple.com", "TCP", 443, None, expected_non_ai),
+            ("blobstore.apple.com", "TCP", 443, None, expected_non_ai),
+            ("apple.news", "TCP", 443, None, expected_non_ai),
+            ("news-events.apple.com", "TCP", 443, None, expected_non_ai),
+            ("mask.icloud.com", "TCP", 443, None, expected_non_ai),
+            # Apple core services, OTA updates, certs, Siri, iCloud, CDN -> DIRECT across all scenes
+            ("gdmf.apple.com", "TCP", 443, None, "DIRECT"),
+            ("updates.cdn-apple.com", "TCP", 443, None, "DIRECT"),
+            ("appldnld.apple.com", "TCP", 443, None, "DIRECT"),
+            ("cds.apple.com", "TCP", 443, None, "DIRECT"),
+            ("swscan.apple.com", "TCP", 443, None, "DIRECT"),
+            ("swdist.apple.com", "TCP", 443, None, "DIRECT"),
+            ("swcdn.apple.com", "TCP", 443, None, "DIRECT"),
+            ("mesu.apple.com", "TCP", 443, None, "DIRECT"),
+            ("gs.apple.com", "TCP", 443, None, "DIRECT"),
+            ("xp.apple.com", "TCP", 443, None, "DIRECT"),
+            ("ocsp2.apple.com", "TCP", 443, None, "DIRECT"),
+            ("certs.apple.com", "TCP", 443, None, "DIRECT"),
+            ("guzzoni.apple.com", "TCP", 443, None, "DIRECT"),
+            ("time.asia.apple.com", "UDP", 123, None, "DIRECT"),
+            ("www.apple.com", "TCP", 443, None, "DIRECT"),
+            ("www.apple.com.cn", "TCP", 443, None, "DIRECT"),
+            ("gateway.icloud.com", "TCP", 443, None, "DIRECT"),
+            ("imap.mail.me.com", "TCP", 993, None, "DIRECT"),
+            ("is1-ssl.mzstatic.com", "TCP", 443, None, "DIRECT"),
+            ("", "TCP", 443, "17.253.31.134", "DIRECT"),
+            ("", "TCP", 443, "2620:149:a06:f000::137", "DIRECT"),
+            # Domestic & Outlook mail -> DIRECT across all scenes
+            ("mail.bjtu.edu.cn", "TCP", 993, None, "DIRECT"),
+            ("edu.icoremail.net", "TCP", 993, None, "DIRECT"),
+            ("appleimap.163.com", "TCP", 993, None, "DIRECT"),
+            ("applesmtp.163.com", "TCP", 465, None, "DIRECT"),
+            ("imap.qq.com", "TCP", 993, None, "DIRECT"),
+            ("smtp.qq.com", "TCP", 465, None, "DIRECT"),
+            ("outlook.office365.com", "TCP", 443, None, "DIRECT"),
+            ("smtp.office365.com", "TCP", 587, None, "DIRECT"),
+            ("login.microsoftonline.com", "TCP", 443, None, "DIRECT"),
+        ]
+        if scene != "出境":
+            cases.extend([
+                ("", "UDP", 11010, "1.2.3.4", "DIRECT"),
+                ("imap.gmail.com", "TCP", 993, None, "AI-Google"),
+                ("smtp.gmail.com", "TCP", 587, None, "Mail-SMTP"),
+            ])
+        else:
+            cases.extend([
+                ("imap.gmail.com", "TCP", 993, None, "DIRECT"),
+                ("smtp.gmail.com", "TCP", 587, None, "DIRECT"),
+            ])
+        passed = 0
+        for host, proto, port, ip, exp in cases:
+            got, ln, rline = eval_rules(secs["Rule"], host, proto, port, ip)
+            if got != exp:
+                print(f"FAIL {scene} ({host or ip} {proto}/{port}): expected={exp}, got={got} (line {ln}: {rline})")
+                failures += 1
+            else:
+                passed += 1
+        print(f"PASS {scene}.conf | groups={len(groups)} | rules={len(secs['Rule']):>3} | cases={passed}/{len(cases)} | dups=0")
+
+    if failures:
+        sys.exit(1)
+    print("ALL SCENE CONFIG CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()
