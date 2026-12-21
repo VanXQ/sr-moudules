@@ -162,13 +162,15 @@ def main():
         assert ("van.hwnas" in skip) == (scene == "在家"), f"{scene}: alias skip-proxy"
         assert ("*.ls.apple.com" in skip) == (scene == "出境"), f"{scene}: MapKit skip-proxy"
         networks = [ipaddress.ip_network(v.strip()) for v in general["tun-excluded-routes"].split(",")]
-        for address, excluded in (("192.168.10.2", scene == "在家"), ("100.121.41.99", False), (ipv6[0], False)):
+        lan_ip, tail_ip = "192.168.10.2", "100.121.41.99"
+        magic_dns = "hwnas.tailb2c131.ts.net"
+        for address, excluded in ((lan_ip, scene == "在家"), (tail_ip, False), (ipv6[0], False)):
             assert any(ipaddress.ip_address(address) in n for n in networks) == excluded, f"{scene}: NAS TUN exclusion"
-        expected_nas_ip = "192.168.10.2" if scene == "在家" else "100.121.41.99"
+        expected_nas_ip = lan_ip if scene == "在家" else tail_ip
         assert host_kv.get("van.hwnas") == expected_nas_ip, (
             f"{scene}: [Host] must map van.hwnas = {expected_nas_ip}, got {host_kv}"
         )
-        assert "hwnas.tailb2c131.ts.net" not in host_kv, (
+        assert magic_dns not in host_kv, (
             f"{scene}: do not put *.ts.net in [Host] (shadowed by built-in Tailscale MagicDNS)"
         )
 
@@ -308,14 +310,14 @@ def main():
             ("stripe.com", "TCP", 443, None, expected_non_ai),
             # Unified NAS alias van.hwnas (DIRECT LAN at home, TAILSCALE away) + MagicDNS always TAILSCALE
             ("van.hwnas", "TCP", 18080, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
-            ("hwnas.tailb2c131.ts.net", "TCP", 50814, None, "TAILSCALE"),
-            ("", "TCP", 31805, "100.121.41.99", "TAILSCALE"),
+            (magic_dns, "TCP", 50814, None, "TAILSCALE"),
+            ("", "TCP", 31805, tail_ip, "TAILSCALE"),
             # Routing only. These checks do not establish TLS identity or service availability.
             (control, "TCP", 443, None, "DIRECT"),
-            ("hwnas.tailb2c131.ts.net", "TCP", 18081, None, "TAILSCALE"),
-            ("", "TCP", 18081, "100.121.41.99", "TAILSCALE"),
+            (magic_dns, "TCP", 18081, None, "TAILSCALE"),
+            ("", "TCP", 18081, tail_ip, "TAILSCALE"),
             ("", "TCP", 18081, ipv6[0], "TAILSCALE"),
-            ("", "TCP", 18081, "192.168.10.2", "DIRECT"),  # cached LAN address
+            ("", "TCP", 18081, lan_ip, "DIRECT"),  # cached LAN address
             ("van.hwnas", "TCP", 18081, expected_nas_ip, "DIRECT" if scene == "在家" else "TAILSCALE"),
             # Self-hosted VPS & CN direct
             ("", "TCP", 13789, "8.140.212.247", "DIRECT"),

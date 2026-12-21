@@ -28,7 +28,8 @@ for label, damaged in faults.items():
                 verify["main"]()
         except (AssertionError, SystemExit) as error:
             reason = str(error) if isinstance(error, AssertionError) else output.getvalue().splitlines()[0]
-            print("REJECT", label, reason.split(" (line")[0])
+            assert label in reason, (label, "unexpected rejection")
+            print("REJECT", label)
             passed += 1
         else:
             print("MISSED", label)
