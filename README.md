@@ -2,11 +2,11 @@
 
 自用去广告合集。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
 
-第八阶段（2026-12-10）起拆为 3 个模块（合集保留为兼容件，见下）。启用顺序：**Base → AppCleanup → YouTube**。
+三档场景共用一套去广告模块。**合集与拆分版二选一**，拆分版按 Base → AppCleanup → YouTube 启用。
 
 ## 安装
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（dev 分支，第八阶段最新版）：
+Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（模块来源为 `dev/v2-rebuild`）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
@@ -14,28 +14,28 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanu
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-合集（兼容件，去重后，3,887 行）：
+合集（单条订阅）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
 ```
 
-### 当前使用形态（2026-12-10，第十阶段）
+### 订阅来源
 
-- **目前只用合集**：dev 分支去重后 3,887 行版已装机试用；拆分三模块暂不上机（2026-12-10 定）。合集与三模块是同一内容，二选一，**不要同时启用**（规则与脚本会跑两遍）。
-- 想试拆分形态时：先停用/删除合集，再按 Base → AppCleanup → YouTube 的顺序依次添加。
+场景文件来自 `codex/scene-configs`，模块和所引用的脚本来自 `dev/v2-rebuild`。场景分支从早期提交 `fe4a1292` 分出，继承的旧模块引用 `main` 脚本。更新场景时请保留模块订阅来源。
 
-仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八阶段的去重与拆分。
+从合集切换到拆分版时，先停用合集，再按上面的顺序启用三个模块。切回合集前先停用三个拆分模块。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| `Van-Base.sgmodule` | 基础模块（3,047 行，约 175 KB）：通用广告域名/平台过滤 + 开屏/通用 URL Rewrite + [Header Rewrite] 1 条 + Map Local 5 条 + MITM 749 |
-| `Van-AppCleanup.sgmodule` | App 净化模块（821 行，约 75 KB）：10 个 App 的专项净化（Script 21、Body Rewrite 50、Map Local 106）+ MITM 124 |
-| `Van-YouTube.sgmodule` | YouTube 模块（47 行，约 3 KB）：油管 24 条 Rule + 3 条 URL Rewrite + 3 条 Script + MITM 2 |
-| `Van-ADBlock.sgmodule` | 合并模块（3,887 行，约 252 KB）：三模块的并集，兼容件 |
-| `scripts/` | 全部 9 个 `.js`，模块里的 script-path 全部指向这里 |
+| `configs/在家.conf` | 在家场景配置（`van.hwnas` 走局域网直连，原 MagicDNS 与双栈走 Tailscale） |
+| `configs/出门.conf` | 出门场景配置（`van.hwnas` 与原入口统一经 Tailscale） |
+| `configs/出境.conf` | 出境场景配置（`FINAL,DIRECT`，保留 AI 专项与 Tailscale） |
+| `Audit/verify-scene-configs.py` | 三场景配置语法、路由优先级、Host 查重、IPv6/18081 与正则边界校验 |
+| `Audit/verify-scene-mutations.py` | 5 类破坏性变异内存回归测试 |
+| `Van-Base.sgmodule` / `Van-AppCleanup.sgmodule` / `Van-YouTube.sgmodule` / `Van-ADBlock.sgmodule` | 去广告模块以 `dev/v2-rebuild` 为准（合集与拆分版二选一） |
 | `README.md` | 本文件 |
 
 ## 场景配置
@@ -46,7 +46,8 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 |---|---|---|---|
 | 去广告模块 | 全局共用 | 同左 | 同左 |
 | 内置 Tailscale | 常开，优先局域网 P2P | 常开，优先 P2P | 常开，优先 P2P |
-| NAS 三入口 | 精确匹配域名、IPv4 /32 和 IPv6 /128，走 `TAILSCALE` | 按 ts.net 和 tailnet 网段走 `TAILSCALE` | 同出门 |
+| `van.hwnas` | 局域网直连 | 经 Tailscale | 同出门 |
+| 原 MagicDNS 和双栈地址 | 精确匹配域名、IPv4 /32 和 IPv6 /128，走 `TAILSCALE` | 按 ts.net 和 tailnet 网段走 `TAILSCALE` | 同出门 |
 | Tinycast | 统一使用下方的 HTTPS 地址 | 同左 | 同左 |
 | 境内外分流 | 境内直连、境外代理 | 境内直连、境外代理 | 默认直连，暂未启用回国影音 |
 
@@ -58,9 +59,12 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
 | [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选；邮件默认直连） |
 
+出境配置使用 `dns-server = 1.1.1.1`、`fallback-dns-server = 8.8.8.8` 和 `dns-direct-system = false`。
+
 ### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（仅排除 `自动选择`/`剩余`/`到期`/`官网`），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（排除 `自动选择`/`剩余`/`到期`/`官网`，并对 `US-`/`USA` 加左侧非字母边界以避免误收录 `AUS-Sydney`/`RUS-*` 等非美节点），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- 地图增强（`Van-MapKit`）：4 条 Apple Maps 代理规则保留在模块内；出境如需随当地网络直连苹果地图，手动停用 `Van-MapKit` 即可。
 - `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
 - `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
 - `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
@@ -68,6 +72,8 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
   - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；
   - `imap.gmail.com` 随 `AI-Google` 同出口；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 | AnyTLS` → `美国 02 | AnyTLS` → `US-Fixed-03`，精准绕开优化线封禁出站 `587` 端口的问题）。
 - 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
+
+`van.hwnas` 只影响使用该别名重新解析的连接。在家解析到局域网，出门和出境解析到 tailnet。旧连接或缓存的局域网地址不会自动转换。短别名不能代替证书域名。
 
 **Tinycast 的 Web UI Address** 三档固定为 `https://hwnas.tailb2c131.ts.net:18081`。证书按域名校验，测试指定 IPv4 或 IPv6 时也要保留该域名。其他设备同样优先填 MagicDNS 名称。直接访问局域网地址 `192.168.10.2` 仍走本地网络。
 
@@ -98,7 +104,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 - YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
 
-携程原模块的「开屏广告 / 弹窗广告 / 瀑布广告」三个开关，第八阶段起不再提供——它们驱动的那条 Body Rewrite jq 是死代码（URL Rewrite 在请求阶段已拦截，jq 永收不到响应），行已删除，开关随之移除。合集 `Van-ADBlock.sgmodule` 的头里还留着这 3 个开关（无引用，仅 UI 显示，无害）。
+携程的开屏、弹窗和瀑布广告开关已随对应的 Body Rewrite 规则移除。当前 `dev/v2-rebuild` 合集头只提供 YouTube 参数。
 
 携程原模块还有「追踪埋点 / 携程网关」两个开关，v1 没收——它们驱动的是携程的 [Rule]，v1 没收那段规则，所以开关也一并去掉。
 
@@ -146,7 +152,7 @@ MITM 跟着瘦了 160 个 host：银行/支付/微信安全剔除仍是 76 个�
 | [Body Rewrite] | 57 | 50 | −7（死代码：URL Rewrite 已先行拦截） |
 | MITM host | 1,154 | 875 | −279（`host_used` 改为 token 匹配 + http-only 行不计用量；删 290、增 11） |
 
-拆分形态：3 个模块（Base 3,047 行 / AppCleanup 821 行 / YouTube 47 行），合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
+拆分形态：三个模块，合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
 
 ## MITM 说明
 
@@ -203,8 +209,8 @@ MITM 生效的前提是在 Shadowrocket 内安装并信任 CA 证书（Shadowroc
 
 ### 版本回滚（三条路径，详见 `Audit/phase9-degradation.md` §7）
 
-1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，4,052 行，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
-2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版（3,887 行）→ 同上做最小回归抽查。
+1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
+2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版→ 同上做最小回归抽查。
 3. 全停：停用全部模块 → 网络退回仅场景主配置；分流、Tailscale、EasyTier、NAS 访问均不受影响；定位清楚后再恢复。
 
 ### 后续维护流程

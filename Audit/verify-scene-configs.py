@@ -115,6 +115,10 @@ def eval_rules(rule_entries, host: str, proto: str = "TCP", port: int = 443, ip:
 
 def main():
     failures = 0
+    home_rules = parse_conf(CONFIGS["在家"])["Rule"]
+    ipv6 = [line.split(",")[1].split("/")[0] for _, line in home_rules
+            if line.startswith("IP-CIDR6,") and "/128,TAILSCALE" in line]
+    assert len(ipv6) == 1, "在家: missing or ambiguous NAS IPv6 /128"
     for scene, path in CONFIGS.items():
         secs = parse_conf(path)
         assert "General" in secs and "Proxy Group" in secs and "Rule" in secs, f"{scene}: missing required section"
@@ -142,12 +146,31 @@ def main():
         # Verify unified NAS alias van.hwnas [Host] split across all 3 scenes (bypasses MagicDNS hijack on *.ts.net)
         assert "van.hwnas" in real_ips, f"{scene}: always-real-ip missing van.hwnas"
         assert "Host" in secs, f"{scene}: missing [Host] section for van.hwnas"
-        host_kv = {k.strip(): v.strip() for _, l in secs["Host"] if "=" in l for k, v in [l.split("=", 1)]}
-        expected_nas_ip = "192.168.10.2" if scene == "在家" else "100.121.41.99"
+        host_kv = {}
+        for lineno, entry in secs["Host"]:
+            key, value = entry.split("=", 1)
+            key = key.strip().lower().rstrip(".")
+            assert key not in host_kv, f"{scene}:{lineno}: duplicate Host {key}"
+            assert key != "ts.net" and not key.endswith(".ts.net"), f"{scene}:{lineno}: MagicDNS Host conflict"
+            host_kv[key] = value.strip()
+        control = "controlplane.tailscale.com"
+        assert control in real_ips, f"{scene}: missing controlplane real IP"
+        policy, _, rule = eval_rules(secs["Rule"], control)
+        assert policy == "DIRECT" and rule == "DOMAIN-SUFFIX,tailscale.com,DIRECT", f"{scene}: controlplane route"
+        general = {key.strip(): value.strip() for key, value in gen_kv.items()}
+        skip = {v.strip() for v in general["skip-proxy"].split(",")}
+        assert ("van.hwnas" in skip) == (scene == "在家"), f"{scene}: alias skip-proxy"
+        assert ("*.ls.apple.com" in skip) == (scene == "出境"), f"{scene}: MapKit skip-proxy"
+        networks = [ipaddress.ip_network(v.strip()) for v in general["tun-excluded-routes"].split(",")]
+        lan_ip, tail_ip = "192.168.10.2", "100.121.41.99"
+        magic_dns = "hwnas.tailb2c131.ts.net"
+        for address, excluded in ((lan_ip, scene == "在家"), (tail_ip, False), (ipv6[0], False)):
+            assert any(ipaddress.ip_address(address) in n for n in networks) == excluded, f"{scene}: NAS TUN exclusion"
+        expected_nas_ip = lan_ip if scene == "在家" else tail_ip
         assert host_kv.get("van.hwnas") == expected_nas_ip, (
             f"{scene}: [Host] must map van.hwnas = {expected_nas_ip}, got {host_kv}"
         )
-        assert "hwnas.tailb2c131.ts.net" not in host_kv, (
+        assert magic_dns not in host_kv, (
             f"{scene}: do not put *.ts.net in [Host] (shadowed by built-in Tailscale MagicDNS)"
         )
 
@@ -181,6 +204,8 @@ def main():
             "US-BALANCER-08",
             "US Fixed IP",
             "🇺🇸 美国 03 新节点",
+            "🇺🇸US-01",
+            "USA-West-01",
         ):
             assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
         for must_exclude in (
@@ -189,6 +214,9 @@ def main():
             "日本 02-大厂优化-GPT",
             "Australia-01",
             "Russia-01",
+            "AUS-Sydney",
+            "RUS-Moscow",
+            "BUSA-01",
         ):
             assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
 
@@ -287,8 +315,15 @@ def main():
             ("stripe.com", "TCP", 443, None, expected_non_ai),
             # Unified NAS alias van.hwnas (DIRECT LAN at home, TAILSCALE away) + MagicDNS always TAILSCALE
             ("van.hwnas", "TCP", 18080, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
-            ("hwnas.tailb2c131.ts.net", "TCP", 50814, None, "TAILSCALE"),
-            ("", "TCP", 31805, "100.121.41.99", "TAILSCALE"),
+            (magic_dns, "TCP", 50814, None, "TAILSCALE"),
+            ("", "TCP", 31805, tail_ip, "TAILSCALE"),
+            # Routing only. These checks do not establish TLS identity or service availability.
+            (control, "TCP", 443, None, "DIRECT"),
+            (magic_dns, "TCP", 18081, None, "TAILSCALE"),
+            ("", "TCP", 18081, tail_ip, "TAILSCALE"),
+            ("", "TCP", 18081, ipv6[0], "TAILSCALE"),
+            ("", "TCP", 18081, lan_ip, "DIRECT"),  # cached LAN address
+            ("van.hwnas", "TCP", 18081, expected_nas_ip, "DIRECT" if scene == "在家" else "TAILSCALE"),
             # Self-hosted VPS & CN direct
             ("", "TCP", 13789, "8.140.212.247", "DIRECT"),
             ("", "TCP", 13789, "65.52.162.105", "DIRECT"),
