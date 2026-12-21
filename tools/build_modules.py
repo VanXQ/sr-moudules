@@ -114,6 +114,34 @@ def load_app_modules() -> list[tuple[Path, str, list[str], dict[str, list[str]],
     return loaded
 
 
+def merge_arguments(header_lists: list[list[str]]) -> list[str]:
+    arg_pairs: list[str] = []
+    seen_keys: set[str] = set()
+    descs: list[str] = []
+    for headers in header_lists:
+        for h in headers:
+            if h.startswith("#!arguments="):
+                for item in h.split("=", 1)[1].split(","):
+                    item = item.strip()
+                    if not item:
+                        continue
+                    key = item.split(":", 1)[0].strip()
+                    if key in seen_keys:
+                        raise AssertionError(f"Duplicate #!arguments key: {key!r}")
+                    seen_keys.add(key)
+                    arg_pairs.append(item)
+            elif h.startswith("#!arguments-desc="):
+                desc = h.split("=", 1)[1].strip()
+                if desc:
+                    descs.append(desc)
+    out: list[str] = []
+    if arg_pairs:
+        out.append("#!arguments=" + ",".join(arg_pairs))
+    if descs:
+        out.append("#!arguments-desc=" + "\\n".join(descs))
+    return out
+
+
 def assemble() -> tuple[str, str]:
     base_h, base_s, base_m = parse_module(ROOT / "Van-Base.sgmodule")
     yt_h, yt_s, yt_m = parse_module(ROOT / "Van-YouTube.sgmodule")
@@ -135,12 +163,14 @@ def assemble() -> tuple[str, str]:
         seen_mitm[h] = "Van-YouTube.sgmodule"
 
     # Assemble Van-AppCleanup.sgmodule from modules/apps/*
+    app_arg_headers = merge_arguments([h for _, _, h, _, _ in apps])
     cleanup_headers = [
         "#!name=应用净化",
         "#!desc=主流应用开屏与信息流广告净化（由 modules/apps/ 自动汇总生成）",
         "#!author=VanXQ",
         "#!homepage=https://github.com/VanXQ/sr-moudules",
         "#!category=去广告",
+        *app_arg_headers,
     ]
     cleanup_secs: dict[str, list[str]] = {s: [] for s in SECTIONS}
     cleanup_mitm: list[str] = []
@@ -157,14 +187,14 @@ def assemble() -> tuple[str, str]:
     cleanup_text = render_module(cleanup_headers, cleanup_secs, cleanup_mitm)
 
     # Assemble Van-ADBlock.sgmodule from Base + AppCleanup + YouTube
-    yt_args = [h for h in yt_h if h.startswith("#!arguments")]
+    all_arg_headers = merge_arguments([yt_h, *(h for _, _, h, _, _ in apps)])
     adblock_headers = [
         "#!name=全局去广告",
         "#!desc=纯域名广告拦截底座与各应用、YouTube 精简净化（由拆分模块自动汇总生成）",
         "#!author=VanXQ",
         "#!homepage=https://github.com/VanXQ/sr-moudules",
         "#!category=去广告",
-        *yt_args,
+        *all_arg_headers,
     ]
     adblock_secs: dict[str, list[str]] = {s: [] for s in SECTIONS}
     for sec in SECTIONS:

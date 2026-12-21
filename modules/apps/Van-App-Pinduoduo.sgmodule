@@ -3,6 +3,8 @@
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告（按应用开关）
+#!arguments=屏蔽多多视频:true
+#!arguments-desc=拼多多：屏蔽底部导航栏「多多视频」标签（修改后请划掉 App 后台冷启动生效）。
 
 [Rule]
 DOMAIN,images.pinduoduo.com,REJECT
@@ -32,6 +34,7 @@ DOMAIN-SUFFIX,dspsdk.pinduoduo.com,REJECT
 ^https?:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\? - reject-dict
 
 [Script]
+移除底部多多视频标签 = type=http-response, pattern=(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/pinduoduo.js, requires-body=true, max-size=2097152, timeout=5, argument="blockVideo={{{屏蔽多多视频}}}"
 移除扫码取件页面商品推荐及弹窗 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/pinduoduo.js, requires-body=true,max-size=2097152,timeout=5
 
 [Map Local]
