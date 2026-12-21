@@ -1,243 +1,192 @@
-# Van 去广告 · Shadowrocket 自写模块
+# Van Shadowrocket 场景配置与模块化去广告系统
 
-自用去广告合集。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
+自用 Shadowrocket 完整方案：以**三档网络场景配置**承接分流、NAS/Tailscale 组网、AI 固定出口与邮件容灾，配合**模块化去广告与增强组件**实现按设备、按 App 的精细开关与低功耗运行。脚本与模块全部托管在本仓库，Shadowrocket 直接订阅 Raw 链接即可。
 
-三档场景共用一套去广告模块。**合集与拆分版二选一**，拆分版按 Base → AppCleanup → YouTube 启用。
+> **双分支订阅来源（互不覆盖）**：
+> - **三档场景配置**：来自 [`codex/scene-configs`](https://github.com/VanXQ/sr-moudules/tree/codex/scene-configs)（`configs/在家.conf`、`configs/出门.conf`、`configs/出境.conf`）
+> - **去广告与增强模块及托管脚本**：来自 [`dev/v2-rebuild`](https://github.com/VanXQ/sr-moudules/tree/dev/v2-rebuild)（`Van-Base`、`modules/apps/*`、`Van-YouTube`、`Van-Enhance`、`Van-WeatherKit`、`Van-MapKit` 与 `scripts/*`）
+> - 场景分支历史继承的旧模块文件指向早期 `main`，**所有模块订阅一律以 `dev/v2-rebuild` 为准**。
 
-## 安装
+---
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（模块来源为 `dev/v2-rebuild`）：
+## 一、核心需求与分流能力全景
 
+| 维度 | 核心需求 | 实现方式与分流能力 | 对应文件 / 规则位置 |
+|---|---|---|---|
+| **三档场景自动适配** | 在家、出门、出境无缝切换，不手动改规则 | `在家.conf`（境内直连 + 境外代理 + 家中局域网 NAS 直连）、`出门.conf`（境内直连 + 境外代理 + 全量经 Tailscale 回连家庭）、`出境.conf`（`FINAL,DIRECT` 默认直连，保留 AI 固定出口与 Tailscale 回连） | `configs/在家.conf`、`出门.conf`、`出境.conf` |
+| **家庭 NAS 与 Tinycast** | 在家走 2.5G 局域网免绕行，出门/出境自动回连，Tinycast HTTPS 证书稳定 | 统一别名 `van.hwnas` 在家 `[Host]` 直连 `192.168.10.2`（进 `skip-proxy` 与 `tun-excluded-routes`，不唤醒 Tailscale）；出门/出境解析 `100.121.41.99` 走 `TAILSCALE`。原 MagicDNS `hwnas.tailb2c131.ts.net` 及双栈 IP 三档统一走 `TAILSCALE` 优先局域网 P2P（Tinycast Web UI 固定 `https://hwnas.tailb2c131.ts.net:18081`） | 三场景 `[General]`、`[Host]` 与 `[Rule]` 首段 |
+| **自建 VPS 与 EasyTier** | SSH 不超时、EasyTier 组网不退化中转 | 自建公网节点 IP（`8.140.212.247/32`、`65.52.162.105/32`）加入 `skip-proxy`、`tun-excluded-routes` 与前置 `DIRECT,no-resolve` | `在家.conf` / `出门.conf` `[General]` & `[Rule]` |
+| **AI 固定出口防风控** | OpenAI / Claude / Gemini / Antigravity / Meta AI (Muse) 不随日常节点跳 IP | 纯手动 `select` 策略组（**绝不后台自动切 IP**）：`AI-US`（默认 `美国 01-优化-GPT`，左侧边界正则排除 `AUS-`/`RUS-` 误收录）、`AI-JP`（默认 `日本 02-大厂优化-GPT`）、`AI-Google`（Google/Gemini/Antigravity/Gmail 收信）、`AI-Claude`（Anthropic/Claude）；ChatGPT/Codex 与 Meta AI/Muse（含实时语音域名）固定走 `AI-US`；`play.googleapis.com` 遥测拦截与 `youtubei.googleapis.com` 隔离排在 `googleapis.com` 之前 | 三场景 `[Proxy Group]` & `[Rule]` AI 专段 |
+| **全邮箱稳定收发** | 国内/企业邮箱不因代理断流，Gmail 绕开优化线封 587 端口 | 北交、新大、163、QQ、Outlook 显式 `DIRECT` 并连同 iCloud Mail 加入 `always-real-ip`；`imap.gmail.com` 随 `AI-Google`；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 \| AnyTLS` → `美国 02 \| AnyTLS` → `US-Fixed-03`）；出境时邮箱默认直连 | `在家.conf` / `出门.conf` `[Proxy Group]` & 邮件段 |
+| **Apple 服务高速直连与按需代理** | 系统更新、iCloud、推送直连满速，受限服务走代理 | `apple.com`、`icloud.com`、`mzstatic.com`、`cdn-apple.com` 及 `17.0.0.0/8`、`2620:149::/32` 直连；前置例外将 `apple.news`、`weatherkit.apple.com`、`tv.apple.com`、`developer.apple.com`、`testflight.apple.com`、`mask*.icloud.com` 分流至 `PROXY` | `在家.conf` / `出门.conf` Apple 例外与直连段 |
+| **境内外日常与开发分流** | 减少 DNS 污染、加速国内访问、GitHub/Meta/海外开发顺畅 | 显式直连 WeChat / DingTalk / NetEase 外部规则集 + `China_Domain.list` + `.cn` + `GEOIP,CN,DIRECT`（国内直连走 `223.5.5.5` / `119.29.29.29`）；显式代理 GitHub / Cloudflare / Stripe / Meta & Facebook 全系 + `Proxy_Domain.list` + `FINAL,PROXY`；前置 IP-CIDR 均带 `no-resolve` | `在家.conf` / `出门.conf` 规则中后段 |
+| **模块化精细去广告** | 可按单 App 一键开关规则、脚本与 MITM，不误伤银行/支付与安全浏览 | 三种等价装机形态由 `tools/build_modules.py` 单一真源同步生成；76+ 支付/银行/安全域名严禁 MITM；恢复 Google/Apple/腾讯安全浏览；7 个 JSON 脚本全部具备 BigInt 长整数保真与无广告零改写透传 | `Van-Base`、`modules/apps/Van-App-*.sgmodule`、`Van-YouTube`、`scripts/*` |
+| **可选体验增强** | 按设备按需启停，不绑死去广告核心 | `Van-Enhance`（外链去追踪直跳、山寨官网重定向、微信拦截页手动直开卡片）、`Van-WeatherKit`（解锁下一小时降水/预警/AQI）、`Van-MapKit`（国际版苹果地图，出境可按需停用） | `Van-Enhance`、`Van-WeatherKit`、`Van-MapKit` |
+| **双端差异化与防发热减负** | iPhone 压低内存/CPU 与后台重连耗电；Mac 保持极简并兼容 Cockpit Tools | 京东 `jd.js` 非广告接口 0.3ms 快通；小红书多轮 jq 合并并消除递归 `walk()`；7 脚本升级单次解析 `lossless.parse`；QUIC 统一 `REJECT-NO-DROP`、WeatherKit 去除静默丢包 `REJECT-DROP`、清理跨阶段冲突与 9 个 App 重复重写 | PR #18（`dev/v2-rebuild@080e509`） |
+
+---
+
+## 二、双端推荐装配清单
+
+### iPhone（推荐形态三：按应用独立开关，共 17 个模块）
+- **基础与证书（2）**：`本地解密证书`（私有本地模块）、`基础去广告`（`Van-Base`）
+- **功能增强（3）**：`YouTube 净化`（`Van-YouTube`）、`外链直跳与防山寨`（`Van-Enhance`）、`苹果天气增强`（`Van-WeatherKit`）
+- **按需 App 独立开关（12）**：小红书、美团点评、京东、微博、高德地图、抖音、滴滴出行、拼多多、淘宝系、闲鱼、携程、其它应用开屏
+- **关闭 / 不装**：`全局去广告`（已由独立开关替代，切勿混开）、`苹果地图增强`、`哔哩哔哩基础去广告`、`本地节点入口直连`（仅 Mac）及 `modules/` 下 5 个备用模块
+
+### Mac（极简桌面配置，共 5 个模块）
+- `本地节点入口直连`（私有本地模块，不同步 GitHub：Cockpit Tools 内置 Mihomo 入口绕过 TUN + Muse 桌面端后台遥测拦截）
+- `本地解密证书`（私有本地模块）
+- `基础去广告`（`Van-Base`）
+- `哔哩哔哩基础去广告`（`Van-App-Bilibili`）
+- `外链直跳与防山寨`（`Van-Enhance`）
+
+---
+
+## 三、场景配置（`codex/scene-configs`）
+
+在 Shadowrocket「配置」页添加以下 Raw 链接；若启用「全局路由 → 场景」，请将对应场景重新绑定到最新下载的配置文件。节点、证书与内置 Tailscale 由 App 管理，三档统一开启内置 Tailscale 并关闭「始终使用 DERP」。
+
+| 场景 | Raw 订阅链接 | NAS / Tailscale | 大陆与海外分流 | AI 固定出口与邮件 |
+|---|---|---|---|---|
+| **在家** | [configs/在家.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | `van.hwnas` → `192.168.10.2`（`DIRECT` + `skip-proxy` + TUN 排除）；原 MagicDNS 与双栈 `/32` `/128` 走 `TAILSCALE`（局域网 P2P 优先） | 境内规则 + `China_Domain` + `GEOIP,CN` 直连；境外规则 + `Proxy_Domain` + `FINAL,PROXY` | `AI-US` / `AI-JP` / `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP`（587 容灾） |
+| **出门** | [configs/出门.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | `van.hwnas` → `100.121.41.99`，与 `*.ts.net`、`100.64.0.0/10`、`FD7A:115C:A1E0::/48` 统一走 `TAILSCALE` | 同在家 | 同在家 |
+| **出境** | [configs/出境.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认 `FINAL,DIRECT`（`1.1.1.1` / `8.8.8.8`，`dns-direct-system = false`）；暂未启用回国影音 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位含 `DIRECT` 可选）；邮件默认直连 |
+
+### 关键细节备忘
+- **`van.hwnas` 与 Tinycast**：`van.hwnas` 仅对使用该别名重新解析的连接生效（在家走局域网，出门/出境走 tailnet）；**Tinycast Web UI 固定填写 `https://hwnas.tailb2c131.ts.net:18081`** 以匹配域名 TLS 证书（在家实测走局域网 P2P 直连）。
+- **AI 策略组细节**：
+  - `AI-US` / `AI-JP` 为纯手动 `select`（绝不自动测速跳节点），正则自动纳入后续新增美/日节点并排除 `自动选择`/`剩余`/`到期`/`官网`，对 `US-`/`USA` 加左侧非字母边界避免误匹配 `AUS-*`/`RUS-*`。
+  - `Meta AI / Muse`（`muse.ai`、`meta.ai`、`genai-*-realtime.facebook.com`、`graph/auth/accounts*.meta.com`、`graph/relay.fbpigeon.com`）固定走 `AI-US`；通用 Meta / Facebook 域名（`meta.com`、`facebook.com`、`facebook.net`、`fbcdn.net`、`fbpigeon.com`、`fburl.com`）在在家/出门显式走 `PROXY`。
+  - `Mail-SMTP` 仅接管 `smtp.gmail.com`（587 端口），按 `美国 01 | AnyTLS` → `美国 02 | AnyTLS` → `US-Fixed-03` 顺序容灾；`imap.gmail.com` 随 `AI-Google` 同出口。
+- **出境回国影音预留**：后续确认 NAS 出口节点后，可在 `出境.conf` 末尾按服务逐项添加 `TAILSCALE` 规则（候选：B 站、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐、QQ 音乐）。
+
+---
+
+## 四、去广告与增强模块安装（`dev/v2-rebuild`）
+
+以下 **三种去广告装机形态三选一（不要混用）**，均由 `tools/build_modules.py` 从单一真源（`Van-Base` + `modules/apps/*` + `Van-YouTube`）自动汇总并校验零漂移：
+
+### 形态三：按应用独立开关（推荐）
+在 Shadowrocket 模块页关闭任意单个 App 即可同时停用其规则、脚本与 MITM：
+
+```text
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Douyin.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Weibo.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Xiaohongshu.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Meituan.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Didi.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Taobao.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-JD.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Pinduoduo.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Goofish.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Ctrip.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Amap.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Bilibili.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Misc.sgmodule
 ```
+
+### 形态二：三件套拆分（按顺序添加）
+
+```text
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanup.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-合集（单条订阅）：
+### 形态一：单条合集
 
-```
+```text
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
 ```
 
-### 订阅来源
+### 可选增强模块（按需勾选，与去广告模块解耦）
 
-场景文件来自 `codex/scene-configs`，模块和所引用的脚本来自 `dev/v2-rebuild`。场景分支从早期提交 `fe4a1292` 分出，继承的旧模块引用 `main` 脚本。更新场景时请保留模块订阅来源。
-
-从合集切换到拆分版时，先停用合集，再按上面的顺序启用三个模块。切回合集前先停用三个拆分模块。
-
-## 文件
-
-| 文件 | 说明 |
-|---|---|
-| `configs/在家.conf` | 在家场景配置（`van.hwnas` 走局域网直连，原 MagicDNS 与双栈走 Tailscale） |
-| `configs/出门.conf` | 出门场景配置（`van.hwnas` 与原入口统一经 Tailscale） |
-| `configs/出境.conf` | 出境场景配置（`FINAL,DIRECT`，保留 AI 专项与 Tailscale） |
-| `Audit/verify-scene-configs.py` | 三场景配置语法、路由优先级、Host 查重、IPv6/18081 与正则边界校验 |
-| `Audit/verify-scene-mutations.py` | 5 类破坏性变异内存回归测试 |
-| `Van-Base.sgmodule` / `Van-AppCleanup.sgmodule` / `Van-YouTube.sgmodule` / `Van-ADBlock.sgmodule` | 去广告模块以 `dev/v2-rebuild` 为准（合集与拆分版二选一） |
-| `README.md` | 本文件 |
-
-## 场景配置
-
-### 场景定版表（Van，2026-12-12）
-
-| 项目 | 在家 | 出门 | 出境 |
-|---|---|---|---|
-| 去广告模块 | 全局共用 | 同左 | 同左 |
-| 内置 Tailscale | 常开，优先局域网 P2P | 常开，优先 P2P | 常开，优先 P2P |
-| `van.hwnas` | 局域网直连 | 经 Tailscale | 同出门 |
-| 原 MagicDNS 和双栈地址 | 精确匹配域名、IPv4 /32 和 IPv6 /128，走 `TAILSCALE` | 按 ts.net 和 tailnet 网段走 `TAILSCALE` | 同出门 |
-| Tinycast | 统一使用下方的 HTTPS 地址 | 同左 | 同左 |
-| 境内外分流 | 境内直连、境外代理 | 境内直连、境外代理 | 默认直连，暂未启用回国影音 |
-
-在 Shadowrocket 的「配置」页添加下表中的 Raw 链接。使用「全局路由 → 场景」时，把各场景绑定到新下载的文件。仅切换「配置」页的选中项可能仍会加载旧的场景绑定。节点、证书和 Tailscale 设置由 App 管理。三档都开启 Tailscale，关闭「始终使用 DERP」，共用同一套全局去广告模块。
-
-| 配置 | NAS | 大陆服务 | 海外服务 | AI 固定出口与邮件分流 |
-|---|---|---|---|---|
-| [在家](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | NAS 三入口走 Tailscale，优先局域网 P2P | 国内服务规则和 GEOIP CN 直连 | 默认代理 | `AI-US` / `AI-JP`（纯手动通用正则 `select`，绝不自动跳节点）+ `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP` |
-| [出门](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | MagicDNS、tailnet IPv4 和 IPv6 经 Tailscale | 国内服务规则和 GEOIP CN 直连 | 默认代理 | 同在家 |
-| [出境](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认直连，影音回国清单为空 | 默认直连 | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位保留 `DIRECT` 可选；邮件默认直连） |
-
-出境配置使用 `dns-server = 1.1.1.1`、`fallback-dns-server = 8.8.8.8` 和 `dns-direct-system = false`。
-
-### AI 固定出口与邮件分流（2026-12-18 实测升级）
-
-- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（排除 `自动选择`/`剩余`/`到期`/`官网`，并对 `US-`/`USA` 加左侧非字母边界以避免误收录 `AUS-Sydney`/`RUS-*` 等非美节点），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 与 Meta AI / Muse（含实时语音与听写域名）流量。
-- Meta / Facebook 显式代理（`在家` / `出门`）：补齐上游 `Proxy_Domain.list` 未收录的 `meta.com`、`facebook.com`、`facebook.net`、`fbcdn.net`、`fbpigeon.com`、`fburl.com` 显式走 `PROXY`，避免落入 `GEOIP,CN` 探测。
-- 地图增强（`Van-MapKit`）：4 条 Apple Maps 代理规则保留在模块内；出境如需随当地网络直连苹果地图，手动停用 `Van-MapKit` 即可。
-- `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
-- `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
-- `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
-- 邮件分流（`在家` / `出门`）：
-  - 国内邮箱（北交 / 新大 / 163 / QQ）与 Outlook（`outlook.office365.com` / `smtp.office365.com` / `login.microsoftonline.com`）显式 `DIRECT` 并连同 iCloud Mail（`imap/smtp.mail.me.com`）加入 `always-real-ip`；
-  - `imap.gmail.com` 随 `AI-Google` 同出口；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 | AnyTLS` → `美国 02 | AnyTLS` → `US-Fixed-03`，精准绕开优化线封禁出站 `587` 端口的问题）。
-- 前置保护：`DOMAIN,play.googleapis.com,REJECT`（Antigravity 遥测拦截）与 `DOMAIN,youtubei.googleapis.com,PROXY`（出境为 `DIRECT`）均排在 `googleapis.com` 之前，防止被 `AI-Google` 覆盖或被 YouTube 流量占满 AI 专线。
-
-`van.hwnas` 只影响使用该别名重新解析的连接。在家解析到局域网，出门和出境解析到 tailnet。旧连接或缓存的局域网地址不会自动转换。短别名不能代替证书域名。
-
-**Tinycast 的 Web UI Address** 三档固定为 `https://hwnas.tailb2c131.ts.net:18081`。证书按域名校验，测试指定 IPv4 或 IPv6 时也要保留该域名。其他设备同样优先填 MagicDNS 名称。直接访问局域网地址 `192.168.10.2` 仍走本地网络。
-
-在家档将 `hwnas.tailb2c131.ts.net`、`100.121.41.99/32` 和 `fd7a:115c:a1e0::e739:2964/128` 交给 `TAILSCALE`，移除三条旧的 `[Host]` 映射。Tailscale 根据网络条件选择实际路径。2026-12-12 在家实测，NAS 看到 Mac 对端为 `192.168.10.3:41641`，当时数据经局域网 P2P 传输。关闭「始终使用 DERP」仍允许在直连不可用时回退。
-
-**对照实验**中，开启内置 TS 时旧映射未将目标转到局域网地址。关闭 TS 后，仅 MagicDNS 映射到 `192.168.10.2`，两个字面 IP 仍未转换，Tinycast 所需的 Tailscale Serve 也无法访问。此前 IPv6 明文 HTTP 18080 超时，HTTPS 18081 使用域名校验证书并指定 IPv6 时可用。
-
-出境档以后可按服务逐项添加 `TAILSCALE` 规则，启用前先核实 NAS 已选为出口节点。影音候选为哔哩哔哩、腾讯视频、爱奇艺、优酷、芒果 TV、网易云音乐和 QQ 音乐。
-
-## 覆盖表（v1）
-
-| App | 去广告手段 | 备注 |
-|---|---|---|
-| 开屏/通用 | [Rule] 2,227 条 + [URL Rewrite] 1,441 条（adlite + adultramax 修剪版，第八阶段去重后） | 覆盖几十个 App 的开屏与广告接口 |
-| 抖音 | 1 条 Script（`douyin-adblock.js`，删 `is_ads` 字段）+ Map Local 1 条 | 脚本来自 VanXQ/surge 原样 |
-| 油管 | 3 条 Script（`youtube.response.js` 压缩 bundle + `youtube.request.js`） | 脚本来自 VanXQ/sgmodule（Maasea）原样；见下方说明 |
-| 淘宝 | 2 条 Script（`taobao.js`）+ Map Local 24 条 | 来自 VanXQ/ukix |
-| 京东 | 1 条 Script（`jd.js`）+ Map Local 1 条 | 来自 VanXQ/ukix |
-| 拼多多 | 1 条 Script（`pinduoduo.js`）+ Map Local 21 条 | 来自 VanXQ/ukix |
-| 小红书 | 12 条 Script（`xiaohongshu.js`）+ 31 条 Body Rewrite jq（向晚）+ Map Local 5 条 | 脚本来自 VanXQ/ukix，jq 来自 LOWERTOP 向晚版 |
-| 美团 | Map Local 6 条（开屏） | 来自 VanXQ/ukix |
-| 闲鱼 | 14 条 Body Rewrite jq + Map Local 7 条 | 来自 VanXQ/ukix |
-| 滴滴 | 5 条 Body Rewrite jq + Map Local 18 条 | jq 来自 iab0x00/ProxyRules |
-| 携程 | Map Local 2 条 | 来自 LOWERTOP；第八阶段起 Body Rewrite jq 已删（死代码，见下方） |
-| 微博 | 4 条 Script（`weibo_main.js` + `weibo_launch.js`）+ Map Local 26 条 | 脚本来自 zmqcherish/proxy-script |
-
-模块级开关（装好后在模块详情里改）：
-
-- YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
-
-携程的开屏、弹窗和瀑布广告开关已随对应的 Body Rewrite 规则移除。当前 `dev/v2-rebuild` 合集头只提供 YouTube 参数。
-
-携程原模块还有「追踪埋点 / 携程网关」两个开关，v1 没收——它们驱动的是携程的 [Rule]，v1 没收那段规则，所以开关也一并去掉。
-
-## 轻量说明（均衡版，2026-12-09）
-
-v1 是 adlite + adultramax 全量拼出来的，均衡版把 adultramax 里与 Van 的 11 个 App 无关的部分砍掉，只留 11 个 App 相关 + 通用开屏/广告接口。上面覆盖表里「开屏/通用」一行写的「adlite + adultramax 全量」是 v1 的口径，均衡版起改为「adlite 全量 + adultramax 修剪版」。
-
-| 指标 | v1 | 均衡版 | 变化 |
-|---|---|---|---|
-| 总行数 | 5,243 | 3,611 | −1,632（−31%） |
-| 文件大小 | 346,132 字节（约 338 KB） | 257,871 字节（约 252 KB） | −88,261（−26%） |
-| [Rule] | 2,894 | 1,849 | −1,045 |
-| [URL Rewrite] | 2,122 | 1,535 | −587 |
-| MITM host | 1,315 | 1,155 | −160 |
-
-**砍掉的**：adultramax 里 1,780 条规则（[Rule] 1,047 条 + [URL Rewrite] 733 条），全部是明确属于清单之外 App 的专属广告接口。砍得最多的：酷狗 53、网易系（163.com 51、126.net 26、有道 47）、知乎 48、芒果 TV 42、爱奇艺 38、搜狐 38、UC 浏览器 37+26、高德 32、优酷 31、酷我 29、喜马拉雅 24、小米/MIUI 22+21、58 同城 19、LINE 18+14、顺丰 15，另有银行/支付类规则（支付宝、财付通、银联等，一并去掉）。判断方法是逐行提取域名、换算成注册域，只有整行域名全在「其它 App + 银行/支付」清单里才去掉；过滤逻辑写在 `build.py` 的 `DROP_REGDOMS` 里，重新跑构建即可复现。
-
-**保留的**：全部 9 个脚本和 24 条 Script 条目；全部 Body Rewrite jq（57 条）；全部 Map Local（112 条）；adlite 全量（轻量开屏专项，[Rule] 6 条 + [URL Rewrite] 449 条）；[Header Rewrite] 1 条；模块级开关不变。adlite 里有 2 条规则（如 `ad.12306.cn` 的 DIRECT 白名单）与被砍的 adultramax 规则重复，合并后仍通过 adlite 留着。
-
-**拿不准的都留着**：新浪系全部保留（`mobile.sina.cn` 上有微博 SDK 的 wb*/sdk* 端口，归属不明）；通用广告联盟与统计 SDK 全部保留（百度、腾讯、搜狗、adobe、yahoo、msn、onetad、umeng、个推、51y5.net 推送、随身云 DMP 等）；ByteDance 广告基建（穿山甲/pstatp/snssdk）与阿里广告基建全部保留。被砍的 App 里如果 Van 以后用上了（比如有道词典、高德、顺丰、饿了么、菜鸟），把对应域名从 `DROP_REGDOMS` 里删掉、重新构建即可加回来。
-
-MITM 跟着瘦了 160 个 host：银行/支付/微信安全剔除仍是 76 个，一个没回来；「用不到」剔除从 304 增至 464（被砍规则才用的域名）。
-
-模块已接手原配置第 5 节的去广告覆盖：三份 RULE-SET（BlockHttpDNS、AWAvenue、AdvertisingLite 精简版）+ 5.4 显式兜底共补了 262 条 [Rule]（BlockHttpDNS 54、AWAvenue 148、AdvertisingLite 54、5.4 兜底 6），[Rule] 从 1,849 增至 2,111，总行数 3,611 → 3,873。只补了属于 11 个 App 或通用开屏/广告接口的缺口（另两份的广告服务器 IP 没补：易变、量大，其中还有私网段）；MITM 不变（1,155 个 host——[Rule] 不参与 MITM 取并集）。补缺口的逻辑写在 `build.py` 的 `_gap_decide` 里，三份列表存在 `reference/` 下，重新跑构建即可复现。
-
-## 不覆盖的
-
-| App / 类 | 原因 |
-|---|---|
-| Telegram | Sponsored 广告走 MTProto 加密通道，不走 HTTPS 广告接口，任何模块都拦不住。只能开 Telegram Premium（官方：Premium 用户不看 Sponsored），或把频道 Boost 到 50 级。 |
-| X、Instagram | 不存在 Shadowrocket 模块，只有安卓 Xposed / 用户脚本 / 浏览器插件方案。 |
-| 支付宝、银行类 App | SSL Pinning，MITM 会触发风控；**一个 host 都没进 MITM**。不碰支付类流量是底线。 |
-| 养基宝 | 基金记账工具，无人写模块。 |
-| 抖省省 | 抖音官方团购 App，无人写模块。 |
-| 豆包 | 几乎没广告，不需要。 |
-
-## 第八阶段（去重与解耦，2026-12-10）
-
-| 指标 | 第七阶段终态 | 第八阶段 | 变化 |
-|---|---|---|---|
-| 总行数（合集） | 4,047 | 3,887 | −160（零行为变化的删除） |
-| 文件大小（合集） | 274,691 字节 | 258,395 字节 | −16,296 |
-| [Rule] | 2,291 | 2,227 | −64（父级覆盖删除；另 4 条跨模块覆盖保留） |
-| [URL Rewrite] | 1,530 | 1,441 | −88（归一化去重）−1（恒电行，§10.1 合规删除） |
-| [Body Rewrite] | 57 | 50 | −7（死代码：URL Rewrite 已先行拦截） |
-| MITM host | 1,154 | 875 | −279（`host_used` 改为 token 匹配 + http-only 行不计用量；删 290、增 11） |
-
-拆分形态：三个模块，合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
-
-## MITM 说明
-
-- MITM 共 875 个 host（含 1 条排除项 `-i.vip.iqiyi.com`），全部带 `%APPEND%`。
-- 取并集的口径：上面所有内容实际需要的 hostname，**且至少被一条规则/脚本/rewrite 用到**；用不到的 464 个 host 已剔除（多为 adlite/adultramax 其它 App 的脚本才用的域名，以及裸 IP 段）。
-- 以下 76 个银行/支付/金融/微信安全域名**已从 MITM 里剔除**（即使上游模块里有）：
-
-```
-95598.csg.cn、ad.ysepay.com、ads.95516.com、ads.ysepay.com、adv.ccb.com、
-api.51credit.com、api.jr.mi.com、app.95504.net、app.95598pay.com、
-app.api.qjjfin.com、app.duxiaoman.com、ccmsupport-sz.tenpay.com、
-cdn-xyk-app.bankofbeijing.com.cn、cdn.jlbank.com.cn、
-cdnmobibank.bankofbeijing.com.cn、cgbank.oss-cn-shenzhen.aliyuncs.com、
-creditcard.bankcomm.cn、creditcard.bankcomm.com、
-creditcardapp.bankcomm.cn、creditcardapp.bankcomm.com、d.psbc.com、
-direct.z-bank.com、elife.icbc.com.cn、enjoy.cdn-static.abchina.com、
-file.cibfintech.com、hcz-member.pingan.com.cn、image.spdbccc.com.cn、
-images.cib.com.cn、imcs.citicbank.com、intellicc.bas.cmbchina.com、
-intellicc.bcs.cmbchina.com、iobs.pingan.com.cn、jz.wacaijizhang.com、
-lban.spdb.com.cn、m.creditcard.ecitic.com、m.prod.app.hsbcfts.com.cn、
-m.stock.pingan.com、maam.pingan.com.cn、mbank.grcbank.com、
-mbank5.jsbchina.cn、mbasecc.bas.cmbchina.com、mbasecc.bcs.cmbchina.com、
-mbmodule-openapi.paas.cmbchina.com、mcc.psbc.com、midc.cdn-static.abchina.com.cn、
-minipro.95504.net、mlife.jf365.boc.cn、mobile.cebbank.com、
-mobilepaas.abchina.com.cn、mpos-pic.helipay.com、mps.95508.com、
-mres.aibank.com、ms.jr.jd.com、openapi.boc.cn、pacdn.m.stock.pingan.com、
-promote-trx.helipay.com、pv.elife.icbc.com.cn、rs.creditcard.cmbc.com.cn、
-security.wechat.com、sichuan.95504.net、static.95508.com、
-static.creditcard.hxb.com.cn、static.mobile-bank.psbc.com、static.psbc.com、
-tysdk.95516.com、ump.sz.creditcard.ecitic.com、v.icbc.com.cn、
-wallet.95516.com、wap.bank.ecitic.com、wap.spdb.com.cn、
-webappcfg.paas.cmbchina.com、weixin110.qq.com、www.cmbc.com.cn、
-yghsh.cebbank.com、yunbusiness.ccb.com、zjmbank.js96008.com
+```text
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Enhance.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-WeatherKit.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-MapKit.sgmodule
 ```
 
-注意：`*.bcebos.com`（百度云 CDN）**不在**剔除之列——它是百度对象存储，不是光大银行（`ceb` 关键字会误伤它，已特意排除在关键词之外）。
+> 切换形态时，请先停用原形态的全部去广告模块再启用新形态，避免规则与脚本重复触发。
 
-## 故障排查、回滚与维护（第十阶段补齐，任务书 §17.7）
+---
 
-### CA 证书要求
+## 五、当前模块清单与精确规模（2026-12-21 `dev/v2-rebuild@080e509`）
 
-MITM 生效的前提是在 Shadowrocket 内安装并信任 CA 证书（Shadowrocket → 配置 → 证书）。证书由 Shadowrocket 本地生成，**不在仓库里**。证书未信任时，MITM host 不解密、响应脚本拿不到明文，净化失效但不断网。
+| 模块 | Rule | URL Rewrite | Body Rewrite (jq) | Script | Map Local | MITM | 说明 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `Van-Base.sgmodule` | 1,739 | — | — | — | — | 0 | 纯域名广告、SDK 与 HTTPDNS 拦截底座（零 MITM） |
+| `Van-YouTube.sgmodule` | 23 | 2 | — | 3 | — | 3 | 油管去广告、画中画、后台播放与 5 项界面参数开关 |
+| `Van-App-Douyin.sgmodule` | 82 | 29 | — | 1 | 1 | 1 | 抖音 / 头条开屏与 `douyin-adblock.js` 信息流过滤 |
+| `Van-App-Weibo.sgmodule` | 116 | 21 | — | 4 | 22 | 12 | 微博开屏、信息流、QUIC 回退与新浪广告净化 |
+| `Van-App-Xiaohongshu.sgmodule` | 13 | 18 | 22 | 12 | — | 13 | 小红书单轮合并 jq、QUIC 回退与 `xiaohongshu.js` 净化 |
+| `Van-App-Meituan.sgmodule` | 9 | 24 | — | — | 4 | 13 | 美团 / 大众点评开屏、弹窗与营销组件净化 |
+| `Van-App-Didi.sgmodule` | 6 | 8 | 5 | — | 9 | 15 | 滴滴 / 嘀嗒开屏与带 `try...catch $original` 容错 jq |
+| `Van-App-Taobao.sgmodule` | 83 | 48 | — | 2 | 10 | 11 | 淘宝、天猫、菜鸟与盒马开屏与推广净化 |
+| `Van-App-JD.sgmodule` | 40 | 12 | — | 1 | 1 | 6 | 京东开屏、推广接口与快通预检 `jd.js` |
+| `Van-App-Pinduoduo.sgmodule` | 19 | 4 | — | 1 | 20 | 2 | 拼多多开屏、QUIC 回退与扫码取件页净化 |
+| `Van-App-Goofish.sgmodule` | — | 9 | 13 | — | 4 | 2 | 闲鱼首页、搜索、社区与圈子净化（已撤除订单页白名单） |
+| `Van-App-Ctrip.sgmodule` | 4 | 4 | — | — | 1 | 1 | 携程 / 去哪儿开屏与 `tripAds` 净化 |
+| `Van-App-Amap.sgmodule` | 5 | — | — | — | 7 | 1 | 高德开屏、搜索热词、气泡与 QUIC 回退 |
+| `Van-App-Bilibili.sgmodule` | 2 | 6 | — | — | — | 1 | B 站防 P2P/HTTPDNS 与 B 站漫画开屏 |
+| `Van-App-Misc.sgmodule` | — | 5 | — | — | — | 3 | 零散第三方应用 OSS 开屏广告 |
+| **合计（`Van-ADBlock`）** | **2,141** | **190** | **40** | **24** | **79** | **84** | 与「Base + 13 个 App + YouTube」及「三件套」100% 等价 |
+| `Van-Enhance.sgmodule` | — | 54 | — | 2 | — | 126 | 可选：山寨官网 302、外链去追踪直跳、微信拦截页卡片 |
+| `Van-WeatherKit.sgmodule` | 4 | — | — | 5 | — | 1 | 可选：苹果天气降水 / 预警 / AQI 增强 |
+| `Van-MapKit.sgmodule` | 7 | 4 | — | — | 1 (+1 Header) | 3 | 可选：国际版苹果地图与 TomTom 数据源 |
 
-### 故障排查
+- **YouTube 模块参数（安装后在模块详情页调整）**：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽 Shorts 按钮 / 字幕翻译语言（`off` 或 `zh-Hans` / `zh-Hant` / `en` / `ja` 等，区分大小写）/ 启用调试模式。
+- **备用模块**：`modules/` 下另保留 5 个默认停用的上游备用模块（B 站去广告/界面增强/港澳台漫游、Netflix 与流媒体双语字幕）。
 
-- 模块加载失败：检查 raw 链接能否打开、仓库是否公开；删掉重装一次。
-- 广告复现：确认对应模块已启用、MITM 证书已信任；开屏类看 Base/合集，App 内广告看 AppCleanup/合集里的对应专项。
-- App 打不开或功能异常：先停用对应 App 的专项（拆分形态）或停用合集定位；登录/支付/验证码问题优先怀疑 MITM 误伤——但支付类 host 已全部排除在 MITM 外（76 个银行/支付/金融/微信安全域名），先看是不是 App 自身问题。
-- 发热/耗电异常：先停用脚本最多的专项（小红书 12 条脚本、微博 4 条），观察是否恢复；已知拼多多超大响应在 Mock 中耗时 25.9 秒（1.52MB，超 timeout=5），修复提案见 `Audit/phase9-failopen.md` P1，未实施。
+---
 
-### 独立禁用
+## 六、2026-12-21 联合审计加固与 A 档防发热减负记录
 
-拆分形态下三模块可各自独立停用：停 Base 只丢通用广告层，App 专项照常；停 AppCleanup 只丢 App 专项净化；停 YouTube 只影响油管。合集形态只有启用/停用两种状态，停用即退回仅场景主配置。
+### 1. 安全、保真与业务防误伤加固（PR #11 / #12 / #13 / #14）
+- **安全浏览恢复**：移除对 Google（`safebrowsing.googleapis.com`）、Apple（`safebrowsing.apple`、`safebrowsing.g.applimg.com`）与腾讯安全浏览（`safebrowsing.urlsec.qq.com`）的默认拦截。
+- **7 脚本长整数保真**：全部 7 个自管 JSON 脚本接入词法级 `lossless` 编解码与无广告零改写透传，避免 19 位雪花 ID 精度丢失。
+- **业务误伤清理**：收窄美团 `openscreen`/`appstatus` 参数边界；滴滴 5 条 jq 全部包裹类型检查与 `try ... catch $original` 并保留安全中心/钱包；撤除闲鱼 `trade.full.info` 3 组件白名单；移除 Adobe 5 条激活域名及 `wxlogin`/`qiyukf`/`yunxinfw` 误拦；清除 Base 残留的 4 条不明出口规则。
+- **按应用模块化**：`Van-AppCleanup` 拆分为 13 个 MITM 互不相交的独立 App 开关，由 `tools/build_modules.py` 自动构建并校验三形态等价。
+- **场景升级**：`AI-US` 正则增加左侧非字母边界；新增 Meta AI / Muse 固定走 `AI-US` 与 Facebook 显式 `PROXY`；补齐 5 类场景破坏性变异回归测试。
 
-### 版本回滚（三条路径，详见 `Audit/phase9-degradation.md` §7）
+### 2. 三方联合性能与防发热优化（PR #18，A 档）
+- **京东零开销快通 + 边界修正**：`scripts/jd.js` 在 `unpack()` 前增加零漏报预检，701 KB 非广告 `wareBusiness` 样本解析耗时由 **5.35 ms 降至 0.33 ms（提速 16.2×）**；`functionId=start` 补齐 `(?:&|$)` 边界避免误吞 `startup`。
+- **小红书单轮 jq + 消灭递归 `walk()`**：合并 `homefeed`（3→1）、`videofeed`（4→1）、`localfeed`（2→1）、`note/widgets`（3→1 并移除全树 `walk()`）、`search/trending`（2→1）；`xiaohongshu.js` 改为路径预检、`changed` 标记替代双倍 `stringify` 对比（430 KB 无广告流提速 **45.5%**），实况图持久化写入移出内层循环。
+- **全 7 脚本 `lossless.parse` 提速**：无 16 位以上整数时直走原生 `JSON.parse`，含大整数时用 O(1) 裸数字键检测替代二次全量 `JSON.parse(raw)`。
+- **QUIC 快速回退与后台止损**：小红书、拼多多 QUIC 统一改为 `REJECT-NO-DROP`；`Van-WeatherKit` 三条遥测由静默丢包 `REJECT-DROP` 改为 `REJECT`；移除 `Van-YouTube` 与脚本冲突的 `log_event` `reject-img`，清理 9 个 App 模块中重复冲突的 URL Rewrite / Map Local。
 
-1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
-2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版→ 同上做最小回归抽查。
-3. 全停：停用全部模块 → 网络退回仅场景主配置；分流、Tailscale、EasyTier、NAS 访问均不受影响；定位清楚后再恢复。
+---
 
-### 后续维护流程
+## 七、同步构建与自动化测试
 
-上游变化 → 固定上游 Commit SHA → 生成差异 → 授权核查 → 安全审计 → Shadowrocket 适配 → 去重与冲突检测 → 性能及回归测试 → 生成候选 PR → 人工审核 → 真机验收 → 发布正式版本。只允许自动检测更新，**禁止自动部署未经审核的上游资源**、禁止自动合并、禁止自动发布。GitHub Actions 须最小权限、固定 Action SHA、不向不可信代码提供 Secret。
+修改 `Van-Base.sgmodule`、`modules/apps/Van-App-*.sgmodule` 或 `Van-YouTube.sgmodule` 后必须重新汇总并跑完全套校验：
 
-## 已知外部依赖
+```sh
+# 1. 重建并校验三形态零漂移与 MITM 互不相交
+python3 -B tools/build_modules.py --build
+python3 -B tools/build_modules.py --check
 
-- （已删除）Map Local 里曾有 1 条引用第三方文件：滴滴小桔充电页面的替换 JS，`https://kelee.one/Resource/JavaScript/XiaojukejiCharge/XiaojukejiCharge_remove_ads.js`。第四阶段已删除该条（kelee.one 对外网 curl 返回 Cloudflare 拦截页，无法托管进自己仓库，留原地址违反任务书 §10.1）；删除只影响滴滴充电页那一个页面，不影响其它。
+# 2. 模块与脚本回归（BigInt 79/79 · jq 64/64 · iPhone 反馈 96/96 · 三场景联合矩阵 72/72）
+node Audit/verify-scripts-bigint.js
+python3 -B Audit/verify-jq.py
+python3 -B Audit/verify-iphone-feedback.py
+python3 -B Audit/verify-feedback-model.py
+python3 -B Audit/verify-joint-matrix.py --modules-dir . --scenes-dir <scene-configs-dir>
 
-## 诚实说明
+# 3. 场景分支校验（在 codex/scene-configs 下运行）
+python3 -B Audit/verify-scene-configs.py
+python3 -B Audit/verify-scene-mutations.py
+```
 
-- YouTube 的 `youtube.response.js` 是压缩过的 bundle（132 KB，3 行），**原样拿来用、没逐行审过**。它来自已 fork 的 Maasea/sgmodule，版本是上游 2026/7/19 的 Build。
-- [Rule] / [URL Rewrite] 的 3,600 多条规则来自 yfamilys 的 adlite + adultramax，是按域名/URL 拦截的静态规则，本身不执行代码，风险低；但 MITM 范围因此比较大（875 个 host），都是广告/统计类域名。
-- adultramax 的 [Header Rewrite] 只收了 1 条（小餐科技 banner/popup 置空）；另 1 条是 Bilibili grpc 状态微调、与去广告无关，没收。
+---
 
-## 上游同步规矩
+## 八、故障排查、回滚与维护规矩
 
-**合上游更新前先 diff 再合，绝不直接覆盖。**
-
-- 本模块的源头：adlite / adultramax（yfamilys）、VanXQ/surge（抖音）、VanXQ/sgmodule（油管）、VanXQ/ukix（淘宝/京东/拼多多/小红书/美团/闲鱼）、iab0x00/ProxyRules（滴滴）、LOWERTOP/Shadowrocket-First（携程、向晚小红书）、zmqcherish/proxy-script（微博）。
-- 更新流程：拉新版源文件 → diff 看改了什么 → 只合入广告相关的改动 → 重新跑本地构建脚本核对 MITM 与脚本 → 再推仓库。
-- 来路不明的改动不合；银行/支付类域名永远不进 MITM。
-
-## v1 没收的（留给 v1.1 决定）
-
-- 拼多多 7 条 jq、Reukix 小红书 4 条 jq、抖音 3 条 URL-REGEX、油管 2 条 QUIC 规则 + 5 条 URL Rewrite、闲鱼 7 条 Map Local、美团 5 条 Map Local、淘宝/京东/拼多多/小红书（Reukix 版）的 [Rule] + [Map Local]、向晚小红书的 [Rule] 9 条 + [URL Rewrite] 11 条、滴滴 [Rule] 4 条 + [URL Rewrite] 9 条、携程 [Rule] 3 条。
-- 酷我会员解锁、百度云倍速：不是去广告，不收。
-- master-zen 的 `douyin-ad.js`：只作备选，v1 不放。
+- **CA 证书要求**：所有 HTTPS MITM 依赖设备已安装并信任 Shadowrocket CA 证书（iOS：设置 → 通用 → 关于本机 → 证书信任设置）。支付、银行、金融与微信安全等 76+ 域名严格排除在 MITM 外。
+- **单 App 排障**：使用形态三时，哪个 App 出现异常或发烫，直接在 Shadowrocket 模块页关闭该 App 对应开关即可秒级隔离，不影响其他应用、NAS 或 AI 分流。
+- **全停回退**：停用全部去广告模块后网络立刻退回纯场景主配置，Tailscale、EasyTier、NAS 与 AI 分流均不受影响。
+- **诚实说明**：`youtube.response.js`（132 KB）与 `weatherkit` bundle 为上游编译产物，已固定版本托管于本仓库（且已清除外部 Worker 重定向与外链依赖）。
+- **上游同步规矩**：合入上游更新前必须先 diff、固定 Commit SHA、核验授权与安全边界、跑完全部本地回归并通过候选 PR 人工审核，严禁自动覆盖或将银行/支付域名加入 MITM。
