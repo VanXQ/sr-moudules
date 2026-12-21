@@ -33,9 +33,21 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 | `Van-Base.sgmodule` | 通用广告域名、HTTPDNS 和平台过滤 |
 | `Van-AppCleanup.sgmodule` | 应用专项规则、响应改写与脚本 |
 | `Van-YouTube.sgmodule` | YouTube 规则与脚本 |
-| `Van-ADBlock.sgmodule` | 三个拆分模块的合集 |
-| `scripts/` | 以实际启用模块的 `script-path` 为准 |
+| `Van-ADBlock.sgmodule` | 三个拆分模块的合集（与三件套二选一） |
+| `Van-Enhance.sgmodule` | 可选增强：外链去追踪直跳、微信拦截页手动直开卡片（保留原提示页；关闭模块即恢复） |
+| `Van-MapKit.sgmodule` | 苹果地图增强（QUIC 回退优先于 PROXY；出境如需随当地网络可手动停用本模块） |
+| `Van-WeatherKit.sgmodule` | 苹果天气增强（支持 `ids=` 位于查询首位或后续位置） |
+| `modules/` | 5 个备用模块（3 个 B 站、2 个 DualSubs），默认停用 |
+| `scripts/` | 本地托管脚本，以实际启用模块的 `script-path` 为准 |
 | `README.md` | 本文件 |
+
+## 2026-12-21 联合审计与加固
+
+- **安全浏览恢复（A01 / D1）**：移除对 Google（`safebrowsing.googleapis.com`）、Apple（`safebrowsing.apple`、`safebrowsing.g.applimg.com`）与腾讯安全浏览（`safebrowsing.urlsec.qq.com`）的默认拒绝，回归场景路由。
+- **7 个 JSON 脚本长整数保真（A02）**：`douyin-adblock.js`、`jd.js`、`taobao.js`、`pinduoduo.js`、`weibo_launch.js`、`weibo_main.js`、`xiaohongshu.js` 全部加入词法级超安全整数保护与无广告原样透传（修复微博无广告强改写与拼多多无推广插样式问题）。
+- **业务误伤与容错加固（A03 / A04 / D4）**：收窄美团 `openscreen` / `appstatus` 参数边界并移除重叠 `openscreen` 兜底；滴滴 5 条 jq 全部包裹类型检查与 `try ... catch $original` 并保留安全中心/钱包余额；撤下闲鱼 `trade.full.info` 3 组件白名单；移除 Adobe 5 条授权/激活域名及 `apd-pcdnwxlogin.teg.tencent-cloud.net`、`qiyukf.com`、`yunxinfw.com` 误拦。
+- **路由边界与增强修正（A05 / A10 / D2 / D3）**：MapKit 三条 `QUIC` 规则移至 `PROXY` 之前；清理 Base 残留的 4 条不明出口规则（`bsbsb.top`、`app.tubemaxapp.com`、`8.210.3.170/32`、`47.75.72.47/32`）；WeatherKit 兼容 `ids=` 位于首位与后续位置。
+- **自动化验证**：新增 48 组三场景×模块联合矩阵（`Audit/verify-joint-matrix.py`）、7 脚本长整数无损测试（`Audit/verify-scripts-bigint.js`）、jq 回归测试（`Audit/verify-jq.py`）及前置直连遮蔽模型校验（`Audit/verify-feedback-model.py`）。
 
 ## 覆盖表（v1）
 

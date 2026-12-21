@@ -23,7 +23,6 @@ DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT
 DOMAIN-SUFFIX,zemanta.com,REJECT
 DOMAIN-SUFFIX,zedo.com,REJECT
 DOMAIN-SUFFIX,zconfig.alibabausercontent.com,REJECT
-DOMAIN-SUFFIX,yunxinfw.com,REJECT
 DOMAIN-SUFFIX,ysm.yahoo.com,REJECT
 DOMAIN-SUFFIX,yoyi.tv,REJECT
 DOMAIN-SUFFIX,yoyi.com.cn,REJECT
@@ -239,7 +238,6 @@ DOMAIN-SUFFIX,qttunion.com,REJECT
 DOMAIN-SUFFIX,qtmojo.com,REJECT
 DOMAIN-SUFFIX,qtmojo.cn,REJECT
 DOMAIN-SUFFIX,qmlog.cn,REJECT
-DOMAIN-SUFFIX,qiyukf.com,REJECT
 DOMAIN-SUFFIX,qianclick.baidu.com,REJECT
 DOMAIN-SUFFIX,qhl.bealge.sogou.com,REJECT
 DOMAIN-SUFFIX,pvtest.zol.com.cn,REJECT
@@ -381,8 +379,6 @@ DOMAIN-SUFFIX,locdrop.query.yahoo.com,REJECT
 DOMAIN-SUFFIX,localytics.com,REJECT
 DOMAIN-SUFFIX,lobmuc.cn,REJECT
 DOMAIN-SUFFIX,loading.baofeng5.baofeng.net,REJECT
-DOMAIN-SUFFIX,lmlicenses.wip4.adobe.com,REJECT
-DOMAIN-SUFFIX,lm.licenses.adobe.com,REJECT
 DOMAIN-SUFFIX,liveupdate.mac.sandai.net,REJECT
 DOMAIN-SUFFIX,listlog.baofeng.net,REJECT
 DOMAIN-SUFFIX,leadboltmobile.net,REJECT
@@ -872,9 +868,6 @@ DOMAIN-SUFFIX,ad-stir.com,REJECT
 DOMAIN-SUFFIX,ad-delivery.net,REJECT
 DOMAIN-SUFFIX,ad-analysis.pconline.com.cn,REJECT
 DOMAIN-SUFFIX,activeqq.3g.qq.com,REJECT
-DOMAIN-SUFFIX,activate.adobe.com,REJECT
-DOMAIN-SUFFIX,activate-sjc0.adobe.com,REJECT
-DOMAIN-SUFFIX,activate-sea.adobe.com,REJECT
 DOMAIN-SUFFIX,ac3.msn.com,REJECT
 DOMAIN-SUFFIX,ac2.msn.com,REJECT
 DOMAIN-SUFFIX,a47b.com,REJECT
@@ -939,7 +932,6 @@ DOMAIN,ta.tuhu.cn,REJECT
 DOMAIN,switch.cup.com.cn,REJECT
 DOMAIN,stat.y.qq.com,REJECT
 DOMAIN,securemetrics.apple.com,REJECT
-DOMAIN,safebrowsing.urlsec.qq.com,REJECT
 DOMAIN,rttrack.ddxq.mobi,REJECT
 DOMAIN,rpt.hpplay.cn,REJECT
 DOMAIN,richmanrules.jxedt.com,REJECT
@@ -992,7 +984,6 @@ DOMAIN,apple.comscoreresearch.com,REJECT
 DOMAIN,apis.alenable.com,REJECT
 DOMAIN,api.iegadp.qq.com,REJECT
 DOMAIN,api-adservices.apple.com,REJECT
-DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
 DOMAIN,analytics.tuhu.com,REJECT
 DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
@@ -1021,7 +1012,6 @@ DOMAIN,aaid.uyunad.com,REJECT
 DOMAIN,a-remad.qm989.com,REJECT
 DOMAIN,39d83s.com,REJECT
 IP-CIDR,203.107.1.1/24,REJECT,no-resolve
-DOMAIN,bsbsb.top,PROXY
 DOMAIN,abyss.cyapi.cn,REJECT
 DOMAIN,ad.cyapi.cn,REJECT
 AND,((DEST-PORT,18000),(PROTOCOL,STUN)),REJECT
@@ -1087,8 +1077,6 @@ DOMAIN,adlaunch.qtfm.cn,REJECT
 DOMAIN,cdn-ad.wtzw.com,REJECT
 DOMAIN,render-web.11222.cn,REJECT
 DOMAIN,adx-api.zdmimg.com,REJECT
-IP-CIDR,8.210.3.170/32,DIRECT,no-resolve
-IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 IP-CIDR,47.56.131.76/32,REJECT,no-resolve
 IP-CIDR,47.97.215.55/32,REJECT,no-resolve
 IP-CIDR,47.99.42.29/32,REJECT,no-resolve
@@ -1097,7 +1085,6 @@ IP-CIDR,120.27.235.201/32,REJECT,no-resolve
 IP-CIDR,121.196.197.147/32,REJECT,no-resolve
 DOMAIN,ymg-api.terabox.com,REJECT
 IP-CIDR,180.76.76.200/32,REJECT,no-resolve
-DOMAIN,app.tubemaxapp.com,PROXY
 DOMAIN-SUFFIX,wxs.qq.com,REJECT
 DOMAIN,wxsmsdy.video.qq.com,REJECT
 DOMAIN,ad.maoyan.com,REJECT

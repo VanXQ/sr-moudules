@@ -18,10 +18,6 @@ args = cli.parse_args()
 unknown = Counter()
 locations = defaultdict(list)
 exits = set("""DOMAIN,ad.12306.cn,DIRECT
-DOMAIN,bsbsb.top,PROXY
-IP-CIDR,8.210.3.170/32,DIRECT,no-resolve
-IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
-DOMAIN,app.tubemaxapp.com,PROXY
 DOMAIN-SUFFIX,uve.weibo.com,DIRECT
 DOMAIN,dorangesource.alicdn.com,DIRECT""".splitlines())
 
@@ -183,8 +179,14 @@ def evaluate(scene, names, switches):
         probe("AI",host,policy,mitm=False)
     for host,port,policy in [("imap.gmail.com",993,"AI-Google"),("smtp.gmail.com",587,"Mail-SMTP")]:
         probe("Mail",host,"DIRECT" if abroad else policy,port=port,mitm=False)
-    for host in ("safebrowsing.googleapis.com","proxy.safebrowsing.apple","safebrowsing.g.applimg.com"):
+    for host in ("safebrowsing.googleapis.com","proxy.safebrowsing.apple","safebrowsing.g.applimg.com","safebrowsing.urlsec.qq.com"):
         probe("A01",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
+    for host in ("bsbsb.top","app.tubemaxapp.com"):
+        probe("D3",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
+    for ip_addr in ("8.210.3.170","47.75.72.47"):
+        probe("D3","",hits(scene,"","TCP",443,ip_addr)[0][0],ip=ip_addr,mitm=False)
+    for host in ("activate.adobe.com","lm.licenses.adobe.com","apd-pcdnwxlogin.teg.tencent-cloud.net","qiyukf.com","yunxinfw.com"):
+        probe("D4",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
     probe("ads","adimg.uve.weibo.com/splash.jpg","REJECT")
     for host in ("open.weixin.qq.com","pay.weixin.qq.com","mpay.meituan.com/resource/index.html",
                  "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule"):
