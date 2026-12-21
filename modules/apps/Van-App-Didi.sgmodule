@@ -13,7 +13,7 @@ DOMAIN-SUFFIX,omgup1.xiaojukeji.com,REJECT
 DOMAIN-SUFFIX,static.diditaxi.com.cn,REJECT
 
 [URL Rewrite]
-^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget - reject-200
+^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget - reject-dict
 ^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) - reject-200
 ^https?:\/\/capis.*didapinche\.com\/ad\/cx\/startup - reject-200
 ^https?:\/\/pt-starimg\.didistatic\.com\/static\/starimg\/node\/.*.(jpg|png|gif) - reject-200
@@ -30,18 +30,15 @@ http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/ota\/na\/yuantu\/infoList '
 http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout '(. as $original | try (if (.data.order_components | type == "array") then .data.order_components |= map(select(.name != "passenger_common_casper")) else . end) catch $original)'
 
 [Map Local]
-(?i)^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/pSFCHomePage\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/htwkop-st\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=cms\.htw\.delivery\.batch data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/freight\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=freight\.d\.core\.multiDisplayV\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=cms\.htw\.delivery data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=hm\.fa\.combineHomepageInfo data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=hm\.fa\.mallRecommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?(?:[^#?&]+&)*ns=daijia-front&name= data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/energy\.xiaojukeji\.com\/energy\/hummer\/api\/resource\/display($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/energy\.xiaojukeji\.com\/lego\/api\/orderSprint\/stair\/info($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/energy\.xiaojukeji\.com\/station-api\/search\/preWords$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% api.udache.com, as.xiaojukeji.com, capis*.didapinche.com, capis.didapinche.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, energy.xiaojukeji.com, freight.xiaojukeji.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, omgup*.xiaojukeji.com, poi.map.xiaojukeji.com, res.xiaojukeji.com, www.didapinche.com
+hostname = %APPEND% api.udache.com, as.xiaojukeji.com, capis*.didapinche.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, energy.xiaojukeji.com, freight.xiaojukeji.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, omgup*.xiaojukeji.com, poi.map.xiaojukeji.com, res.xiaojukeji.com, www.didapinche.com
