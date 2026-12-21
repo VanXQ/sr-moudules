@@ -1455,7 +1455,7 @@ DOMAIN-SUFFIX,mnqlog.ldmnq.com,REJECT
 DOMAIN-SUFFIX,mobilelog.upqzfile.com,REJECT
 DOMAIN-SUFFIX,monitor-uu.play.aiseet.atianqi.com,REJECT
 DOMAIN-SUFFIX,monitor.adxsenmeng.com,REJECT
-DOMAIN-SUFFIX,mores.toponad.com,REJECT
+DOMAIN-SUFFIX,toponad.com,REJECT
 DOMAIN-SUFFIX,mpcfg.fancydsp.com,REJECT
 DOMAIN-SUFFIX,msdk.voiceads.cn,REJECT
 DOMAIN-SUFFIX,mssdk.volces.com,REJECT
@@ -1497,6 +1497,14 @@ DOMAIN-SUFFIX,sensors-log.dongqiudi.com,REJECT
 DOMAIN-SUFFIX,shihuo-new.log.shihuocdn.cn,REJECT
 DOMAIN-SUFFIX,shihuo.log.shihuocdn.cn,REJECT
 DOMAIN-SUFFIX,sigmob.com,REJECT
+DOMAIN-SUFFIX,tobid.cn,REJECT
+DOMAIN-SUFFIX,csjplatform.com,REJECT
+DOMAIN-SUFFIX,e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,adukwai.com,REJECT
+DOMAIN-SUFFIX,bayescom.cn,REJECT
+DOMAIN-SUFFIX,klevin.qq.com,REJECT
+DOMAIN,janapi.jd.com,REJECT
+DOMAIN,adx.jd.com,REJECT
 DOMAIN-SUFFIX,sl.hpplay.cn,REJECT
 DOMAIN-SUFFIX,smartad.10010.com,REJECT
 DOMAIN-SUFFIX,sms.ads.oppomobile.com,REJECT
