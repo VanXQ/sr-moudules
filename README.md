@@ -2,11 +2,11 @@
 
 自用去广告合集。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
 
-第八阶段（2026-12-10）起拆为 3 个模块（合集保留为兼容件，见下）。启用顺序：**Base → AppCleanup → YouTube**。
+三档场景共用一套去广告模块。**合集与拆分版二选一**，拆分版按 Base → AppCleanup → YouTube 启用。
 
 ## 安装
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（dev 分支，第十一阶段最新版）：
+Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（模块来源为 `dev/v2-rebuild`）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
@@ -14,28 +14,27 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanu
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-合集（推荐直接装这一条，3,910 行）：
+合集（单条订阅）：
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
 ```
 
-### 当前使用形态（2026-12-14，第十一阶段）
+### 订阅来源
 
-- **目前只用合集**：dev 分支第十一阶段版（3,910 行；已合入 iPhone 真机美团/开屏反馈修复、27 条多源交叉验证广告/HTTPDNS 规则、95/95 fail-open 加固、拼多多线性优化、script-path 分支对齐）；拆分三模块与合集完全等价，二选一，**不要同时启用**（规则与脚本会跑两遍）。
-- 想试拆分形态时：先停用/删除合集，再按 Base → AppCleanup → YouTube 的顺序依次添加。
+场景文件来自 `codex/scene-configs`，模块和所引用的脚本来自 `dev/v2-rebuild`。场景分支从早期提交 `fe4a1292` 分出，继承的旧模块引用 `main` 脚本。更新场景时请保留模块订阅来源。
 
-仓库必须是**公开**的，否则 Shadowrocket 拉不到 raw 链接。main 分支仍是 2026-12-09 发布的均衡版（3,873 行），未含第八至十一阶段优化。
+从合集切换到拆分版时，先停用合集，再按上面的顺序启用三个模块。切回合集前先停用三个拆分模块。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| `Van-Base.sgmodule` | 基础模块（3,073 行，约 176 KB）：通用广告域名/HTTPDNS/平台过滤 + 开屏/通用 URL Rewrite + [Header Rewrite] 1 条 + Map Local 5 条 + MITM 749 |
-| `Van-AppCleanup.sgmodule` | App 净化模块（818 行，约 75 KB）：10 个 App 的专项净化（Script 21、Body Rewrite 50、Map Local 106）+ MITM 122 |
-| `Van-YouTube.sgmodule` | YouTube 模块（47 行，约 3 KB）：油管 24 条 Rule + 3 条 URL Rewrite + 3 条 Script + MITM 2 |
-| `Van-ADBlock.sgmodule` | 合并模块（3,910 行，约 253 KB）：三模块的并集，推荐单条订阅 |
-| `scripts/` | 全部 9 个 `.js`（95/95 fail-open 通过），模块里的 script-path 全部指向本分支 `scripts/` |
+| `Van-Base.sgmodule` | 通用广告域名、HTTPDNS 和平台过滤 |
+| `Van-AppCleanup.sgmodule` | 应用专项规则、响应改写与脚本 |
+| `Van-YouTube.sgmodule` | YouTube 规则与脚本 |
+| `Van-ADBlock.sgmodule` | 三个拆分模块的合集 |
+| `scripts/` | 以实际启用模块的 `script-path` 为准 |
 | `README.md` | 本文件 |
 
 ## 覆盖表（v1）
@@ -59,7 +58,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 - YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
 
-携程原模块的「开屏广告 / 弹窗广告 / 瀑布广告」三个开关，第八阶段起不再提供——它们驱动的那条 Body Rewrite jq 是死代码（URL Rewrite 在请求阶段已拦截，jq 永收不到响应），行已删除，开关随之移除。合集 `Van-ADBlock.sgmodule` 的头里还留着这 3 个开关（无引用，仅 UI 显示，无害）。
+携程的开屏、弹窗和瀑布广告开关已随对应的 Body Rewrite 规则移除。当前 dev 合集头只提供 YouTube 参数。
 
 携程原模块还有「追踪埋点 / 携程网关」两个开关，v1 没收——它们驱动的是携程的 [Rule]，v1 没收那段规则，所以开关也一并去掉。
 
@@ -107,7 +106,7 @@ MITM 跟着瘦了 160 个 host：银行/支付/微信安全剔除仍是 76 个�
 | [Body Rewrite] | 57 | 50 | −7（死代码：URL Rewrite 已先行拦截） |
 | MITM host | 1,154 | 875 | −279（`host_used` 改为 token 匹配 + http-only 行不计用量；删 290、增 11） |
 
-拆分形态：3 个模块（Base 3,047 行 / AppCleanup 821 行 / YouTube 47 行），合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
+拆分形态：三个模块，合集保留为兼容件；启用顺序 Base → AppCleanup → YouTube。详见 `Audit/phase8-decoupling.md` 与 `Audit/phase8-dedup.md`。
 
 ## MITM 说明
 
@@ -164,8 +163,8 @@ MITM 生效的前提是在 Shadowrocket 内安装并信任 CA 证书（Shadowroc
 
 ### 版本回滚（三条路径，详见 `Audit/phase9-degradation.md` §7）
 
-1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，4,052 行，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
-2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版（3,887 行）→ 同上做最小回归抽查。
+1. 合集版本回退：停用当前合集 → 从 `dev/v2-rebuild` 历史取上一版合集（commit `1c3b5ee8`，去重前、拆分前）装回 → 确认 MITM 证书仍信任 → 按 `Audit/phase9-device-plan.md` R-01~R-18 做最小回归抽查。注意 `1c3b5ee8` 是临时回退件（含恒电行与未去重冗余），回退后须记录问题现象、待修复后重新升级。
+2. 形态回退（拆分 → 合集）：停用三个拆分模块 → 启用合集新版→ 同上做最小回归抽查。
 3. 全停：停用全部模块 → 网络退回仅场景主配置；分流、Tailscale、EasyTier、NAS 访问均不受影响；定位清楚后再恢复。
 
 ### 后续维护流程
