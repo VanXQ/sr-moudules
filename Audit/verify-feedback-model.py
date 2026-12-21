@@ -1,11 +1,11 @@
 """Regression probes for first route and independent HTTP stages."""
 from pathlib import Path
 from collections import defaultdict
+import runpy
 
 
 source = Path(__file__).with_name("verify-iphone-feedback.py")
-model = {"__file__": str(source)}
-exec(compile(source.read_text().split("raise SystemExit")[0], str(source), "exec"), model)
+model = runpy.run_path(str(source))
 url = "https://example.org/test"
 failed = []
 for policy in ("DIRECT","PROXY","REJECT"):

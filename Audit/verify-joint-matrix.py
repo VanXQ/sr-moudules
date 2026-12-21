@@ -54,6 +54,10 @@ def read(path):
         elif section == "Script":
             groups[re.search("type=(http-request|http-response)",line)[1]].append(line)
             pattern(section, line)
+            source = re.search(r"script-path=([^,\s]+)", line)[1]
+            prefix = "https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/"
+            assert source.startswith(prefix), (path.name, n, "unexpected script source")
+            assert (args.modules_dir/"scripts"/source.removeprefix(prefix)).is_file(), (path.name,n)
         else:
             if section not in stages and section not in ("Host","General","Proxy Group"):
                 unknown[section] += 1
@@ -135,10 +139,15 @@ def evaluate(scene, names, switches):
         decrypt = next((not h.startswith("-") for h in hosts if fnmatchcase(host,h.lstrip("-"))),False)
         matches = {stage:sum((paths(n,url,stage) for n in names),[]) for stage in stages}
         observed = {s:rows[0] for s,rows in matches.items() if rows}
-        snapshot.append((case,first,decrypt,observed))
+        snapshot.append((case,route[0],decrypt,matches))
         ok = (first==policy if policy else not first.startswith("REJECT"))
         ok &= mitm is None or decrypt==mitm
-        if case not in ("observe","map-final"):
+        if case != "observe":
+            # Distinct terminal rewrites are suspect. The MapKit overlap is
+            # checked separately by applying its first rewrite to a fixed point.
+            if len(matches["URL Rewrite"]) > 1 and case != "A05":
+                ok &= len({r.split(maxsplit=1)[1] for r in matches["URL Rewrite"]}) == 1
+            ok &= not (matches["Map Local"] and matches["URL Rewrite"])
             ok &= set(observed)==set(expected)
             for stage, token in expected.items():
                 ok &= token in observed.get(stage,"")
@@ -199,6 +208,7 @@ def evaluate(scene, names, switches):
         final = re.sub(regex,re.sub(r"\$(\d)",r"\\g<\1>",replacement),"https://"+manifest)
         assert final=="https://"+manifest.replace(".cn/",".com/").replace("=CN","=US")
         assert not any(paths(n,final,"URL Rewrite") for n in names)
+    probe("A10","weatherkit.apple.com/api/v1/other?ids=10,2",normal,mitm=weather)
     probe("A10","weatherkit.apple.com","REJECT-NO-DROP" if weather else normal,"QUIC",mitm=weather)
     for value, kind in [("10,2","api"),("-1.1,-2","api"),("abc-123456789","html"),("",None),("1,2x",None),("x-123456789z",None)]:
         for key in ("ids=","x=1&ids=","otherids="):
@@ -210,10 +220,15 @@ def evaluate(scene, names, switches):
     probe("YT","youtubei.googleapis.com","REJECT-NO-DROP","UDP")
     probe("YT","rr1.googlevideo.com","REJECT-NO-DROP","QUIC")
     probe("YT","rr1.googlevideo.com",normal)
+    probe("playback","api5-normal-c-hl.amemv.com/aweme/v1/play/",mitm=False)
+    probe("subscription","raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/test.conf",mitm=False)
     for target in (yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",
                    "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1",
                    "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
-        probe("observe",target)
+        observed = probe("observe",target)
+        if target.startswith(yt):
+            assert {"http-request","http-response"} <= observed.keys(), "log_event script pair"
+            assert "reject-img" in observed.get("URL Rewrite",""), "review D6 termination"
     return snapshot
 
 

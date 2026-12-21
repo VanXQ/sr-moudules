@@ -197,4 +197,5 @@ for hostname in (
 parts = [hosts(modules[m]) for m in ("Base", "AppCleanup", "YouTube")]
 assert set.union(*parts) == all_hosts and sum(map(len, parts)) == len(all_hosts)
 print(f"{total - failed}/{total} URL cases matched expectations; {len(all_hosts)} MITM entries; section equivalence verified")
-raise SystemExit(bool(failed))
+if __name__ == "__main__" or failed:
+    raise SystemExit(bool(failed))

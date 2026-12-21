@@ -33,6 +33,28 @@ for module in ("ADBlock", "AppCleanup"):
     cards = [{"title":"安全中心"}, wallet, {"title":"新入口"}]
     me = next(r for r in didi if "usercenter" in r)
     check("wallet", me, {"data":{"cards":cards+[{"title":"天天领福利"}]}}, {"data":{"cards":cards}})
+    def data(**values):
+        return {"data": values}
+
+    check("wallet promotion", me, data(cards=[dict(wallet, items=wallet["items"]+[{"title":"天天领福利"}])]),
+          data(cards=[wallet]))
+    def core(nav):
+        return data(order_cards={"nav_list_card":{"data":nav}},
+                    disorder_cards={"bottom_nav_list":{"data":[{"id":"home_page"}]}})
+
+    nav = [{"nav_id":"bike"}]
+    check("core", next(r for r in didi if "homepage" in r), core(nav+[{"nav_id":"promo"}]), core(nav))
+    check("scenes", next(r for r in didi if "pGetSceneList" in r),
+          data(scene_list=[{"text":"优惠商城"}], show_data=[{"scene_ids":["scene_coupon_mall","other"]}]),
+          data(scene_list=[], show_data=[{"scene_ids":["other"]}]))
+    def banners(items):
+        return data(disorder_cards={"top_banner_card":{"data":items}})
+
+    check("banners", next(r for r in didi if "infoList" in r),
+          banners([{"T":"yuentu_top_banner"},{"T":"other"}]), banners([{"T":"other"}]))
+    check("layout", next(r for r in didi if "pInTripLayout" in r),
+          data(order_components=[{"name":"passenger_common_casper"},{"name":"route"}]),
+          data(order_components=[{"name":"route"}]))
     bad = {"data":{"cards":[{"tag":"wallet","items":{}}]}}
     check("items", me, bad, bad)
     trade = {"data":{"components":[{"render":s} for s in ("orderStatusVO","addressInfoVO","afterSale","refund","new")]}}
