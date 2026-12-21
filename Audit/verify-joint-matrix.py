@@ -203,14 +203,6 @@ def evaluate(scene, names, switches):
     for host in ("activate.adobe.com","lm.licenses.adobe.com","apd-pcdnwxlogin.teg.tencent-cloud.net","qiyukf.com","yunxinfw.com"):
         probe("D4",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
     probe("ads","adimg.uve.weibo.com/splash.jpg","REJECT")
-    for ad_sdk in ("sdk.tobid.cn","api.csjplatform.com","open.e.kuaishou.com","img.adukwai.com","api.toponad.com","janapi.jd.com"):
-        probe("ads",ad_sdk,"REJECT",mitm=False)
-    probe("baidupan","pan.baidu.com","REJECT-NO-DROP","QUIC",mitm=True)
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/adx?a=1",**{"URL Rewrite":"reject-200"})
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/ad?a=1",**{"URL Rewrite":"reject-200"})
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/admin?a=1",mitm=True)
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/file?method=list",mitm=True)
-    probe("baidupan","issuecdn.baidupcs.com/issue/netdisk/guanggao/splash.jpg",**{"URL Rewrite":"reject-200"})
     for host in ("open.weixin.qq.com","pay.weixin.qq.com","mpay.meituan.com/resource/index.html",
                  "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule"):
         probe("business",host,mitm=False)
@@ -255,12 +247,10 @@ def evaluate(scene, names, switches):
         ("aweme.snssdk.com/aweme/v1/feed/", "douyin-adblock"),
         ("poplayer.template.alibaba.com/a.json", "taobao"),
         ("m.pinduoduo.net/mdkd/package?from_app_scan=1", "pinduoduo"),
-        ("api.pinduoduo.com/api/alexa/homepage/hub?pdduid=1", "pinduoduo"),
         ("bootpreload.uve.weibo.com/v2/ad/preload", "weibo_launch"),
         ("api.weibo.cn/2/statuses/friends/timeline", "weibo_main"),
         ("edith.xiaohongshu.com/api/sns/v6/homefeed", "xiaohongshu"),
         ("api.m.jd.com/client.action?functionId=getSplash", "jd"),
-        ("api.m.jd.com/client.action?functionId=readCustomSurfaceList", "jd"),
     ):
         probe("scripts", target, **{"http-response":"/"+script+".js"})
     for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config", "api.m.jd.com/client.action?functionId=startup",yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",

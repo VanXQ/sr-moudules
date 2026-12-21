@@ -43,7 +43,6 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Goofish.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Ctrip.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Amap.sgmodule
-https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-BaiduNetdisk.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Bilibili.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Misc.sgmodule
 ```
@@ -106,8 +105,6 @@ python3 -B tools/build_modules.py --check
 模块级开关（装好后在模块详情里改）：
 
 - YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
-- 拼多多：`屏蔽多多视频`（默认 `true`，屏蔽底部「多多视频」标签）
-- 京东：`屏蔽逛与短视频`（默认 `true`，屏蔽底部「逛」与短视频标签）
 
 携程的开屏、弹窗和瀑布广告开关已随对应的 Body Rewrite 规则移除。当前 dev 合集头只提供 YouTube 参数。
 

@@ -40,7 +40,6 @@ APP_ORDER = [
     ("Van-App-Goofish.sgmodule", "闲鱼去广告", "闲鱼首页、搜索、社区与圈子推广净化"),
     ("Van-App-Ctrip.sgmodule", "携程去广告", "携程与去哪儿开屏及广告接口净化"),
     ("Van-App-Amap.sgmodule", "高德地图去广告", "高德开屏、搜索热词、推荐气泡与 QUIC 回退"),
-    ("Van-App-BaiduNetdisk.sgmodule", "百度网盘去广告", "百度网盘开屏、推广活动弹窗、广告横幅与统计净化"),
     ("Van-App-Bilibili.sgmodule", "哔哩哔哩基础去广告", "B 站防 P2P/HTTPDNS 与 B 站漫画开屏净化"),
     ("Van-App-Misc.sgmodule", "其它应用开屏去广告", "零散第三方应用 OSS 开屏广告净化"),
 ]
@@ -114,34 +113,6 @@ def load_app_modules() -> list[tuple[Path, str, list[str], dict[str, list[str]],
     return loaded
 
 
-def merge_arguments(header_lists: list[list[str]]) -> list[str]:
-    arg_pairs: list[str] = []
-    seen_keys: set[str] = set()
-    descs: list[str] = []
-    for headers in header_lists:
-        for h in headers:
-            if h.startswith("#!arguments="):
-                for item in h.split("=", 1)[1].split(","):
-                    item = item.strip()
-                    if not item:
-                        continue
-                    key = item.split(":", 1)[0].strip()
-                    if key in seen_keys:
-                        raise AssertionError(f"Duplicate #!arguments key: {key!r}")
-                    seen_keys.add(key)
-                    arg_pairs.append(item)
-            elif h.startswith("#!arguments-desc="):
-                desc = h.split("=", 1)[1].strip()
-                if desc:
-                    descs.append(desc)
-    out: list[str] = []
-    if arg_pairs:
-        out.append("#!arguments=" + ",".join(arg_pairs))
-    if descs:
-        out.append("#!arguments-desc=" + "\\n".join(descs))
-    return out
-
-
 def assemble() -> tuple[str, str]:
     base_h, base_s, base_m = parse_module(ROOT / "Van-Base.sgmodule")
     yt_h, yt_s, yt_m = parse_module(ROOT / "Van-YouTube.sgmodule")
@@ -163,14 +134,12 @@ def assemble() -> tuple[str, str]:
         seen_mitm[h] = "Van-YouTube.sgmodule"
 
     # Assemble Van-AppCleanup.sgmodule from modules/apps/*
-    app_arg_headers = merge_arguments([h for _, _, h, _, _ in apps])
     cleanup_headers = [
         "#!name=应用净化",
         "#!desc=主流应用开屏与信息流广告净化（由 modules/apps/ 自动汇总生成）",
         "#!author=VanXQ",
         "#!homepage=https://github.com/VanXQ/sr-moudules",
         "#!category=去广告",
-        *app_arg_headers,
     ]
     cleanup_secs: dict[str, list[str]] = {s: [] for s in SECTIONS}
     cleanup_mitm: list[str] = []
@@ -187,14 +156,14 @@ def assemble() -> tuple[str, str]:
     cleanup_text = render_module(cleanup_headers, cleanup_secs, cleanup_mitm)
 
     # Assemble Van-ADBlock.sgmodule from Base + AppCleanup + YouTube
-    all_arg_headers = merge_arguments([yt_h, *(h for _, _, h, _, _ in apps)])
+    yt_args = [h for h in yt_h if h.startswith("#!arguments")]
     adblock_headers = [
         "#!name=全局去广告",
         "#!desc=纯域名广告拦截底座与各应用、YouTube 精简净化（由拆分模块自动汇总生成）",
         "#!author=VanXQ",
         "#!homepage=https://github.com/VanXQ/sr-moudules",
         "#!category=去广告",
-        *all_arg_headers,
+        *yt_args,
     ]
     adblock_secs: dict[str, list[str]] = {s: [] for s in SECTIONS}
     for sec in SECTIONS:
@@ -248,10 +217,10 @@ def main() -> int:
         (ROOT / "Van-AppCleanup.sgmodule").write_text(cleanup_text, encoding="utf-8")
         (ROOT / "Van-ADBlock.sgmodule").write_text(adblock_text, encoding="utf-8")
         verify_consistency(cleanup_text, adblock_text)
-        print(f"BUILD OK: Van-AppCleanup.sgmodule & Van-ADBlock.sgmodule synchronized from {len(APP_ORDER)} app modules + Base + YouTube")
+        print("BUILD OK: Van-AppCleanup.sgmodule & Van-ADBlock.sgmodule synchronized from 13 app modules + Base + YouTube")
         return 0
     verify_consistency(cleanup_text, adblock_text)
-    print(f"CHECK OK: {len(APP_ORDER)} app modules, Van-AppCleanup, and Van-ADBlock are 100% synchronized (zero drift, disjoint MITM)")
+    print("CHECK OK: 13 app modules, Van-AppCleanup, and Van-ADBlock are 100% synchronized (zero drift, disjoint MITM)")
     return 0
 
 

@@ -50,30 +50,6 @@ const lossless = (() => {
     "bottomXview", "float", "photoCeiling", "ruleFloat", "searchIcon",
     "topRotate", "tabBarAtmosphere",
   ]);
-  const videoTabLabels = new Set(["逛", "视频", "短视频"]);
-  const videoTabKeys = new Set(["find", "video"]);
-  function readBoolArg(name, fallback = true) {
-    const raw = typeof $argument === "string" ? $argument.trim() : "";
-    if (!raw) return fallback;
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && Object.prototype.hasOwnProperty.call(parsed, name)) {
-        const val = parsed[name];
-        if (val === false || val === 0) return false;
-        if (val === true || val === 1) return true;
-        const s = String(val).trim().toLowerCase();
-        if (s === "false" || s === "0" || s === "off") return false;
-        if (s === "true" || s === "1" || s === "on") return true;
-      }
-    } catch (_) {}
-    const m = new RegExp(`(?:^|[&,])${name}=([^&,]*)`, "i").exec(raw);
-    if (!m) return fallback;
-    const v = m[1].trim().toLowerCase();
-    if (v === "false" || v === "0" || v === "off") return false;
-    if (v === "true" || v === "1" || v === "on") return true;
-    return fallback;
-  }
-  const blockVideo = readBoolArg("blockVideo", true);
   let functionId = "";
   try {
     const functionMatch = /[?&]functionId=([^&#]*)/i.exec(request.url);
@@ -202,33 +178,6 @@ const lossless = (() => {
     if (functionId === "getTabHomeInfo" && isObject(payload.result)) {
       changed = remove(payload.result, "iconInfo") || changed;
       changed = remove(payload.result, "roofTop") || changed;
-    }
-    if (blockVideo) {
-      const navAll = payload.nodeMap?.normal?.navigationAll;
-      if (Array.isArray(navAll)) {
-        const kept = navAll.filter((item) => {
-          if (!isObject(item)) return true;
-          const label = String(item.cutLabelName ?? item.labelName ?? item.lableName ?? "").trim();
-          const key = String(item.functionId ?? item.tabKey ?? "").trim().toLowerCase();
-          return !videoTabLabels.has(label) && !videoTabKeys.has(key);
-        });
-        if (kept.length !== navAll.length) {
-          payload.nodeMap.normal.navigationAll = kept;
-          changed = true;
-        }
-      }
-      if (Array.isArray(payload.navigationconfig)) {
-        const kept = payload.navigationconfig.filter((item) => {
-          if (!isObject(item)) return true;
-          const label = String(item.lableName ?? item.labelName ?? "").trim();
-          const key = String(item.functionId ?? "").trim().toLowerCase();
-          return !videoTabLabels.has(label) && !videoTabKeys.has(key);
-        });
-        if (kept.length !== payload.navigationconfig.length) {
-          payload.navigationconfig = kept;
-          changed = true;
-        }
-      }
     }
     const monitors = [
       [payload.JDMessage?.socketmonitor, "isSocketEstablishedAhead"],

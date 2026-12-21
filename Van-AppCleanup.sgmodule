@@ -3,8 +3,6 @@
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告
-#!arguments=屏蔽逛与短视频:true,屏蔽多多视频:true
-#!arguments-desc=京东：屏蔽底部导航栏「逛」与短视频标签（修改后请划掉 App 后台冷启动生效）。\n拼多多：屏蔽底部导航栏「多多视频」标签（修改后请划掉 App 后台冷启动生效）。
 
 [Rule]
 # ---- 抖音去广告 ----
@@ -394,9 +392,6 @@ DOMAIN-SUFFIX,adiu.amap.com,REJECT
 DOMAIN,logs.amap.com,REJECT
 DOMAIN,dualstack-logs.amap.com,REJECT
 AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT-NO-DROP
-# ---- 百度网盘去广告 ----
-AND,((PROTOCOL,QUIC),(DOMAIN,pan.baidu.com)),REJECT-NO-DROP
-DOMAIN,fc-video.cdn.bcebos.com,REJECT
 # ---- 哔哩哔哩基础去广告 ----
 AND,((DOMAIN-SUFFIX,chat.bilibili.com),(OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,tracker),(DOMAIN-KEYWORD,p2p)))),REJECT
 DOMAIN,httpdns.bilivideo.com,REJECT
@@ -612,17 +607,6 @@ DOMAIN,httpdns.bilivideo.com,REJECT
 ^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/json\/tripAds - reject-200
 ^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/[0-9]+\/json\/getAdsList(?:\?[^#]*)?$ - reject-200
 ^https?://m\.ctrip\.com/restapi/[\w/]+tripAds - reject
-# ---- 百度网盘去广告 ----
-^https?:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adx(?:[/?#]|$) - reject-200
-^https?:\/\/pan\.baidu\.com\/rest\/2\.0\/pcs\/ad(?:[/?#]|$) - reject-200
-^https?:\/\/pan\.baidu\.com\/act\/v\d\/(?:bchannel|welfare)\/list(?:[/?#]|$) - reject-dict
-^https?:\/\/pan\.baidu\.com\/act\/api\/activityentry(?:[/?#]|$) - reject-dict
-^https?:\/\/pan\.baidu\.com\/api\/useractivity\/activity(?:[/?#]|$) - reject-dict
-^https?:\/\/pan\.baidu\.com\/component\/view\/(?:1510|1130)\?vip - reject-dict
-^https?:\/\/ndstatic\.cdn\.bcebos\.com\/activity\/welfare\/(?:index\.html|js\/[^?#]+\.js) - reject-200
-^https?:\/\/staticsns\.cdn\.bcebos\.com\/amis\/[^?#]+\/banner\.png - reject-img
-^https?:\/\/issuecdn\.baidupcs\.com\/issue\/netdisk\/guanggao\/ - reject-200
-^https?:\/\/update\.pan\.baidu\.com\/statistics(?:[/?#]|$) - reject-200
 # ---- 哔哩哔哩基础去广告 ----
 ^https?:\/\/manga\.bilibili\.com\/twirp\/user\.v\d\.SeasonV\d\/GetSeasonInfo - reject-dict
 ^https?:\/\/manga\.bilibili\.com\/twirp\/user\.v\d\.Read\/ActInfo - reject-200
@@ -716,9 +700,8 @@ http-response-jq (?i)^https:\/\/g-acs\.m\.goofish\.com(?::443)?\/gw\/mtop\.taoba
 移除淘宝开屏广告 = type=http-response, pattern=(?i)^https:\/\/guide-acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/taobao.js, requires-body=true,max-size=2097152,timeout=5
 移除淘宝开屏广告 2 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com(?::443)?\/[\w-]+\.json(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/taobao.js, requires-body=true,max-size=2097152,timeout=5
 # ---- 京东去广告 ----
-jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$), script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/jd.js, requires-body=true, max-size=2097152,timeout=5, argument="blockVideo={{{屏蔽逛与短视频}}}"
+jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$), script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/jd.js, requires-body=true, max-size=2097152,timeout=5
 # ---- 拼多多去广告 ----
-移除底部多多视频标签 = type=http-response, pattern=(?i)^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/pinduoduo.js, requires-body=true, max-size=2097152, timeout=5, argument="blockVideo={{{屏蔽多多视频}}}"
 移除扫码取件页面商品推荐及弹窗 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/pinduoduo.js, requires-body=true,max-size=2097152,timeout=5
 
 [Map Local]
@@ -847,4 +830,4 @@ jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?
 (?i)^https:\/\/m5\.amap\.com\/ws\/message\/notice\/list data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, amdc.m.taobao.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.cn, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, card.weibo.com, catdot.dianping.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, issuecdn.baidupcs.com, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, m5.amap.com, mall.meituan.com, manga.bilibili.com, mapi.dianping.com, mapi.weibo.com, nbcps-mtop.cainiao.com, ndstatic.cdn.bcebos.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, p.meituan.com, pan.baidu.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, so.xiaohongshu.com, staticsns.cdn.bcebos.com, tqt.weibo.cn, update.pan.baidu.com, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
+hostname = %APPEND% acs-m.freshippo.com, acs.m.goofish.com, acs.m.taobao.com, acs4miniapp-inner.m.taobao.com, ad.cj.sina.cn, amdc.m.taobao.com, api.m.jd.com, api.pinduoduo.com, api.smart.jd.com, api.udache.com, api.weibo.cn, as.xiaojukeji.com, aweme.snssdk.com, bdsp-x.jd.com, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, capis*.didapinche.com, capis.didapinche.com, card.weibo.com, catdot.dianping.com, cdb.meituan.com, ci.rnote.com, ci.xiaohongshu.com, cn-acs.m.cainiao.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, ddplus.meituan.net, dudian-oss.oss-cn-shenzhen.aliyuncs.com, e2e-mtop.cainiao.com, edith.rnote.com, edith.xiaohongshu.com, energy.xiaojukeji.com, flowplus.meituan.net, freight.xiaojukeji.com, g-acs.m.goofish.com, guide-acs.m.taobao.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, jdread-api.jd.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, longquan-mtop.cainiao.com, lop-proxy.jd.com, m.ctrip.com, m.pinduoduo.net, m5.amap.com, mall.meituan.com, manga.bilibili.com, mapi.dianping.com, mapi.weibo.com, nbcps-mtop.cainiao.com, netflow-mtop.cainiao.com, new.vip.weibo.cn, omgup*.xiaojukeji.com, p.meituan.com, peisongapi.meituan.com, poi.map.xiaojukeji.com, poplayer.template.alibaba.com, rec.xiaohongshu.com, referee.xiaohongshu.com, res.xiaojukeji.com, rms.meituan.com, router-app-api.jdcloud.com, s3plus.meituan.net, sdkapp.uve.weibo.com, search.xiaohongshu.com, so.xiaohongshu.com, tqt.weibo.cn, wanciwangdata.oss-cn-beijing.aliyuncs.com, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn, wmapi.meituan.com, www.didapinche.com, www.dpfile.com, www.meituan.com, www.rnote.com, www.xiaohongshu.com, xhtz.oss-cn-guangzhou.aliyuncs.com
