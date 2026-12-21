@@ -1,0 +1,20 @@
+#!name=哔哩哔哩基础去广告
+#!desc=B 站防 P2P/HTTPDNS 与 B 站漫画开屏净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+AND,((DOMAIN-SUFFIX,chat.bilibili.com),(OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,tracker),(DOMAIN-KEYWORD,p2p)))),REJECT
+DOMAIN,httpdns.bilivideo.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/manga\.bilibili\.com\/twirp\/user\.v\d\.SeasonV\d\/GetSeasonInfo - reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/user\.v\d\.Read\/ActInfo - reject-200
+^https?:\/\/manga\.bilibili\.com\/twirp\/novel\.v\d\.Novel\/MoreRecommend - reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Shop\/GetShopItems - reject-dict
+^https?:\/\/manga\.bilibili\.com\/twirp\/comic\.v\d\.Comic\/(?>Recommend|MoreRecommend|Flash|ListFlash|GetBubbles|GetActivityTab|GetCommonBanner|GetComicConfigPicList|SearchBanner|AppInit) - reject-200
+^https?://manga\.bilibili\.com/twirp/comic\.v\d\.Comic/Flash - reject
+
+[MITM]
+hostname = %APPEND% manga.bilibili.com

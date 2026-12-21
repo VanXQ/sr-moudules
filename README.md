@@ -2,11 +2,22 @@
 
 自用去广告合集。规则与脚本全部来自已 fork 到自己名下的上游仓库（或上游原址），脚本文件托管在本仓库，Shadowrocket 直接拉 raw 链接安装。
 
-三档场景共用一套去广告模块。**合集与拆分版二选一**，拆分版按 Base → AppCleanup → YouTube 启用。
+三档场景共用一套去广告模块。以下 **三种装机形态三选一（不要混用）**：
+1. **合集单条**（最省事）：`Van-ADBlock.sgmodule`
+2. **三件套拆分**：`Van-Base` → `Van-AppCleanup` → `Van-YouTube`
+3. **按应用独立开关（推荐精细控制）**：`Van-Base` + `Van-YouTube` + 按需勾选 `modules/apps/Van-App-*.sgmodule`（在 Shadowrocket 模块页一键启停单个 App 的全部规则、脚本与 MITM 解密）
+
+所有形态均由 `tools/build_modules.py` 从单一真源（`Van-Base` + `modules/apps/` + `Van-YouTube`）自动汇总并校验等价，零漂移。
 
 ## 安装
 
-Shadowrocket → 配置 → 模块 → 右上角 `+` → 依次粘贴（模块来源为 `dev/v2-rebuild`）：
+### 形态一：合集（单条订阅）
+
+```
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
+```
+
+### 形态二：三件套拆分（按顺序添加）
 
 ```
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
@@ -14,17 +25,42 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-AppCleanu
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
 ```
 
-合集（单条订阅）：
+### 形态三：按应用独立开关（底座 + 油管 + 按需选装 App）
+
+在 Shadowrocket 模块页关闭任意单个 App 模块即可同时关闭其规则、脚本与 MITM：
 
 ```
-https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-YouTube.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Douyin.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Weibo.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Xiaohongshu.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Meituan.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Didi.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Taobao.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-JD.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Pinduoduo.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Goofish.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Ctrip.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Amap.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Bilibili.sgmodule
+https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Misc.sgmodule
+```
+
+### 同步构建与校验
+
+修改 `Van-Base.sgmodule`、`modules/apps/Van-App-*.sgmodule` 或 `Van-YouTube.sgmodule` 后运行：
+
+```sh
+python3 -B tools/build_modules.py --build
+python3 -B tools/build_modules.py --check
 ```
 
 ### 订阅来源
 
 场景文件来自 `codex/scene-configs`，模块和所引用的脚本来自 `dev/v2-rebuild`。场景分支从早期提交 `fe4a1292` 分出，继承的旧模块引用 `main` 脚本。更新场景时请保留模块订阅来源。
 
-从合集切换到拆分版时，先停用合集，再按上面的顺序启用三个模块。切回合集前先停用三个拆分模块。
+切换形态时先停用原形态的全部去广告模块，再启用目标形态，避免规则与脚本重复执行。
 
 ## 文件
 

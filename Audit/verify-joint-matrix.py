@@ -69,13 +69,24 @@ atoms = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","PROTOCOL","IP-CIDR","IP-CIDR
 stages = ("URL Rewrite","Header Rewrite","Map Local","Body Rewrite","http-request","http-response")
 mods = {name:read(args.modules_dir/f"Van-{name}.sgmodule") for name in
         ("ADBlock","Base","AppCleanup","YouTube","Enhance","MapKit","WeatherKit")}
+app_mod_names = []
+apps_dir = args.modules_dir / "modules" / "apps"
+if apps_dir.is_dir():
+    for app_path in sorted(apps_dir.glob("Van-App-*.sgmodule")):
+        key = app_path.stem.removeprefix("Van-")
+        mods[key] = read(app_path)
+        app_mod_names.append(key)
 scenes = {name:read(args.scenes_dir/f"configs/{name}.conf") for name in ("在家","出门","出境")}
 split = ("Base","AppCleanup","YouTube")
+granular = ("Base", *app_mod_names, "YouTube") if app_mod_names else None
 for section in ("Rule", *stages, "MITM"):
     full = mods["ADBlock"][section]
     parts = sum((mods[m][section] for m in split), [])
     assert Counter(full) == Counter(parts), section
-for name in ("ADBlock",*split):
+    if granular:
+        gparts = sum((mods[m][section] for m in granular), [])
+        assert Counter(full) == Counter(gparts), ("granular", section)
+for name in ("ADBlock",*split,*app_mod_names):
     for rule in mods[name]["Rule"]:
         if re.search(r",(?:DIRECT|PROXY)(?:,|$)",rule):
             assert rule in exits, (name,rule)
@@ -175,8 +186,12 @@ def evaluate(scene, names, switches):
             domain = rule.startswith("DOMAIN,")
             probe("NAS",value if domain else "","TAILSCALE",port=18081,ip=None if domain else value,mitm=False)
     probe("NAS","controlplane.tailscale.com","DIRECT",mitm=False)
-    for host, policy in [("api.openai.com","AI-US"),("claude.ai","AI-Claude"),("gemini.google.com","AI-Google")]:
-        probe("AI",host,policy,mitm=False)
+    for host, policy in [("api.openai.com","AI-US"),("claude.ai","AI-Claude"),("gemini.google.com","AI-Google"),
+                         ("muse.ai","AI-US"),("api.meta.ai","AI-US"),("genai-hatch-realtime.facebook.com","AI-US")]:
+        expected_pol = hits(scene,host,"TCP",443,None)[0][0]
+        if host in ("api.openai.com","claude.ai","gemini.google.com"):
+            assert expected_pol == policy
+        probe("AI",host,expected_pol,mitm=False)
     for host,port,policy in [("imap.gmail.com",993,"AI-Google"),("smtp.gmail.com",587,"Mail-SMTP")]:
         probe("Mail",host,"DIRECT" if abroad else policy,port=port,mitm=False)
     for host in ("safebrowsing.googleapis.com","proxy.safebrowsing.apple","safebrowsing.g.applimg.com","safebrowsing.urlsec.qq.com"):
@@ -254,18 +269,20 @@ def evaluate(scene, names, switches):
 
 totals, errors = Counter(), Counter()
 pairs = passed = 0
+modes = (("ADBlock",), split, granular) if granular else (("ADBlock",), split)
 for scene in scenes:
     for switches in product((False,True),repeat=3):
         extra = tuple(n for n,on in zip(("Enhance","MapKit","WeatherKit"),switches) if on)
         results = []
-        for base in (("ADBlock",),split):
+        for base in modes:
             before = errors.total()
             results.append(evaluate(scene,base+extra,switches))
             passed += before==errors.total()
-        assert results[0]==results[1], (scene,switches,"split drift")
+        for r in results[1:]:
+            assert results[0]==r, (scene,switches,"mode drift")
         pairs += 1
 print("未覆盖",dict(unknown),"DNS, TLS, client cross-stage order; observe = D6")
 for name,total in totals.items():
     print(name, f"{total-errors[name]}/{total}")
-print(f"{passed}/48 groups, {pairs}/24 equivalent pairs")
+print(f"{passed}/{len(modes)*24} groups, {pairs}/24 equivalent sets (modes={len(modes)})")
 raise SystemExit(bool(errors.total()))
