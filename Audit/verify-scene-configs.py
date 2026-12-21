@@ -309,6 +309,22 @@ def main():
             ("claude.com", "TCP", 443, None, "AI-Claude"),
             ("claudeusercontent.com", "TCP", 443, None, "AI-Claude"),
             ("clau.de", "TCP", 443, None, "AI-Claude"),
+            # Meta AI / Muse -> AI-US across all scenes
+            ("muse.ai", "TCP", 443, None, "AI-US"),
+            ("api.muse.ai", "TCP", 443, None, "AI-US"),
+            ("production.museai.com", "TCP", 443, None, "AI-US"),
+            ("api.meta.ai", "TCP", 443, None, "AI-US"),
+            ("hatch.metaaivm.com", "TCP", 443, None, "AI-US"),
+            ("genai-hatch-realtime.facebook.com", "TCP", 443, None, "AI-US"),
+            ("meta-ai-realtime.facebook.com", "TCP", 443, None, "AI-US"),
+            ("graph.meta.com", "TCP", 443, None, "AI-US"),
+            ("relay.fbpigeon.com", "TCP", 443, None, "AI-US"),
+            # General Meta / Facebook -> PROXY in 在家/出门, DIRECT in 出境
+            ("www.facebook.com", "TCP", 443, None, expected_non_ai),
+            ("graph.facebook.com", "TCP", 443, None, expected_non_ai),
+            ("connect.facebook.net", "TCP", 443, None, expected_non_ai),
+            ("scontent.xx.fbcdn.net", "TCP", 443, None, expected_non_ai),
+            ("www.meta.com", "TCP", 443, None, expected_non_ai),
             # Shared non-AI overseas stay PROXY in 在家/出门 and DIRECT in 出境
             ("challenges.cloudflare.com", "TCP", 443, None, expected_non_ai),
             ("github.com", "TCP", 443, None, expected_non_ai),

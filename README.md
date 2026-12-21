@@ -63,7 +63,8 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（排除 `自动选择`/`剩余`/`到期`/`官网`，并对 `US-`/`USA` 加左侧非字母边界以避免误收录 `AUS-Sydney`/`RUS-*` 等非美节点），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（排除 `自动选择`/`剩余`/`到期`/`官网`，并对 `US-`/`USA` 加左侧非字母边界以避免误收录 `AUS-Sydney`/`RUS-*` 等非美节点），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 与 Meta AI / Muse（含实时语音与听写域名）流量。
+- Meta / Facebook 显式代理（`在家` / `出门`）：补齐上游 `Proxy_Domain.list` 未收录的 `meta.com`、`facebook.com`、`facebook.net`、`fbcdn.net`、`fbpigeon.com`、`fburl.com` 显式走 `PROXY`，避免落入 `GEOIP,CN` 探测。
 - 地图增强（`Van-MapKit`）：4 条 Apple Maps 代理规则保留在模块内；出境如需随当地网络直连苹果地图，手动停用 `Van-MapKit` 即可。
 - `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
 - `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
