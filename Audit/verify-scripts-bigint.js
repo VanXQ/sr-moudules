@@ -47,9 +47,16 @@ for (const [name, [route, ad, expected, forbidden]] of Object.entries(fixtures))
   if (name === 'xiaohongshu') {
     test('homefeed', '{"data":[{' + fields + '},{"ads_info":{"ad":true}}]}',
       out => out === '{"data":[{' + fields + '}]}', undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
+    test('homefeed clean', '{"data":[{' + fields + ',"model_type":"note"}]}',
+      null, undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
   }
   if (name === 'jd') {
     test('getSplash', raw, cleaned, undefined, url.replace('startup','getSplash'));
+    test('wareBusiness passthrough', '{"code":"0","wareInfo":{"skuId":1234567890123456789,"name":"normal"}}',
+      null, undefined, 'https://api.m.jd.com/client.action?functionId=wareBusiness');
+    test('floors rewrite on non-splash functionId', '{"code":"0",' + fields + ',"floors":[{"mId":"bannerFloor"},{"mId":"normalFloor"}]}',
+      out => out.includes(fields) && out.includes('"normalFloor"') && !out.includes('"bannerFloor"'),
+      undefined, 'https://api.m.jd.com/client.action?functionId=personinfoBusiness');
     const encoded = Buffer.from(raw).toString('base64');
     const decode = s => Buffer.from(s,'base64').toString();
     test('base64', encoded, out=>cleaned(decode(out)));

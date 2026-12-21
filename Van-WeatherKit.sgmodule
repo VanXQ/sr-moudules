@@ -5,9 +5,9 @@
 #!category=Apple 增强
 
 [Rule]
-DOMAIN,weather-analytics-events.apple.com,REJECT-DROP
-DOMAIN-SUFFIX,tthr.apple.com,REJECT-DROP
-DOMAIN,tether.edge.apple,REJECT-DROP
+DOMAIN,weather-analytics-events.apple.com,REJECT
+DOMAIN-SUFFIX,tthr.apple.com,REJECT
+DOMAIN,tether.edge.apple,REJECT
 AND,((PROTOCOL,QUIC),(DOMAIN,weatherkit.apple.com)),REJECT-NO-DROP
 
 [Script]

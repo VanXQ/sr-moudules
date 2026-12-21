@@ -33,7 +33,6 @@ DOMAIN-SUFFIX,www-google-analytics.l.google.com,REJECT
 
 [URL Rewrite]
 ^https?:\/\/.+\.googleapis.com/adsmeasurement - reject-img
-^https?:\/\/.+\.googleapis.com/.+log_event - reject-img
 ^https?:\/\/.+\.googleapis.com/.+ad_break - reject-img
 
 [Script]

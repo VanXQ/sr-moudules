@@ -231,6 +231,10 @@ def evaluate(scene, names, switches):
         assert not any(paths(n,final,"URL Rewrite") for n in names)
     probe("A10","weatherkit.apple.com/api/v1/other?ids=10,2",normal,mitm=weather)
     probe("A10","weatherkit.apple.com","REJECT-NO-DROP" if weather else normal,"QUIC",mitm=weather)
+    for host in ("weather-analytics-events.apple.com","tthr.apple.com","tether.edge.apple"):
+        probe("A10",host,"REJECT" if weather else hits(scene,host,"TCP",443,None)[0][0],mitm=False)
+    probe("QUIC","edith.xiaohongshu.com","REJECT-NO-DROP","QUIC")
+    probe("QUIC","api.pinduoduo.com","REJECT-NO-DROP","QUIC")
     for value, kind in [("10,2","api"),("-1.1,-2","api"),("abc-123456789","html"),("",None),("1,2x",None),("x-123456789z",None)]:
         for key in ("ids=","x=1&ids=","otherids="):
             match = weather and kind and key!="otherids="
@@ -238,6 +242,7 @@ def evaluate(scene, names, switches):
                   **({"http-request":"weatherAlerts."+kind+"."} if match else {}))
     yt = "youtubei.googleapis.com/youtubei/v1/"
     probe("YT",yt+"player?alt=proto",normal,**{"http-response":"youtube.response"})
+    probe("YT",yt+"log_event?alt=proto",normal,**{"http-request":"youtube.request.log_event","http-response":"youtube.response"})
     probe("YT","youtubei.googleapis.com","REJECT-NO-DROP","UDP")
     probe("YT","rr1.googlevideo.com","REJECT-NO-DROP","QUIC")
     probe("YT","rr1.googlevideo.com",normal)
@@ -251,19 +256,16 @@ def evaluate(scene, names, switches):
         ("api.weibo.cn/2/statuses/friends/timeline", "weibo_main"),
         ("edith.xiaohongshu.com/api/sns/v6/homefeed", "xiaohongshu"),
         ("api.m.jd.com/client.action?functionId=getSplash", "jd"),
+        ("api.m.jd.com/client.action?functionId=startup", "jd"),
     ):
         probe("scripts", target, **{"http-response":"/"+script+".js"})
-    for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config", "api.m.jd.com/client.action?functionId=startup",yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",
+    probe("JD-boundary","api.m.jd.com/client.action?functionId=start&client=apple",**{"URL Rewrite":"reject-200","http-response":"jd.js"})
+    for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config","wmapi.meituan.com/api/v7/startpicture?fixture=1",
                    "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1",
                    "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
         observed = probe("observe",target)
         if target.startswith("edith."):
             assert "xiaohongshu.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
-        if target.startswith("api.m.jd.com"):
-            assert "jd.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
-        if target.startswith(yt):
-            assert {"http-request","http-response"} <= observed.keys(), "log_event script pair"
-            assert "reject-img" in observed.get("URL Rewrite",""), "review D6 termination"
     return snapshot
 
 

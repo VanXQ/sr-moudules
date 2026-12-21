@@ -10,23 +10,30 @@ const lossless = (() => {
     throw new Error("unsafe JSON round trip");
   }
   function parse(raw) {
+    if (!/\d{16}|[eE][+-]?\d{3}/.test(raw) && !raw.includes(prefix) && !/\\u00/i.test(raw)) {
+      return JSON.parse(raw);
+    }
     const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-    const protectedText = raw.replace(tokens, token => {
+    const protectedText = raw.replace(tokens, (token, offset) => {
       if (token[0] === '"') {
-        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        if (token.includes(prefix) || (/\\u00/i.test(token) && JSON.parse(token).includes(prefix))) abort();
         return token;
       }
       if (!Number.isFinite(Number(token))) abort();
       if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      // A bare numeric object key must never become valid JSON after quoting.
+      let next = offset + token.length;
+      while (next < raw.length && (raw[next] === " " || raw[next] === "\t" || raw[next] === "\n" || raw[next] === "\r")) next++;
+      if (raw[next] === ":") abort();
       return '"' + prefix + (integers.push(token) - 1) + '"';
     });
-    // In particular, a bare numeric object key must never become valid JSON.
-    if (integers.length) JSON.parse(raw);
     return JSON.parse(protectedText);
   }
   function stringify(value) {
     if (unsafe) abort();
-    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    const json = JSON.stringify(value);
+    if (!integers.length) return json;
+    const output = json.replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
     if (output.includes(prefix)) abort();
     return output;
   }
