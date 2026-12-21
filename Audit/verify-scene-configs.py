@@ -204,6 +204,8 @@ def main():
             "US-BALANCER-08",
             "US Fixed IP",
             "🇺🇸 美国 03 新节点",
+            "🇺🇸US-01",
+            "USA-West-01",
         ):
             assert us_re.search(must_match), f"{scene}: AI-US regex failed to match {must_match!r}"
         for must_exclude in (
@@ -212,6 +214,9 @@ def main():
             "日本 02-大厂优化-GPT",
             "Australia-01",
             "Russia-01",
+            "AUS-Sydney",
+            "RUS-Moscow",
+            "BUSA-01",
         ):
             assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
 

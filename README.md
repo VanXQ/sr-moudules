@@ -30,11 +30,12 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 | 文件 | 说明 |
 |---|---|
-| `Van-Base.sgmodule` | 通用广告域名、HTTPDNS 和平台过滤 |
-| `Van-AppCleanup.sgmodule` | 应用专项规则、响应改写与脚本 |
-| `Van-YouTube.sgmodule` | YouTube 规则与脚本 |
-| `Van-ADBlock.sgmodule` | 三个拆分模块的合集 |
-| `scripts/` | 以实际启用模块的 `script-path` 为准 |
+| `configs/在家.conf` | 在家场景配置（`van.hwnas` 走局域网直连，原 MagicDNS 与双栈走 Tailscale） |
+| `configs/出门.conf` | 出门场景配置（`van.hwnas` 与原入口统一经 Tailscale） |
+| `configs/出境.conf` | 出境场景配置（`FINAL,DIRECT`，保留 AI 专项与 Tailscale） |
+| `Audit/verify-scene-configs.py` | 三场景配置语法、路由优先级、Host 查重、IPv6/18081 与正则边界校验 |
+| `Audit/verify-scene-mutations.py` | 5 类破坏性变异内存回归测试 |
+| `Van-Base.sgmodule` / `Van-AppCleanup.sgmodule` / `Van-YouTube.sgmodule` / `Van-ADBlock.sgmodule` | 去广告模块以 `dev/v2-rebuild` 为准（合集与拆分版二选一） |
 | `README.md` | 本文件 |
 
 ## 场景配置
@@ -62,7 +63,8 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 ### AI 固定出口与邮件分流（2026-12-18 实测升级）
 
-- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（仅排除 `自动选择`/`剩余`/`到期`/`官网`），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- `AI-US`（纯手动 `select`，默认 `美国 01-优化-GPT`）：使用通用美区正则自动匹配现有与未来所有美区节点（排除 `自动选择`/`剩余`/`到期`/`官网`，并对 `US-`/`USA` 加左侧非字母边界以避免误收录 `AUS-Sydney`/`RUS-*` 等非美节点），长期手动锁定同一稳定节点、**绝不后台自动切换 IP** 以最大限度降低账号风控；承担 OpenAI / ChatGPT / Codex 及美区 AI 流量。
+- 地图增强（`Van-MapKit`）：4 条 Apple Maps 代理规则保留在模块内；出境如需随当地网络直连苹果地图，手动停用 `Van-MapKit` 即可。
 - `AI-JP`（纯手动 `select`，默认 `日本 02-大厂优化-GPT`）：通用日区正则自动匹配所有日区节点；Mac 端日区账号已由 Cockpit Tools 独立走东京代理接管，此处零后台测速，留给 iPhone 或跨区应急。
 - `AI-Google`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Google / Gemini / Antigravity 与 `imap.gmail.com`。
 - `AI-Claude`（`select, AI-US, AI-JP`，默认 `AI-US`）：承载 Claude / Anthropic 域名，保持固定 IP。
@@ -102,7 +104,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.s
 
 - YouTube：屏蔽上传按钮 / 屏蔽选段按钮 / 屏蔽Shorts按钮 / 字幕翻译语言（语言代码或 off）/ 启用调试模式
 
-携程原模块的「开屏广告 / 弹窗广告 / 瀑布广告」三个开关，第八阶段起不再提供——它们驱动的那条 Body Rewrite jq 是死代码（URL Rewrite 在请求阶段已拦截，jq 永收不到响应），行已删除，开关随之移除。合集 `Van-ADBlock.sgmodule` 的头里还留着这 3 个开关（无引用，仅 UI 显示，无害）。
+携程的开屏、弹窗和瀑布广告开关已随对应的 Body Rewrite 规则移除。当前 `dev/v2-rebuild` 合集头只提供 YouTube 参数。
 
 携程原模块还有「追踪埋点 / 携程网关」两个开关，v1 没收——它们驱动的是携程的 [Rule]，v1 没收那段规则，所以开关也一并去掉。
 
