@@ -1,6 +1,6 @@
 """Check iPhone feedback URL fixtures against the modules (Python 3.11+).
 
-This is a static match check, not a Shadowrocket runtime or priority test.
+This is a static match check, with first-match host routing, without client runtime semantics.
 """
 
 from collections import Counter, defaultdict
@@ -34,7 +34,7 @@ def match_atom(host, kind, value):
 def match_rule_line(host, line):
     if line.startswith("AND,(("):
         m = re.fullmatch(r"AND,\((.+)\),([A-Z0-9-]+)", line)
-        if not m or not m.group(2).startswith("REJECT"):
+        if not m:
             return False
         atoms = re.findall(r"\(([^()]+)\)", m.group(1))
         if not atoms or any("(" in x for x in atoms):
@@ -50,7 +50,7 @@ def match_rule_line(host, line):
                 return False
         return True
     rule = line.split(",")
-    if len(rule) < 3 or not rule[2].startswith("REJECT"):
+    if len(rule) < 3:
         return False
     return match_atom(host, rule[0], rule[1])
 
@@ -60,10 +60,12 @@ def block_matches(url, parsed):
     hits = []
     for line in parsed["Rule"]:
         if match_rule_line(host, line):
-            hits.append(line)
-    for section in ("URL Rewrite", "Map Local"):
+            if line.rsplit(",", 1)[-1].startswith("REJECT"):
+                hits.append(line)
+            break
+    for section in ("URL Rewrite", "Map Local", "Body Rewrite", "Header Rewrite"):
         for line in parsed[section]:
-            pattern = line.split(maxsplit=1)[0]
+            pattern = line.split()[int(section == "Body Rewrite")]
             if re.search(pattern, url):
                 hits.append(line)
     return hits
@@ -72,7 +74,7 @@ def block_matches(url, parsed):
 def script_matches(url, parsed):
     hits = []
     for line in parsed["Script"]:
-        m = re.search(r"pattern=([^,\s]+)", line)
+        m = re.search(r"pattern=(.*?),\s*[\w-]+=", line)
         if m and re.search(m.group(1), url):
             hits.append(line)
     return hits
