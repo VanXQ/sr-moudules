@@ -50,6 +50,10 @@ def read(path):
             kind = line.split(",")[0]
             if kind not in atoms | {"AND","FINAL"} or "OR,(" in line or "USER-AGENT" in line:
                 unknown[kind if kind != "AND" else "nested OR/UA"] += 1
+            if kind == "AND":
+                for atom in re.findall(r"\(([^(),]+),[^()]+\)",line):
+                    if atom not in atoms:
+                        unknown[atom] += 1
             groups[section].append(line)
         elif section == "Script":
             groups[re.search("type=(http-request|http-response)",line)[1]].append(line)
@@ -222,10 +226,24 @@ def evaluate(scene, names, switches):
     probe("YT","rr1.googlevideo.com",normal)
     probe("playback","api5-normal-c-hl.amemv.com/aweme/v1/play/",mitm=False)
     probe("subscription","raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/test.conf",mitm=False)
-    for target in (yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",
+    for target, script in (
+        ("aweme.snssdk.com/aweme/v1/feed/", "douyin-adblock"),
+        ("poplayer.template.alibaba.com/a.json", "taobao"),
+        ("m.pinduoduo.net/mdkd/package?from_app_scan=1", "pinduoduo"),
+        ("bootpreload.uve.weibo.com/v2/ad/preload", "weibo_launch"),
+        ("api.weibo.cn/2/statuses/friends/timeline", "weibo_main"),
+        ("edith.xiaohongshu.com/api/sns/v6/homefeed", "xiaohongshu"),
+        ("api.m.jd.com/client.action?functionId=getSplash", "jd"),
+    ):
+        probe("scripts", target, **{"http-response":"/"+script+".js"})
+    for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config", "api.m.jd.com/client.action?functionId=startup",yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",
                    "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1",
                    "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
         observed = probe("observe",target)
+        if target.startswith("edith."):
+            assert "xiaohongshu.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
+        if target.startswith("api.m.jd.com"):
+            assert "jd.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
         if target.startswith(yt):
             assert {"http-request","http-response"} <= observed.keys(), "log_event script pair"
             assert "reject-img" in observed.get("URL Rewrite",""), "review D6 termination"

@@ -40,7 +40,16 @@ for (const [name, [route, ad, expected, forbidden]] of Object.entries(fixtures))
   test('escaped collision', wrap('{"key":"\\u005f_SR_INT__0",' + fields + ',' + ad + '}'));
   test('invalid numeric key', wrap('{1234567890123456789:1,' + ad + '}'));
   test('unmatched', wrap(raw), null, undefined, 'https://example.org/');
+  if (name === 'douyin-adblock') {
+    test('retained feed item', '{"aweme_list":[{' + fields + '},{"is_ads":true}]}',
+      out => out === '{"aweme_list":[{' + fields + '}]}');
+  }
+  if (name === 'xiaohongshu') {
+    test('homefeed', '{"data":[{' + fields + '},{"ads_info":{"ad":true}}]}',
+      out => out === '{"data":[{' + fields + '}]}', undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
+  }
   if (name === 'jd') {
+    test('getSplash', raw, cleaned, undefined, url.replace('startup','getSplash'));
     const encoded = Buffer.from(raw).toString('base64');
     const decode = s => Buffer.from(s,'base64').toString();
     test('base64', encoded, out=>cleaned(decode(out)));
