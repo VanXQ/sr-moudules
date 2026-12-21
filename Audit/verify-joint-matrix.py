@@ -255,12 +255,10 @@ def evaluate(scene, names, switches):
         ("aweme.snssdk.com/aweme/v1/feed/", "douyin-adblock"),
         ("poplayer.template.alibaba.com/a.json", "taobao"),
         ("m.pinduoduo.net/mdkd/package?from_app_scan=1", "pinduoduo"),
-        ("api.pinduoduo.com/api/alexa/homepage/hub?pdduid=1", "pinduoduo"),
         ("bootpreload.uve.weibo.com/v2/ad/preload", "weibo_launch"),
         ("api.weibo.cn/2/statuses/friends/timeline", "weibo_main"),
         ("edith.xiaohongshu.com/api/sns/v6/homefeed", "xiaohongshu"),
         ("api.m.jd.com/client.action?functionId=getSplash", "jd"),
-        ("api.m.jd.com/client.action?functionId=readCustomSurfaceList", "jd"),
     ):
         probe("scripts", target, **{"http-response":"/"+script+".js"})
     for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config", "api.m.jd.com/client.action?functionId=startup",yt+"log_event?alt=proto","wmapi.meituan.com/api/v7/startpicture?fixture=1",

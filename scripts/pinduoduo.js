@@ -33,65 +33,12 @@ const lossless = (() => {
   return { parse, stringify };
 })();
 
-function readBoolArg(name, fallback = true) {
-  const raw = typeof $argument === "string" ? $argument.trim() : "";
-  if (!raw) return fallback;
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && Object.prototype.hasOwnProperty.call(parsed, name)) {
-      const val = parsed[name];
-      if (val === false || val === 0) return false;
-      if (val === true || val === 1) return true;
-      const s = String(val).trim().toLowerCase();
-      if (s === "false" || s === "0" || s === "off") return false;
-      if (s === "true" || s === "1" || s === "on") return true;
-    }
-  } catch (_) {}
-  const m = new RegExp(`(?:^|[&,])${name}=([^&,]*)`, "i").exec(raw);
-  if (!m) return fallback;
-  const v = m[1].trim().toLowerCase();
-  if (v === "false" || v === "0" || v === "off") return false;
-  if (v === "true" || v === "1" || v === "on") return true;
-  return fallback;
-}
-
-// Clean homepage bottom short-video tab ("多多视频") and pickup page promotions.
+// Clean the pickup page without replacing its versioned application bundles.
 (() => {
   try {
     const url = $request.url || "", original = $response.body;
-    if (Number($response.status || $response.statusCode) !== 200 || typeof original !== "string" || !original) {
-      return $done({});
-    }
-    if (/^https:\/\/api\.pinduoduo\.com(?::443)?\/api\/alexa\/homepage\/hub\/?(?:\?|$)/i.test(url)) {
-      if (!readBoolArg("blockVideo", true)) return $done({});
-      if (original.indexOf("bottom_tabs") === -1
-        && original.indexOf("pdd_live_tab_list") === -1
-        && original.indexOf("多多视频") === -1) {
-        return $done({});
-      }
-      const data = lossless.parse(original);
-      if (!data || typeof data !== "object" || !data.result || typeof data.result !== "object") {
-        return $done({});
-      }
-      const isVideoTab = item => {
-        if (!item || typeof item !== "object") return false;
-        const link = typeof item.link === "string" ? item.link : "";
-        const title = typeof item.title === "string" ? item.title : "";
-        return /pdd_live_tab_list/i.test(link) || title === "多多视频";
-      };
-      let changed = false;
-      for (const key of ["bottom_tabs", "buffer_bottom_tabs"]) {
-        const list = data.result[key];
-        if (!Array.isArray(list)) continue;
-        const kept = list.filter(item => !isVideoTab(item));
-        if (kept.length !== list.length) {
-          data.result[key] = kept;
-          changed = true;
-        }
-      }
-      return $done(changed ? { body: lossless.stringify(data) } : {});
-    }
-    if (!/^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?(?:\?|$)/i.test(url)
+    if (Number($response.status || $response.statusCode) !== 200 || typeof original !== "string"
+      || !/^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?(?:\?|$)/i.test(url)
       || !/[?&]from_app_scan(?:=[^&#]*|)(?:&|#|$)/i.test(url)) return $done({});
     const promotionClass = /(?:^|\s)index_(?:gif-container|goods-list-big-container)(?:__[^\s]*)?(?=\s|$)/;
     let body = original, recognized = false;
