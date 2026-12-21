@@ -43,7 +43,6 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Goofish.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Ctrip.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Amap.sgmodule
-https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-BaiduNetdisk.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Bilibili.sgmodule
 https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/apps/Van-App-Misc.sgmodule
 ```

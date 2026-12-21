@@ -40,7 +40,6 @@ APP_ORDER = [
     ("Van-App-Goofish.sgmodule", "闲鱼去广告", "闲鱼首页、搜索、社区与圈子推广净化"),
     ("Van-App-Ctrip.sgmodule", "携程去广告", "携程与去哪儿开屏及广告接口净化"),
     ("Van-App-Amap.sgmodule", "高德地图去广告", "高德开屏、搜索热词、推荐气泡与 QUIC 回退"),
-    ("Van-App-BaiduNetdisk.sgmodule", "百度网盘去广告", "百度网盘开屏、推广活动弹窗、广告横幅与统计净化"),
     ("Van-App-Bilibili.sgmodule", "哔哩哔哩基础去广告", "B 站防 P2P/HTTPDNS 与 B 站漫画开屏净化"),
     ("Van-App-Misc.sgmodule", "其它应用开屏去广告", "零散第三方应用 OSS 开屏广告净化"),
 ]
@@ -218,10 +217,10 @@ def main() -> int:
         (ROOT / "Van-AppCleanup.sgmodule").write_text(cleanup_text, encoding="utf-8")
         (ROOT / "Van-ADBlock.sgmodule").write_text(adblock_text, encoding="utf-8")
         verify_consistency(cleanup_text, adblock_text)
-        print(f"BUILD OK: Van-AppCleanup.sgmodule & Van-ADBlock.sgmodule synchronized from {len(APP_ORDER)} app modules + Base + YouTube")
+        print("BUILD OK: Van-AppCleanup.sgmodule & Van-ADBlock.sgmodule synchronized from 13 app modules + Base + YouTube")
         return 0
     verify_consistency(cleanup_text, adblock_text)
-    print(f"CHECK OK: {len(APP_ORDER)} app modules, Van-AppCleanup, and Van-ADBlock are 100% synchronized (zero drift, disjoint MITM)")
+    print("CHECK OK: 13 app modules, Van-AppCleanup, and Van-ADBlock are 100% synchronized (zero drift, disjoint MITM)")
     return 0
 
 

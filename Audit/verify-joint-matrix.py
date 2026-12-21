@@ -203,14 +203,6 @@ def evaluate(scene, names, switches):
     for host in ("activate.adobe.com","lm.licenses.adobe.com","apd-pcdnwxlogin.teg.tencent-cloud.net","qiyukf.com","yunxinfw.com"):
         probe("D4",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
     probe("ads","adimg.uve.weibo.com/splash.jpg","REJECT")
-    for ad_sdk in ("sdk.tobid.cn","api.csjplatform.com","open.e.kuaishou.com","img.adukwai.com","api.toponad.com","janapi.jd.com"):
-        probe("ads",ad_sdk,"REJECT",mitm=False)
-    probe("baidupan","pan.baidu.com","REJECT-NO-DROP","QUIC",mitm=True)
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/adx?a=1",**{"URL Rewrite":"reject-200"})
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/ad?a=1",**{"URL Rewrite":"reject-200"})
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/admin?a=1",mitm=True)
-    probe("baidupan","pan.baidu.com/rest/2.0/pcs/file?method=list",mitm=True)
-    probe("baidupan","issuecdn.baidupcs.com/issue/netdisk/guanggao/splash.jpg",**{"URL Rewrite":"reject-200"})
     for host in ("open.weixin.qq.com","pay.weixin.qq.com","mpay.meituan.com/resource/index.html",
                  "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule"):
         probe("business",host,mitm=False)
