@@ -37,13 +37,15 @@ for (const [name, [route, ad, expected, forbidden]] of Object.entries(fixtures))
   test('statusCode', wrap(raw), null, {statusCode:403});
   test('exception', wrap(raw), null, {status:{valueOf(){throw Error('status');}}});
   test('unsafe exponent', wrap('{"bad":1e999,'+ad+'}'));
+  test('escaped collision', wrap('{"key":"\\u005f_SR_INT__0",' + fields + ',' + ad + '}'));
+  test('invalid numeric key', wrap('{1234567890123456789:1,' + ad + '}'));
   test('unmatched', wrap(raw), null, undefined, 'https://example.org/');
   if (name === 'jd') {
     const encoded = Buffer.from(raw).toString('base64');
     const decode = s => Buffer.from(s,'base64').toString();
     test('base64', encoded, out=>cleaned(decode(out)));
     test('quoted base64', JSON.stringify(encoded), out=>/^".*"$/.test(out) && cleaned(decode(out.slice(1,-1))));
-    test('nested JSON', JSON.stringify({data:raw}), out=>out.includes(JSON.stringify(fields.slice(0,24)).slice(1,-1)) && out.includes('images\\":[]'));
+    test('nested JSON', JSON.stringify({data:raw}), out=>out.includes(JSON.stringify(fields).slice(1,-1)) && out.includes('images\\":[]'));
   }
 }
 console.log(count-failed+'/'+count, 'cases across seven scripts');
