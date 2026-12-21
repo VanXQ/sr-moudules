@@ -13,7 +13,6 @@ DOMAIN-SUFFIX,pagead-tpc.l.google.com,REJECT
 DOMAIN-SUFFIX,mobileads.google.com,REJECT
 DOMAIN-SUFFIX,csi.gstatic.com,REJECT
 DOMAIN-SUFFIX,afd.l.google.com,REJECT
-DOMAIN,safebrowsing.googleapis.com,REJECT
 DOMAIN,ads.youtube.com,REJECT
 DOMAIN,adservice.google.com,REJECT
 DOMAIN,crashlyticsreports-pa.googleapis.com,REJECT

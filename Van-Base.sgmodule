@@ -194,7 +194,6 @@ DOMAIN-SUFFIX,scorecardresearch.com,REJECT
 DOMAIN-SUFFIX,sclick.baidu.com,REJECT
 DOMAIN-SUFFIX,sape.ru,REJECT
 DOMAIN-SUFFIX,same.chinadaily.com.cn,REJECT
-DOMAIN-SUFFIX,safebrowsing.apple,REJECT
 DOMAIN-SUFFIX,s3.pfp.sina.net,REJECT
 DOMAIN-SUFFIX,s1.2mdn.net,REJECT
 DOMAIN-SUFFIX,s03.optimix.asia,REJECT
@@ -939,7 +938,6 @@ DOMAIN,switch.cup.com.cn,REJECT
 DOMAIN,stat.y.qq.com,REJECT
 DOMAIN,securemetrics.apple.com,REJECT
 DOMAIN,safebrowsing.urlsec.qq.com,REJECT
-DOMAIN,safebrowsing.g.applimg.com,REJECT
 DOMAIN,rttrack.ddxq.mobi,REJECT
 DOMAIN,rpt.hpplay.cn,REJECT
 DOMAIN,richmanrules.jxedt.com,REJECT
