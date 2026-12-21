@@ -1,3 +1,38 @@
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Consume whole strings (including escapes) before considering numeric tokens.
+// A reserved marker in decoded input, even via Unicode escapes, aborts the rewrite.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const integers = [];
+  let unsafe = false;
+  function abort() {
+    unsafe = true;
+    throw new Error("unsafe JSON round trip");
+  }
+  function parse(raw) {
+    const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const protectedText = raw.replace(tokens, token => {
+      if (token[0] === '"') {
+        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        return token;
+      }
+      if (!Number.isFinite(Number(token))) abort();
+      if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      return '"' + prefix + (integers.push(token) - 1) + '"';
+    });
+    // In particular, a bare numeric object key must never become valid JSON.
+    if (integers.length) JSON.parse(raw);
+    return JSON.parse(protectedText);
+  }
+  function stringify(value) {
+    if (unsafe) abort();
+    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    if (output.includes(prefix)) abort();
+    return output;
+  }
+  return { parse, stringify };
+})();
+
 /*
  * 抖音去广告 — 信息流响应过滤 (Surge / Shadowrocket)
  *
@@ -37,6 +72,7 @@ function filterList(list, pick) {
 
 (function main() {
   try {
+    if (Number($response.status ?? $response.statusCode) !== 200) return $done({});
     const url = typeof $request !== "undefined" ? $request.url : "";
     const raw = typeof $response !== "undefined" ? $response.body : null;
     if (typeof raw !== "string" || !raw || typeof url !== "string") return $done({});
@@ -55,7 +91,7 @@ function filterList(list, pick) {
     }
     if (!matchedRule) return $done({});
 
-    const obj = JSON.parse(raw); // 非 JSON 直接抛到 catch 透传
+    const obj = lossless.parse(raw); // 非 JSON 直接抛到 catch 透传
     if (!obj || typeof obj !== "object") return $done({});
 
     let changed = false;
@@ -78,7 +114,7 @@ function filterList(list, pick) {
       }
     }
 
-    $done(changed ? { body: JSON.stringify(obj) } : {});
+    $done(changed ? { body: lossless.stringify(obj) } : {});
   } catch (e) {
     $done({}); // 解析失败一律透传
   }

@@ -1,3 +1,38 @@
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Consume whole strings (including escapes) before considering numeric tokens.
+// A reserved marker in decoded input, even via Unicode escapes, aborts the rewrite.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const integers = [];
+  let unsafe = false;
+  function abort() {
+    unsafe = true;
+    throw new Error("unsafe JSON round trip");
+  }
+  function parse(raw) {
+    const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const protectedText = raw.replace(tokens, token => {
+      if (token[0] === '"') {
+        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        return token;
+      }
+      if (!Number.isFinite(Number(token))) abort();
+      if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      return '"' + prefix + (integers.push(token) - 1) + '"';
+    });
+    // In particular, a bare numeric object key must never become valid JSON.
+    if (integers.length) JSON.parse(raw);
+    return JSON.parse(protectedText);
+  }
+  function stringify(value) {
+    if (unsafe) abort();
+    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    if (output.includes(prefix)) abort();
+    return output;
+  }
+  return { parse, stringify };
+})();
+
 /*
 引用地址 https://raw.githubusercontent.com/RuCu6/Loon/main/Scripts/xiaohongshu.js
 */
@@ -8,14 +43,14 @@
     const url = String($request.url || "").toLowerCase();
     if (!/^https:\/\/(?:edith|rec|so|www)\.xiaohongshu\.com(?::443)?\//.test(url)
       || Number($response.status || $response.statusCode) !== 200 || typeof $response.body !== "string" || !$response.body) return $done({});
-    let obj = JSON.parse($response.body);
+    let obj = lossless.parse($response.body);
     if (!obj || typeof obj !== "object" || Array.isArray(obj) || obj.success === false) return $done({});
-    const before = JSON.stringify(obj);
+    const before = lossless.stringify(obj);
     function readCache(key) {
-      try { return JSON.parse($persistentStore.read(key) || "null"); } catch (_) { return null; }
+      try { return lossless.parse($persistentStore.read(key) || "null"); } catch (_) { return null; }
     }
     function embeddedJSON(value) {
-      try { return typeof value === "string" ? JSON.parse(value) : value; } catch (_) { return null; }
+      try { return typeof value === "string" ? lossless.parse(value) : value; } catch (_) { return null; }
     }
     function hasContent(value) {
       if (!value) return false;
@@ -86,7 +121,7 @@
                   newDatas.push(myData);
                 }
                 // 写入持久化存储
-                $persistentStore.write(JSON.stringify(newDatas), "redBookLivePhoto");
+                $persistentStore.write(lossless.stringify(newDatas), "redBookLivePhoto");
               }
             }
           }
@@ -240,7 +275,7 @@
           }
         }
         obj.data = modDatas;
-        $persistentStore.write(JSON.stringify(newDatas), "redBookVideoFeed"); // 普通视频 写入持久化存储
+        $persistentStore.write(lossless.stringify(newDatas), "redBookVideoFeed"); // 普通视频 写入持久化存储
       }
       let videoFeedUnlock = readCache("redBookVideoFeedUnlock"); // 禁止保存的视频 读取持久化存储
       if (videoFeedUnlock?.gayhub === "rucu6") {
@@ -255,7 +290,7 @@
             }
           }
         }
-        $persistentStore.write(JSON.stringify(unlockDatas), "redBookVideoFeedUnlock"); // 禁止保存的视频 写入持久化存储
+        $persistentStore.write(lossless.stringify(unlockDatas), "redBookVideoFeedUnlock"); // 禁止保存的视频 写入持久化存储
       }
     } else if (url.includes("/v5/note/comment/list")) {
       // 处理评论区实况照片；保留正常评论字段。
@@ -324,7 +359,7 @@
             commitsRsp = { noteId: note_id, livePhotos: livePhotos };
           }
         }
-        $persistentStore.write(JSON.stringify(commitsRsp), "redBookCommentLivePhoto"); // 评论区实况照片 写入持久化存储
+        $persistentStore.write(lossless.stringify(commitsRsp), "redBookCommentLivePhoto"); // 评论区实况照片 写入持久化存储
       }
     } else if (url.includes("/v5/recommend/user/follow_recommend")) {
       // 用户详情页 你可能感兴趣的人
@@ -386,7 +421,7 @@
         }
       }
       videoFeedUnlock = { gayhub: "rucu6" };
-      $persistentStore.write(JSON.stringify(videoFeedUnlock), "redBookVideoFeedUnlock");
+      $persistentStore.write(lossless.stringify(videoFeedUnlock), "redBookVideoFeedUnlock");
     } else if (url.includes("/v10/search/notes")) {
       // 搜索结果
       if (obj?.data?.items?.length > 0) {
@@ -396,7 +431,7 @@
       return $done({});
     }
 
-    const body = JSON.stringify(obj);
+    const body = lossless.stringify(obj);
     return $done(body === before ? {} : { body });
 
     function deduplicateLivePhotos(livePhotos) {

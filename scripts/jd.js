@@ -1,3 +1,38 @@
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Consume whole strings (including escapes) before considering numeric tokens.
+// A reserved marker in decoded input, even via Unicode escapes, aborts the rewrite.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const integers = [];
+  let unsafe = false;
+  function abort() {
+    unsafe = true;
+    throw new Error("unsafe JSON round trip");
+  }
+  function parse(raw) {
+    const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const protectedText = raw.replace(tokens, token => {
+      if (token[0] === '"') {
+        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        return token;
+      }
+      if (!Number.isFinite(Number(token))) abort();
+      if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      return '"' + prefix + (integers.push(token) - 1) + '"';
+    });
+    // In particular, a bare numeric object key must never become valid JSON.
+    if (integers.length) JSON.parse(raw);
+    return JSON.parse(protectedText);
+  }
+  function stringify(value) {
+    if (unsafe) abort();
+    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    if (output.includes(prefix)) abort();
+    return output;
+  }
+  return { parse, stringify };
+})();
+
 /*
  * JD response cleanup for Surge, 2026.11.10.1.
  * Handles plaintext and base64 JSON without changing unrelated API responses.
@@ -5,12 +40,6 @@
 (function () {
   const request = $request;
   const response = $response;
-  if (!/^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$)/i.test(request.url)
-    || typeof response.body !== "string"
-    || (response.status && Number(response.status) !== 200)) {
-    return $done({});
-  }
-
   const base64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   const floorAds = new Set([
     "banner", "jdDeliveryBanner", "bannerFloor", "bpDynamicFloor", "plusFloor",
@@ -21,11 +50,11 @@
     "bottomXview", "float", "photoCeiling", "ruleFloat", "searchIcon",
     "topRotate", "tabBarAtmosphere",
   ]);
-  const functionMatch = /[?&]functionId=([^&#]*)/i.exec(request.url);
   let functionId = "";
   try {
+    const functionMatch = /[?&]functionId=([^&#]*)/i.exec(request.url);
     functionId = functionMatch ? decodeURIComponent(functionMatch[1]) : "";
-  } catch (_) { /* Invalid URL escapes must not prevent a pass-through. */ }
+  } catch (_) { return $done({}); }
   let splashChanged = false;
 
   function isObject(value) {
@@ -70,20 +99,20 @@
 
   function unpack(text) {
     try {
-      const value = JSON.parse(text);
-      if (isObject(value)) return { value, pack: JSON.stringify };
+      const value = lossless.parse(text);
+      if (isObject(value)) return { value, pack: lossless.stringify };
       if (typeof value === "string") {
-        const inner = JSON.parse(decodeBase64(value));
+        const inner = lossless.parse(decodeBase64(value));
         if (isObject(inner)) return {
           value: inner,
-          pack: (object) => JSON.stringify(encodeBase64(JSON.stringify(object))),
+          pack: (object) => lossless.stringify(encodeBase64(lossless.stringify(object))),
         };
       }
     } catch (_) {
-      const value = JSON.parse(decodeBase64(text));
+      const value = lossless.parse(decodeBase64(text));
       if (isObject(value)) return {
         value,
-        pack: (object) => encodeBase64(JSON.stringify(object)),
+        pack: (object) => encodeBase64(lossless.stringify(object)),
       };
     }
     return null;
@@ -185,6 +214,11 @@
   }
 
   try {
+    if (!/^https?:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$)/i.test(request.url)
+      || typeof response.body !== "string"
+      || Number(response.status ?? response.statusCode) !== 200) {
+      return $done({});
+    }
     const decoded = unpack(response.body);
     if (!decoded || !cleanContainer(decoded.value)) return $done({});
     console.log(`JD adblock 2026.11.10.1: ${splashChanged ? "splash" : "promotion/config"} updated`);

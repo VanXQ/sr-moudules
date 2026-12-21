@@ -1,3 +1,38 @@
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Consume whole strings (including escapes) before considering numeric tokens.
+// A reserved marker in decoded input, even via Unicode escapes, aborts the rewrite.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const integers = [];
+  let unsafe = false;
+  function abort() {
+    unsafe = true;
+    throw new Error("unsafe JSON round trip");
+  }
+  function parse(raw) {
+    const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const protectedText = raw.replace(tokens, token => {
+      if (token[0] === '"') {
+        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        return token;
+      }
+      if (!Number.isFinite(Number(token))) abort();
+      if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      return '"' + prefix + (integers.push(token) - 1) + '"';
+    });
+    // In particular, a bare numeric object key must never become valid JSON.
+    if (integers.length) JSON.parse(raw);
+    return JSON.parse(protectedText);
+  }
+  function stringify(value) {
+    if (unsafe) abort();
+    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    if (output.includes(prefix)) abort();
+    return output;
+  }
+  return { parse, stringify };
+})();
+
 const version = 'v0515.1';
 
 const $ = new Env("微博去广告");
@@ -806,6 +841,7 @@ const methodHandlers = {
 
 (function runWeiboMain() {
 	try {
+		if (Number($response.status ?? $response.statusCode) !== 200) return $done({});
 		const original = typeof $response !== 'undefined' ? $response.body : null;
 		const url = typeof $request !== 'undefined' && typeof $request.url === 'string' ? $request.url : '';
 		if (typeof original !== 'string' || !original || !url) {
@@ -813,20 +849,21 @@ const methodHandlers = {
 		}
 		const method = getModifyMethod(url);
 		if (!method) {
-			return $.done({ body: original });
+			return $.done({});
 		}
 		const func = methodHandlers[method];
 		if (typeof func !== 'function') {
-			return $.done({ body: original });
+			return $.done({});
 		}
 		log(method);
-		const data = JSON.parse(original);
+		const data = lossless.parse(original);
 		if (!data || typeof data !== 'object') {
 			return $.done({});
 		}
+		const before = lossless.stringify(data);
 		func(data);
-		const out = JSON.stringify(data);
-		return $.done(out === original ? {} : { body: out });
+		const out = lossless.stringify(data);
+		return $.done(out === before ? {} : { body: out });
 	} catch (err) {
 		log('weibo_main fail-open: ' + err);
 		return $.done({});

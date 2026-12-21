@@ -1,3 +1,38 @@
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Consume whole strings (including escapes) before considering numeric tokens.
+// A reserved marker in decoded input, even via Unicode escapes, aborts the rewrite.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const integers = [];
+  let unsafe = false;
+  function abort() {
+    unsafe = true;
+    throw new Error("unsafe JSON round trip");
+  }
+  function parse(raw) {
+    const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const protectedText = raw.replace(tokens, token => {
+      if (token[0] === '"') {
+        if ((token.includes("\\") ? JSON.parse(token) : token).includes(prefix)) abort();
+        return token;
+      }
+      if (!Number.isFinite(Number(token))) abort();
+      if (/[.eE]/.test(token) || Number.isSafeInteger(Number(token))) return token;
+      return '"' + prefix + (integers.push(token) - 1) + '"';
+    });
+    // In particular, a bare numeric object key must never become valid JSON.
+    if (integers.length) JSON.parse(raw);
+    return JSON.parse(protectedText);
+  }
+  function stringify(value) {
+    if (unsafe) abort();
+    const output = JSON.stringify(value).replace(/"__SR_INT__(\d+)"/g, (_, i) => integers[i] || abort());
+    if (output.includes(prefix)) abort();
+    return output;
+  }
+  return { parse, stringify };
+})();
+
 // 微博开屏去广告脚本（Phase 11c: 独立 MIT 实现，完整覆盖 4 个开屏接口 + 2090/2040 时间窗失效 + fail-open）
 //
 // 覆盖接口：
@@ -53,7 +88,7 @@ function handleSdkAd(raw) {
 	// 多行安全匹配（旧版 /\{.*\}/ 遇到换行会匹配失败导致静默漏放）
 	const m = raw.match(/\{[\s\S]*\}/);
 	if (!m) return null;
-	const data = JSON.parse(m[0]);
+	const data = lossless.parse(m[0]);
 	if (!isPlainObject(data)) return null;
 
 	let changed = false;
@@ -86,11 +121,11 @@ function handleSdkAd(raw) {
 			if (expireSdkAdItem(item)) changed = true;
 		}
 	}
-	return changed ? JSON.stringify(data) + 'OK' : null;
+	return changed ? lossless.stringify(data) + 'OK' : null;
 }
 
 function handleBootPreload(raw) {
-	const data = JSON.parse(raw);
+	const data = lossless.parse(raw);
 	if (!isPlainObject(data)) return null;
 
 	let changed = false;
@@ -117,11 +152,11 @@ function handleBootPreload(raw) {
 		data.background_delay_display_time = ONE_YEAR_SEC;
 		changed = true;
 	}
-	return changed ? JSON.stringify(data) : null;
+	return changed ? lossless.stringify(data) : null;
 }
 
 function handleWbPullAd(raw) {
-	const data = JSON.parse(raw);
+	const data = lossless.parse(raw);
 	if (!isPlainObject(data)) return null;
 
 	let changed = false;
@@ -150,7 +185,7 @@ function handleWbPullAd(raw) {
 		data.background_delay_display_time = ONE_YEAR_SEC;
 		changed = true;
 	}
-	return changed ? JSON.stringify(data) : null;
+	return changed ? lossless.stringify(data) : null;
 }
 
 function modifyMain(url, raw) {
@@ -169,6 +204,7 @@ function modifyMain(url, raw) {
 
 (() => {
 	try {
+		if (Number($response.status ?? $response.statusCode) !== 200) return $done({});
 		const raw = typeof $response !== 'undefined' ? $response.body : null;
 		const url = typeof $request !== 'undefined' ? $request.url : '';
 		const modified = modifyMain(url, raw);

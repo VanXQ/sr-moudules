@@ -67,7 +67,7 @@
 # ---- 外链拦截页自动解码 302 直跳 + B 站分享链接去追踪参数 ----
 外链拦截直跳 = type=http-request,pattern=^https?:\/\/(link\.zhihu\.com\/\?|links\.jianshu\.com\/go\?|www\.jianshu\.com\/go-wild\?|link\.juejin\.cn\/\?|link\.csdn\.net\/\?|sspai\.com\/link\?|weibo\.cn\/sinaurl\?|(?:www|m)\.bilibili\.com\/video\/(?:BV|av)[0-9A-Za-z]+.*\?(?:.*(?:vd_source|spm_id_from|share_source|share_medium|share_plat|share_session_id|share_tag|bbid|utm_)=)),timeout=3,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/link_redirect.js
 
-# ---- 微信内被拦截外链直开（精准匹配拦截提示页，不碰微信登录/支付）----
+# ---- 微信内被拦截外链直开（可选增强：保留原微信风险提示页并仅注入手动直开/复制卡片，不碰登录/支付；关闭本模块即恢复原提示页）----
 微信拦截外链直开 = type=http-response,pattern=^https:\/\/weixin110\.qq\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi,requires-body=1,max-size=524288,timeout=5,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/wechat_unblock.js
 
 [MITM]

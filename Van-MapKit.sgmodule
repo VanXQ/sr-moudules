@@ -5,13 +5,13 @@
 #!category=Apple 增强
 
 [Rule]
+AND,((PROTOCOL,QUIC),(DOMAIN,gspe1-ssl.ls.apple.com)),REJECT-NO-DROP
+AND,((PROTOCOL,QUIC),(DOMAIN,gspe35-ssl.ls.apple.com)),REJECT-NO-DROP
+AND,((PROTOCOL,QUIC),(DOMAIN,gspe35-ssl.ls.apple.cn)),REJECT-NO-DROP
 DOMAIN,gspe1-ssl.ls.apple.com,PROXY
 DOMAIN,gspe35-ssl.ls.apple.com,PROXY
 DOMAIN,gspe35-ssl.ls.apple.cn,PROXY
 DOMAIN,configuration.ls.apple.com,PROXY
-AND,((PROTOCOL,QUIC),(DOMAIN,gspe1-ssl.ls.apple.com)),REJECT-NO-DROP
-AND,((PROTOCOL,QUIC),(DOMAIN,gspe35-ssl.ls.apple.com)),REJECT-NO-DROP
-AND,((PROTOCOL,QUIC),(DOMAIN,gspe35-ssl.ls.apple.cn)),REJECT-NO-DROP
 
 [Map Local]
 ^https?:\/\/gspe1-ssl\.ls\.apple\.com\/pep\/gcc data-type=text data="US" status-code=200 header="Content-Type:text/html"
