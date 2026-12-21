@@ -416,7 +416,7 @@ AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT-NO-DROP
 ^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) - reject-200
 ^https?:\/\/p\d\.meituan\.net\/(bizad|wmbanner)\/\w+\.jpg - reject-200
 ^https?:\/\/p\d\.meituan\.net\/movie\/\w+\.jpg\?(?:[^#?&]+&)*may_covertWebp - reject-200
-^https?:\/\/.*\.meituan\.com\/api\/v\d\/(openscreen\?(?:[^#?&]+&)*ad|appstatus\?(?:[^#?&]+&)*ad|startpicture) - reject-200
+^https?:\/\/.*\.meituan\.com\/api\/v\d\/((?:openscreen|appstatus)\?(?:[^#&]*&)*ad(?=[=&#]|$)|startpicture) - reject-200
 ^http:\/\/s3plus\.meituan\.net\/.*\/brandcpt-vedio\/.*\?(?:[^#?&]+&)*time - reject-200
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.mos\.app\.homepage\.launch - reject-200
 ^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappuccino\/splash - reject-200
@@ -434,7 +434,7 @@ AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT-NO-DROP
 ^https?:\/\/www\.dpfile\.com\/app\/fecommonservice-lottie\/ugc-write-done\/media - reject
 ^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/sns\/(v\d+\/ads\/resource|v\d+\/hey\/\w+\/hey_gallery) - reject-dict
 ^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/marketing\/box\/trigger\? - reject-dict
-^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(openscreen|startpicture)\? - reject-dict
+^https?:\/\/wmapi\.meituan\.com\/api\/v7\/startpicture\? - reject-dict
 ^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?(?:[^#?&]+&)*a=hot_search_users - reject-dict
 ^https?:\/\/wanciwangdata\.oss-cn-beijing\.aliyuncs\.com\/startup\/resource\/content.+ - reject
 ^https?:\/\/t-dsp\.pinduoduo\.com - reject-200
