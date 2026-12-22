@@ -115,6 +115,12 @@ def eval_rules(rule_entries, host: str, proto: str = "TCP", port: int = 443, ip:
 
 def main():
     failures = 0
+    # Shift-Left guardrail: scene branch must not carry stale module/script files
+    stale_mods = sorted(p.name for p in ROOT.glob("*.sgmodule"))
+    stale_scripts = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "scripts").glob("*.js")) if (ROOT / "scripts").exists() else []
+    assert not stale_mods, f"scene branch must not contain legacy modules: {stale_mods}"
+    assert not stale_scripts, f"scene branch must not contain legacy scripts: {stale_scripts}"
+
     home_rules = parse_conf(CONFIGS["在家"])["Rule"]
     ipv6 = [line.split(",")[1].split("/")[0] for _, line in home_rules
             if line.startswith("IP-CIDR6,") and "/128,TAILSCALE" in line]
@@ -143,9 +149,10 @@ def main():
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
 
-        # Verify unified NAS alias van.hwnas [Host] split across all 3 scenes (bypasses MagicDNS hijack on *.ts.net)
-        assert "van.hwnas" in real_ips, f"{scene}: always-real-ip missing van.hwnas"
-        assert "Host" in secs, f"{scene}: missing [Host] section for van.hwnas"
+        # Verify unified NAS & MacBook aliases [Host] split across all 3 scenes (bypasses MagicDNS hijack on *.ts.net)
+        for alias_name in ("van.hwnas", "van.macbook"):
+            assert alias_name in real_ips, f"{scene}: always-real-ip missing {alias_name}"
+        assert "Host" in secs, f"{scene}: missing [Host] section for van.hwnas / van.macbook"
         host_kv = {}
         for lineno, entry in secs["Host"]:
             key, value = entry.split("=", 1)
@@ -159,20 +166,34 @@ def main():
         assert policy == "DIRECT" and rule == "DOMAIN-SUFFIX,tailscale.com,DIRECT", f"{scene}: controlplane route"
         general = {key.strip(): value.strip() for key, value in gen_kv.items()}
         skip = {v.strip() for v in general["skip-proxy"].split(",")}
-        assert ("van.hwnas" in skip) == (scene == "在家"), f"{scene}: alias skip-proxy"
-        assert ("*.ls.apple.com" in skip) == (scene == "出境"), f"{scene}: MapKit skip-proxy"
+        for alias_name in ("van.hwnas", "van.macbook"):
+            assert (alias_name in skip) == (scene == "在家"), f"{scene}: {alias_name} skip-proxy"
+        assert "*.ls.apple.com" in skip, f"{scene}: *.ls.apple.com should be in skip-proxy (Van-MapKit retired)"
         networks = [ipaddress.ip_network(v.strip()) for v in general["tun-excluded-routes"].split(",")]
         lan_ip, tail_ip = "192.168.10.2", "100.121.41.99"
+        mac_lan_ip, mac_tail_ip = "192.168.10.3", "100.108.164.56"
         magic_dns = "hwnas.tailb2c131.ts.net"
-        for address, excluded in ((lan_ip, scene == "在家"), (tail_ip, False), (ipv6[0], False)):
-            assert any(ipaddress.ip_address(address) in n for n in networks) == excluded, f"{scene}: NAS TUN exclusion"
+        mac_magic_dns = "macbook.tailb2c131.ts.net"
+        for address, excluded in (
+            (lan_ip, scene == "在家"),
+            (mac_lan_ip, scene == "在家"),
+            (tail_ip, False),
+            (mac_tail_ip, False),
+            (ipv6[0], False),
+        ):
+            assert any(ipaddress.ip_address(address) in n for n in networks) == excluded, f"{scene}: LAN/Tailscale TUN exclusion"
         expected_nas_ip = lan_ip if scene == "在家" else tail_ip
+        expected_mac_ip = mac_lan_ip if scene == "在家" else mac_tail_ip
         assert host_kv.get("van.hwnas") == expected_nas_ip, (
             f"{scene}: [Host] must map van.hwnas = {expected_nas_ip}, got {host_kv}"
         )
-        assert magic_dns not in host_kv, (
-            f"{scene}: do not put *.ts.net in [Host] (shadowed by built-in Tailscale MagicDNS)"
+        assert host_kv.get("van.macbook") == expected_mac_ip, (
+            f"{scene}: [Host] must map van.macbook = {expected_mac_ip}, got {host_kv}"
         )
+        for ts_host in (magic_dns, mac_magic_dns):
+            assert ts_host not in host_kv, (
+                f"{scene}: do not put *.ts.net in [Host] (shadowed by built-in Tailscale MagicDNS)"
+            )
 
         # Guardrail: Shadowrocket ignores explicit subgroup members when policy-regex-filter is set on the same line
         for gname, g in groups.items():
@@ -234,7 +255,7 @@ def main():
             assert parent in groups and groups[parent]["type"] == "fallback"
             assert groups[parent]["members"] == children
             assert groups[parent]["params"].get("hidden") == "true"
-            assert groups[parent]["params"].get("interval") == "600"
+            assert groups[parent]["params"].get("interval") == "3600"
             assert groups[parent]["params"].get("timeout") == "8"
             assert groups[parent]["params"].get("url")
             for child in children:
@@ -329,10 +350,15 @@ def main():
             ("challenges.cloudflare.com", "TCP", 443, None, expected_non_ai),
             ("github.com", "TCP", 443, None, expected_non_ai),
             ("stripe.com", "TCP", 443, None, expected_non_ai),
-            # Unified NAS alias van.hwnas (DIRECT LAN at home, TAILSCALE away) + MagicDNS always TAILSCALE
+            # Unified NAS & MacBook aliases (DIRECT LAN at home, TAILSCALE away) + MagicDNS & Tailscale peers always TAILSCALE
             ("van.hwnas", "TCP", 18080, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
+            ("van.macbook", "TCP", 3000, None, "DIRECT" if scene == "在家" else "TAILSCALE"),
+            ("van.macbook", "TCP", 3000, expected_mac_ip, "DIRECT" if scene == "在家" else "TAILSCALE"),
             (magic_dns, "TCP", 50814, None, "TAILSCALE"),
+            (mac_magic_dns, "TCP", 3000, None, "TAILSCALE"),
             ("", "TCP", 31805, tail_ip, "TAILSCALE"),
+            ("", "TCP", 3000, mac_tail_ip, "TAILSCALE"),
+            ("", "TCP", 3000, mac_lan_ip, "DIRECT"),
             # Routing only. These checks do not establish TLS identity or service availability.
             (control, "TCP", 443, None, "DIRECT"),
             (magic_dns, "TCP", 18081, None, "TAILSCALE"),
