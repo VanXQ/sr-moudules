@@ -1,7 +1,12 @@
-// Run only the local files referenced by the candidate module. Never parse outputs as Numbers.
+// Run only the local files referenced by the modular per-app switches. Never parse outputs as Numbers.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.resolve(__dirname, '..');
-const moduleText = fs.readFileSync(path.join(root, 'Van-ADBlock.sgmodule'), 'utf8');
+const appsDir = path.join(root, 'modules', 'apps');
+const moduleText = fs.readdirSync(appsDir)
+  .filter(f => f.startsWith('Van-App-') && f.endsWith('.sgmodule'))
+  .sort()
+  .map(f => fs.readFileSync(path.join(appsDir, f), 'utf8'))
+  .join('\n');
 const fixtures = {
   'weibo_main': ['api.weibo.cn/2/statuses/friends/timeline', '"ad":1,"statuses":[]', '"statuses":[]', '"ad":1'],
   'douyin-adblock': ['aweme.snssdk.com/aweme/v1/feed/', '"aweme_list":[{"is_ads":true}]', '"aweme_list":[]'],

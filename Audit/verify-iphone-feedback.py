@@ -138,42 +138,62 @@ script_intercept = [
     "https://wbapp.uve.weibo.com/preload/get_ad?a=1",
 ]
 
-modules = {n: sections(ROOT / f"Van-{n}.sgmodule") for n in ("ADBlock", "Base", "AppCleanup", "YouTube")}
+apps_dir = ROOT / "modules" / "apps"
+app_paths = sorted(apps_dir.glob("Van-App-*.sgmodule"))
+assert len(app_paths) == 13, f"expected 13 app modules, got {len(app_paths)}"
+
+modules = {
+    "Base": sections(ROOT / "Van-Base.sgmodule"),
+    "YouTube": sections(ROOT / "Van-YouTube.sgmodule"),
+}
+for p in app_paths:
+    modules[p.stem.removeprefix("Van-")] = sections(p)
+
+
+def merge(names):
+    combined = defaultdict(list)
+    for n in names:
+        for sec, lines in modules[n].items():
+            combined[sec].extend(lines)
+    return combined
+
+
+app_names = [p.stem.removeprefix("Van-") for p in app_paths]
+views = {
+    "ModularAll": merge(["Base", *app_names, "YouTube"]),
+    "AppsOnly": merge(app_names),
+}
+
 failed = 0
 total = 0
-for app in ("ADBlock", "AppCleanup"):
-    parsed = modules[app]
+for label, parsed in views.items():
     for url in allow:
         total += 1
         b = block_matches(url, parsed)
         s = script_matches(url, parsed)
         if b or s:
-            print(f"{app}: {url}, expected allow, got block={b}, script={s}")
+            print(f"{label}: {url}, expected allow, got block={b}, script={s}")
             failed += 1
     for url in block:
         total += 1
         b = block_matches(url, parsed)
         if not b:
-            print(f"{app}: {url}, expected block=True, got []")
+            print(f"{label}: {url}, expected block=True, got []")
             failed += 1
     for url in script_intercept:
         total += 1
         b = block_matches(url, parsed)
         s = script_matches(url, parsed)
         if b or not s:
-            print(f"{app}: {url}, expected script only (no block shadow), got block={b}, script={s}")
+            print(f"{label}: {url}, expected script only (no block shadow), got block={b}, script={s}")
             failed += 1
-
-for name in ("Rule", "URL Rewrite", "Header Rewrite", "Body Rewrite", "Script", "Map Local"):
-    union = sum((Counter(modules[m][name]) for m in ("Base", "AppCleanup", "YouTube")), Counter())
-    assert Counter(modules["ADBlock"][name]) == union, name
 
 
 def hosts(parsed):
     return {host.strip() for line in parsed["MITM"] for host in line.split("%APPEND%", 1)[1].split(",")}
 
 
-all_hosts = hosts(modules["ADBlock"])
+all_hosts = hosts(views["ModularAll"])
 for hostname in (
     "awp-assets.meituan.net",
     "portal-portm.meituan.com",
@@ -182,6 +202,7 @@ for hostname in (
     "v1-cold.snssdk.com",
     "p3.pstatp.com",
     "free-aos-cdn-image.amap.com",
+    "manga.bilibili.com",
 ):
     assert not any(fnmatchcase(hostname, pattern) for pattern in all_hosts), hostname
 for hostname in (
@@ -194,8 +215,8 @@ for hostname in (
     "m5.amap.com",
 ):
     assert hostname in all_hosts, hostname
-parts = [hosts(modules[m]) for m in ("Base", "AppCleanup", "YouTube")]
+parts = [hosts(modules[m]) for m in ("Base", *app_names, "YouTube")]
 assert set.union(*parts) == all_hosts and sum(map(len, parts)) == len(all_hosts)
-print(f"{total - failed}/{total} URL cases matched expectations; {len(all_hosts)} MITM entries; section equivalence verified")
+print(f"{total - failed}/{total} URL cases matched expectations; {len(all_hosts)} MITM entries across {len(modules)} modular sources")
 if __name__ == "__main__" or failed:
     raise SystemExit(bool(failed))

@@ -68,25 +68,17 @@ def read(path):
 atoms = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","PROTOCOL","IP-CIDR","IP-CIDR6","DST-PORT","DEST-PORT"}
 stages = ("URL Rewrite","Header Rewrite","Map Local","Body Rewrite","http-request","http-response")
 mods = {name:read(args.modules_dir/f"Van-{name}.sgmodule") for name in
-        ("ADBlock","Base","AppCleanup","YouTube","Enhance","MapKit","WeatherKit")}
+        ("Base","YouTube","Enhance","WeatherKit")}
 app_mod_names = []
 apps_dir = args.modules_dir / "modules" / "apps"
-if apps_dir.is_dir():
-    for app_path in sorted(apps_dir.glob("Van-App-*.sgmodule")):
-        key = app_path.stem.removeprefix("Van-")
-        mods[key] = read(app_path)
-        app_mod_names.append(key)
+assert apps_dir.is_dir(), "modules/apps directory is required"
+for app_path in sorted(apps_dir.glob("Van-App-*.sgmodule")):
+    key = app_path.stem.removeprefix("Van-")
+    mods[key] = read(app_path)
+    app_mod_names.append(key)
 scenes = {name:read(args.scenes_dir/f"configs/{name}.conf") for name in ("在家","出门","出境")}
-split = ("Base","AppCleanup","YouTube")
-granular = ("Base", *app_mod_names, "YouTube") if app_mod_names else None
-for section in ("Rule", *stages, "MITM"):
-    full = mods["ADBlock"][section]
-    parts = sum((mods[m][section] for m in split), [])
-    assert Counter(full) == Counter(parts), section
-    if granular:
-        gparts = sum((mods[m][section] for m in granular), [])
-        assert Counter(full) == Counter(gparts), ("granular", section)
-for name in ("ADBlock",*split,*app_mod_names):
+granular = ("Base", *app_mod_names, "YouTube")
+for name in granular:
     for rule in mods[name]["Rule"]:
         if re.search(r",(?:DIRECT|PROXY)(?:,|$)",rule):
             assert rule in exits, (name,rule)
@@ -132,7 +124,7 @@ def kv(group, section):
 
 
 def evaluate(scene, names, switches):
-    enhance, maps, weather = switches
+    enhance, weather = switches
     gen = kv(scenes[scene],"General")
     home = scene=="在家"
     abroad = scene=="出境"
@@ -174,12 +166,21 @@ def evaluate(scene, names, switches):
                   refs([r for _,r in route]),{s:refs(rows) for s,rows in matches.items() if rows})
         return observed
 
-    alias = kv(scenes[scene],"Host")["van.hwnas"]
+    host_map = kv(scenes[scene],"Host")
+    alias = host_map["van.hwnas"]
     excluded = any(ip_address(alias) in ip_network(x.strip()) for x in gen["tun-excluded-routes"].split(","))
     assert excluded == home and ("van.hwnas" in gen["skip-proxy"]) == home
-    assert ("*.ls.apple.com" in gen["skip-proxy"]) == abroad
+    if abroad:
+        assert "*.ls.apple.com" in gen["skip-proxy"]
     probe("NAS","van.hwnas","DIRECT" if home else "TAILSCALE",port=18080,mitm=False)
     probe("NAS","","DIRECT" if home else "TAILSCALE",port=18081,ip=alias)
+    if "van.macbook" in host_map:
+        mac_ip = host_map["van.macbook"]
+        mac_excl = any(ip_address(mac_ip) in ip_network(x.strip()) for x in gen["tun-excluded-routes"].split(","))
+        assert mac_excl == home and ("van.macbook" in gen["skip-proxy"]) == home
+        probe("NAS","van.macbook","DIRECT" if home else "TAILSCALE",port=3000,mitm=False)
+        probe("NAS","","DIRECT" if home else "TAILSCALE",port=3000,ip=mac_ip)
+        probe("NAS","macbook.tailb2c131.ts.net","TAILSCALE",port=3000,mitm=False)
     for rule in scenes["在家"]["Rule"]:
         if ",TAILSCALE" in rule and rule.startswith(("DOMAIN,","IP-CIDR")):
             value = rule.split(",")[1].split("/")[0]
@@ -204,7 +205,8 @@ def evaluate(scene, names, switches):
         probe("D4",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
     probe("ads","adimg.uve.weibo.com/splash.jpg","REJECT")
     for host in ("open.weixin.qq.com","pay.weixin.qq.com","mpay.meituan.com/resource/index.html",
-                 "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-ADBlock.sgmodule"):
+                 "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule",
+                 "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
         probe("business",host,mitm=False)
     probe("Enhance","weixin110.qq.com/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi",
           mitm=enhance,**({"http-response":"wechat_unblock.js"} if enhance else {}))
@@ -214,21 +216,6 @@ def evaluate(scene, names, switches):
             probe("A03","wmapi.meituan.com/api/v7/"+path+"?"+q,**({"URL Rewrite":"reject-200"} if block else {}))
     probe("A04","common.diditaxi.com.cn/common/v1/usercenter/me",**{"Body Rewrite":"catch $original"})
     probe("A04","acs.m.goofish.com/gw/mtop.taobao.idle.trade.full.info/1.0/",mitm=True)
-    for host in ("gspe1-ssl.ls.apple.com","gspe35-ssl.ls.apple.com","gspe35-ssl.ls.apple.cn","configuration.ls.apple.com","www.apple.com"):
-        for proto in ("QUIC","TCP"):
-            active = maps and host.startswith("gspe")
-            policy = hits(scene,host,proto,443,None)[0][0]
-            if maps and host != "www.apple.com":
-                policy = "REJECT-NO-DROP" if active and proto=="QUIC" else "PROXY"
-            probe("A05",host,policy,proto,mitm=active)
-    probe("A05","gspe1-ssl.ls.apple.com/pep/gcc",**({"Map Local":'data="US"'} if maps else {}))
-    manifest = "gspe35-ssl.ls.apple.cn/geo_manifest/dynamic/config?a=1&country_code=CN&b=2"
-    out = probe("A05",manifest,**({"URL Rewrite":"country_code=US","Header Rewrite":"If-None-Match"} if maps else {}))
-    if maps and "URL Rewrite" in out:
-        regex, replacement, _ = out["URL Rewrite"].split()
-        final = re.sub(regex,re.sub(r"\$(\d)",r"\\g<\1>",replacement),"https://"+manifest)
-        assert final=="https://"+manifest.replace(".cn/",".com/").replace("=CN","=US")
-        assert not any(paths(n,final,"URL Rewrite") for n in names)
     probe("A10","weatherkit.apple.com/api/v1/other?ids=10,2",normal,mitm=weather)
     probe("A10","weatherkit.apple.com","REJECT-NO-DROP" if weather else normal,"QUIC",mitm=weather)
     for host in ("weather-analytics-events.apple.com","tthr.apple.com","tether.edge.apple"):
@@ -261,8 +248,7 @@ def evaluate(scene, names, switches):
         probe("scripts", target, **{"http-response":"/"+script+".js"})
     probe("JD-boundary","api.m.jd.com/client.action?functionId=start&client=apple",**{"URL Rewrite":"reject-200","http-response":"jd.js"})
     for target in ("edith.xiaohongshu.com/api/sns/v2/system_service/splash_config","wmapi.meituan.com/api/v7/startpicture?fixture=1",
-                   "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1",
-                   "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
+                   "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1"):
         observed = probe("observe",target)
         if target.startswith("edith."):
             assert "xiaohongshu.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
@@ -270,21 +256,15 @@ def evaluate(scene, names, switches):
 
 
 totals, errors = Counter(), Counter()
-pairs = passed = 0
-modes = (("ADBlock",), split, granular) if granular else (("ADBlock",), split)
+passed = 0
 for scene in scenes:
-    for switches in product((False,True),repeat=3):
-        extra = tuple(n for n,on in zip(("Enhance","MapKit","WeatherKit"),switches) if on)
-        results = []
-        for base in modes:
-            before = errors.total()
-            results.append(evaluate(scene,base+extra,switches))
-            passed += before==errors.total()
-        for r in results[1:]:
-            assert results[0]==r, (scene,switches,"mode drift")
-        pairs += 1
+    for switches in product((False,True),repeat=2):
+        extra = tuple(n for n,on in zip(("Enhance","WeatherKit"),switches) if on)
+        before = errors.total()
+        evaluate(scene,granular+extra,switches)
+        passed += before==errors.total()
 print("未覆盖",dict(unknown),"DNS, TLS, client cross-stage order; observe = D6")
 for name,total in totals.items():
     print(name, f"{total-errors[name]}/{total}")
-print(f"{passed}/{len(modes)*24} groups, {pairs}/24 equivalent sets (modes={len(modes)})")
+print(f"{passed}/12 groups verified (granular modular truth)")
 raise SystemExit(bool(errors.total()))
