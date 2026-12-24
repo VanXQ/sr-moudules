@@ -599,7 +599,6 @@ DOMAIN-SUFFIX,d0.xcar.com.cn,REJECT
 DOMAIN-SUFFIX,cws-cctv.conviva.com,REJECT
 DOMAIN-SUFFIX,customad.cnn.com,REJECT
 DOMAIN-SUFFIX,crs.baidu.com,REJECT
-DOMAIN-SUFFIX,crl.microsoft.com,REJECT
 DOMAIN-SUFFIX,criteo.net,REJECT
 DOMAIN-SUFFIX,criteo.com,REJECT
 DOMAIN-SUFFIX,crashlytics.com,REJECT

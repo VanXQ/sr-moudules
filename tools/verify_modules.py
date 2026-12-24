@@ -103,6 +103,11 @@ SAFE_BROWSING_HOSTS = (
     "safebrowsing.urlsec.qq.com",
 )
 
+# Certificate revocation / PKI endpoints must never be blocked (breaks TLS/OAuth trustd checks)
+CERT_REVOCATION_HOSTS = (
+    "crl.microsoft.com",
+)
+
 
 def parse_module(path: Path, *, allow_general: bool = False) -> tuple[list[str], dict[str, list[tuple[int, str]]], list[str]]:
     headers: list[str] = []
@@ -212,6 +217,8 @@ def verify_all() -> dict[str, int]:
             low = line.lower()
             for sb in SAFE_BROWSING_HOSTS:
                 assert sb not in low, f"{rel}:{ln}: Safe Browsing host must not be blocked: {sb}"
+            for crl in CERT_REVOCATION_HOSTS:
+                assert crl not in low, f"{rel}:{ln}: Certificate revocation host must not be blocked: {crl}"
         stats["rules"] += len(secs["Rule"])
 
         # URL Rewrite / Header Rewrite / Body Rewrite / Map Local hygiene
