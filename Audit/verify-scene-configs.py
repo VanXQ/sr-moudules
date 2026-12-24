@@ -146,6 +146,12 @@ def main():
             "outlook.office365.com",
             "smtp.office365.com",
             "login.microsoftonline.com",
+            "login.live.com",
+            "account.live.com",
+            "graph.microsoft.com",
+            "autodiscover-s.outlook.com",
+            "eas.outlook.com",
+            "outlook.live.com",
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
 
@@ -412,6 +418,12 @@ def main():
             ("outlook.office365.com", "TCP", 443, None, "DIRECT"),
             ("smtp.office365.com", "TCP", 587, None, "DIRECT"),
             ("login.microsoftonline.com", "TCP", 443, None, "DIRECT"),
+            ("login.live.com", "TCP", 443, None, "DIRECT"),
+            ("account.live.com", "TCP", 443, None, "DIRECT"),
+            ("graph.microsoft.com", "TCP", 443, None, "DIRECT"),
+            ("autodiscover-s.outlook.com", "TCP", 443, None, "DIRECT"),
+            ("eas.outlook.com", "TCP", 443, None, "DIRECT"),
+            ("outlook.live.com", "TCP", 443, None, "DIRECT"),
         ]
         if scene != "出境":
             cases.extend([
