@@ -159,6 +159,10 @@ DOMAIN,outlook.live.com,DIRECT
 DOMAIN,imap.gmail.com,AI-Google
 DOMAIN,smtp.gmail.com,Mail-SMTP
 
+# Microsoft Office / MAU 安装包 CDN 直连（避免每次 brew/MAU 更新消耗数 GB 代理流量）
+DOMAIN-SUFFIX,onecdn.static.microsoft,DIRECT
+DOMAIN,officecdnmac.microsoft.com,DIRECT
+
 # 配套通用海外服务与开发工作流（走默认 PROXY）
 DOMAIN-SUFFIX,sentry.io,PROXY
 DOMAIN-SUFFIX,intercom.io,PROXY

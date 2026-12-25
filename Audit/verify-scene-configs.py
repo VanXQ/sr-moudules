@@ -154,6 +154,13 @@ def main():
             "outlook.live.com",
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
+        for cdn_host in (
+            "onecdn.static.microsoft",
+            "*.onecdn.static.microsoft",
+            "res.public.onecdn.static.microsoft",
+            "officecdnmac.microsoft.com",
+        ):
+            assert cdn_host not in real_ips, f"{scene}: download CDN {cdn_host} must not be in always-real-ip"
 
         # Verify unified NAS & MacBook aliases [Host] split across all 3 scenes (bypasses MagicDNS hijack on *.ts.net)
         for alias_name in ("van.hwnas", "van.macbook"):
@@ -452,6 +459,15 @@ def main():
             ("autodiscover-s.outlook.com", "TCP", 443, None, "DIRECT"),
             ("eas.outlook.com", "TCP", 443, None, "DIRECT"),
             ("outlook.live.com", "TCP", 443, None, "DIRECT"),
+            # Microsoft Office / MAU installer CDN -> DIRECT across all scenes (avoid multi-GB proxy burn)
+            ("res.public.onecdn.static.microsoft", "TCP", 443, None, "DIRECT"),
+            ("res-8.public.onecdn.static.microsoft", "TCP", 443, None, "DIRECT"),
+            ("officecdnmac.microsoft.com", "TCP", 443, None, "DIRECT"),
+            # Guard against over-broad microsoft.com DIRECT & keep GitHub Releases CDN on PROXY in 在家/出门
+            ("copilot.microsoft.com", "TCP", 443, None, expected_non_ai),
+            ("odc.officeapps.live.com", "TCP", 443, None, expected_non_ai),
+            ("location.microsoft.com", "TCP", 443, None, expected_non_ai),
+            ("objects.githubusercontent.com", "TCP", 443, None, expected_non_ai),
         ]
         if scene != "出境":
             cases.extend([
