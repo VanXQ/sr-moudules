@@ -29,13 +29,15 @@
   - `response.bundle.js`：`286,476 bytes`，SHA256 `ce1db90d77c44fce972db0c2e319845fc1d6a276d41d772c0294882e59d7f999`
 - 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
 
-### 未启用备用模块（`modules/`，保留外链上游 Release，未镜像脚本本体）
-- 状态：以下 5 个模块均为 **未启用备用**，为避免仓库体积膨胀暂未镜像其上游压缩 bundle；已统一标注「未启用 / 外链上游风险」，并将原 `releases/latest` 动态链接全部钉死至对应确定版本号。未来如需长期启用其中任一模块，须先仿照 WeatherKit 将脚本镜像进 `scripts/third-party/` 并登记 SHA256。
-- **Biliverse/ADBlock**（Apache-2.0，https://github.com/Biliverse/ADBlock ）：`modules/BiliBili-ADBlock.srmodule`，钉死 `v0.7.5`（3 条外部脚本）
-- **Biliverse/Enhanced**（Apache-2.0，https://github.com/Biliverse/Enhanced ）：`modules/BiliBili-Enhanced.srmodule`，钉死 `v0.6.4`（3 条外部脚本）+ `NSNanoCat/PreferencePanes`（Apache-2.0）钉死 `v1.3.3`（`api.js` + `home.html`）
+### 备用流媒体模块（`modules/`）与本地镜像静态资产
+- 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`：
+  - `bridge.mjs`（Apache-2.0，Biliverse，`6,715 bytes`，SHA256 `83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01`）
+  - `home.json`（Apache-2.0，Biliverse，`2,077 bytes`，SHA256 `ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8`）
+  - `theme.css`（Apache-2.0，Biliverse，`1,584 bytes`，SHA256 `373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f`）
+- **Biliverse/ADBlock + Enhanced**（Apache-2.0）：`modules/BiliBili-Purify.srmodule`，钉死 `ADBlock v0.7.5` + `Enhanced v0.6.4` + `NSNanoCat/PreferencePanes v1.3.3`
 - **Biliverse/Global**（Apache-2.0，https://github.com/Biliverse/Global ）：`modules/BiliBili-Global.srmodule`，钉死 `v0.9.3`（3 条外部脚本）
 - **DualSubs/Netflix**（Apache-2.0，https://github.com/DualSubs/Netflix ）：`modules/DualSubs-Netflix.srmodule`，钉死 `v0.6.1` + `DualSubs/Universal` 钉死 `v1.8.4` + `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`
-- **DualSubs/Universal**（Apache-2.0，https://github.com/DualSubs/Universal ）：`modules/DualSubs-Universal.srmodule`，钉死 `v1.8.4`（8 条外部脚本）+ `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`
+- **DualSubs/Universal**（Apache-2.0，https://github.com/DualSubs/Universal ）：`modules/DualSubs-Universal.srmodule`，钉死 `v1.8.4` + `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`
 
 ### zmqcherish/proxy-script — 无许可证
 - 来源：https://github.com/zmqcherish/proxy-script（HEAD `1d9f51bc9a0077d81998bb503ee6158ca83faa73`）；仓库根目录无 LICENSE 文件（2026-12-10 核实）

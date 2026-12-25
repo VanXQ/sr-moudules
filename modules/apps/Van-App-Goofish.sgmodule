@@ -3,17 +3,12 @@
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Goofish.sgmodule — edit src/ instead.
 
 [URL Rewrite]
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome - reject-dict
-^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.ad.expose - reject-200
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.ad\.expose - reject-200
 ^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads - reject-200
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover\/1\.0 - reject-dict
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate\/2\.0 - reject-dict
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh\/1\.0 - reject-dict
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/ - reject-dict
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate\/1\.0 - reject-dict
-^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds - reject-dict
+^https:\/\/acs\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idlemtopsearch\.search\.discover\/1\.0|mtop\.taobao\.idlemtopsearch\.item\.search\.activate\/2\.0|mtop\.taobao\.idlehome\.idle\.coin\.nextfresh\/1\.0|mtop\.taobao\.idle\.playboy\.recommend\/|mtop\.taobao\.idle\.item\.resell\.recommendorhotcate\/1\.0|mtop\.taobao\.idle\.item\.buy\.feeds) - reject-dict
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com(?::443)?\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\/ '(. as $original | try (if (.data.homeTopList | type) == "array" then .data.homeTopList |= map(. as $item | try (select(.sectionType == "kingkongDo")) catch $item) else . end) catch $original) | (. as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(. as $item | try (select(.data.clickParam.args.cardType as $ct | $ct != "homeMultiBanner" and $ct != "mamaAD") | select((.template.name|type=="string")and(.template.name=="idlefish_home_new_commodity_card"or(.template.name|contains("fish_home_tags_item_card"))))) catch $item) else . end) catch $original)'
@@ -31,10 +26,7 @@ http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com(?::443)?\/gw\/mtop\.taobao\
 http-response-jq (?i)^https:\/\/g-acs\.m\.goofish\.com(?::443)?\/gw\/mtop\.taobao\.idlemtopsearch\.search\/ '(. as $original | try (.data.resultList |= map(if .data.item.main.exContent.dislikeFeedback.clickParam.args.bizType == "ad" then empty else . end)) catch $original) | (. as $original | try (delpaths([["data","resultPrefixBar"]])) catch $original)'
 
 [Map Local]
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.list\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.near\.by\.corner\.info\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.shade\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idle\.user\.strategy\.list\/|mtop\.taobao\.idle\.item\.recommend\.list\/|mtop\.taobao\.idle\.local\.near\.by\.corner\.info\/|mtop\.taobao\.idlemtopsearch\.search\.shade\/) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
 hostname = %APPEND% acs.m.goofish.com, g-acs.m.goofish.com

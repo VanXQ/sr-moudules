@@ -111,8 +111,8 @@ const INTERSTITIAL_RULES = [
         target = 'https://' + target;
       }
       if (!isSafeHttpUrl(target)) return $done({});
-      // 防止自跳循环
-      if (target === url) return $done({});
+      // 防止自跳或嵌套回同一中转页造成循环
+      if (target === url || rule.re.test(target)) return $done({});
       const cleaned = stripTrackingParams(target).url;
       return $done(redirect302(cleaned));
     }

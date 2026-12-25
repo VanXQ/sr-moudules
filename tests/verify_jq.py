@@ -1,4 +1,4 @@
-"""Exercise all modular per-app http-response-jq rules with local jq, never a client or live response."""
+"""Exercise all modular per-app http-response-jq rules with local jq, including adversarial fuzzing."""
 import json
 import subprocess
 from pathlib import Path
@@ -28,15 +28,45 @@ def check(label, rule, payload, expected):
     )
     if result.returncode or result.stdout.count("\n") != 1 or json.loads(result.stdout) != expected:
         f, ln = loc_of[rule]
-        print("FAIL", f, label, ln)
+        print("FAIL", f, label, ln, result.stderr.strip())
         failed += 1
 
 
-# Verify every jq filter in modules/apps compiles cleanly and never uses recursive walk()
+# 1. Every jq filter must avoid walk(), wrap in try...catch $original, and pass adversarial fuzzing!
+adversarial_payloads = [
+    None,
+    [],
+    [1, 2, 3],
+    "hello",
+    42,
+    {},
+    {"data": None},
+    {"data": "error"},
+    {"data": [None, 1, "str", {"recommend": {"track_id": 123}, "note_attributes": "not_arr"}]},
+    {"data": {"taskDetailList": [{"terminalConfig": "{broken_json"}]}},
+    {"data": {"sections": [None, 1, {"template": 123, "data": {"clickParam": None}}]}},
+    {"data": {"circleList": [None], "next": "bad"}},
+    {"data": {"disorder_cards": {"top_banner_card": {"data": [None]}}}},
+    {"data": {"scene_list": [None], "show_data": [None]}},
+]
+
+fuzz_total = 0
+fuzz_failed = 0
 for fname, ln, rule in rules_with_loc:
     assert "walk(" not in rule, f"{fname}:{ln}: recursive walk() is forbidden"
+    assert "try (" in rule and "catch $original" in rule, f"{fname}:{ln}: missing try...catch $original fail-open guard"
     check("smoke", rule, {}, {})
+    # Batch all 14 adversarial payloads in one jq invocation per rule for speed
+    expr = rule.split("'")[1]
+    batch_in = "\n".join(json.dumps(p) for p in adversarial_payloads)
+    res = subprocess.run(["jq", "-c", expr], input=batch_in, text=True, capture_output=True)
+    fuzz_total += len(adversarial_payloads)
+    if res.returncode != 0 or len(res.stdout.splitlines()) != len(adversarial_payloads):
+        fuzz_failed += 1
+        failed += 1
+        print(f"FAIL FUZZ {fname}:{ln}: rc={res.returncode} lines={len(res.stdout.splitlines())} err={res.stderr.strip()}")
 
+# 2. Functional checks for Didi (5 rules)
 didi = [r for r in rules if "diditaxi" in r or "udache" in r]
 assert len(didi) == 5, f"expected 5 Didi jq rules, got {len(didi)}"
 for rule in didi:
@@ -50,11 +80,6 @@ for rule in didi:
         },
     ):
         check("shape", rule, payload, payload)
-    total += 1
-    if not rule.endswith("catch $original)'") or "(. as $original | try (" not in rule:
-        f, ln = loc_of[rule]
-        print("FAIL", f, "guard", ln)
-        failed += 1
 
 wallet = {
     "tag": "wallet",
@@ -114,77 +139,40 @@ check(
 )
 bad = {"data": {"cards": [{"tag": "wallet", "items": {}}]}}
 check("items", me, bad, bad)
-trade = {"data": {"components": [{"render": s} for s in ("orderStatusVO", "addressInfoVO", "afterSale", "refund", "new")]}}
-matches = [r for r in rules if "trade\\.full\\.info" in r]
-if matches:
-    for rule in matches:
-        check("trade", rule, trade, trade)
-else:
-    total += 1  # No trade filter registered. URL reachability checked in joint matrix.
 
-# Verify merged Xiaohongshu single-pass jq filters (zero walk(), zero duplicate passes)
-xhs_home = [r for r in rules if "xiaohongshu" in r and r"\/homefeed" in r]
-assert len(xhs_home) == 1, f"expected 1 homefeed jq rule, got {len(xhs_home)}"
-check(
-    "xhs_homefeed",
-    xhs_home[0],
-    {
-        "data": [
-            {"id": 1, "model_type": "note"},
-            {"model_type": "live_v2"},
-            {"ads_info": {"a": 1}},
-            {"is_ads": True},
-            {"recommend": {"track_id": "pgy_1"}},
-            {"note_attributes": ["GOODS"]},
-            {"id": 2, "note_attributes": ["normal"]},
-        ]
-    },
-    {"data": [{"id": 1, "model_type": "note"}, {"id": 2, "note_attributes": ["normal"]}]},
-)
+# 3. Functional checks for remaining Xiaohongshu jq rules (16 rules; 6 hot overlapping rules migrated to xiaohongshu.js)
+xhs_rules = [r for r in rules if "xiaohongshu" in r]
+assert len(xhs_rules) == 16, f"expected 16 Xiaohongshu jq rules (6 migrated to JS), got {len(xhs_rules)}"
 
-xhs_video = [r for r in rules if "xiaohongshu" in r and r"\/note\/videofeed" in r]
-assert len(xhs_video) == 1, f"expected 1 videofeed jq rule, got {len(xhs_video)}"
-check(
-    "xhs_videofeed",
-    xhs_video[0],
-    {
-        "data": [
-            {"id": 1, "illegal_info": "x", "note_statement": "y"},
-            {"model_type": "live"},
-            {"ad": {}},
-            {"order_cooperate": 1},
-            {"note_attributes": ["cooperate"]},
-        ]
-    },
-    {"data": [{"id": 1}]},
-)
-
-xhs_widgets = [r for r in rules if "xiaohongshu" in r and r"\/note\/widgets" in r]
-assert len(xhs_widgets) == 1, f"expected 1 note/widgets jq rule, got {len(xhs_widgets)}"
-assert "walk(" not in xhs_widgets[0], "note/widgets must not use recursive walk()"
-check(
-    "xhs_widgets",
-    xhs_widgets[0],
-    {
-        "data": {
-            "second_jump_bar": {"type": "ads"},
-            "widget_list": [1],
-            "pgy_comment_component": 1,
-            "nested": {"ads_comment_component": 2, "keep": 3},
-            "ok": True,
-        }
-    },
-    {"data": {"nested": {"keep": 3}, "ok": True}},
-)
-
-xhs_trending = [r for r in rules if "xiaohongshu" in r and r"\/search\/trending" in r]
-assert len(xhs_trending) == 1, f"expected 1 search/trending jq rule, got {len(xhs_trending)}"
+xhs_trending = next(r for r in xhs_rules if r"\/search\/trending" in r)
 check(
     "xhs_trending",
-    xhs_trending[0],
+    xhs_trending,
     {"data": {"data": {"title": "t", "queries": [], "extra": "drop"}, "show_line_cnt": 1, "ad_banner": "drop"}},
     {"data": {"data": {"title": "t", "queries": []}, "show_line_cnt": 1}},
 )
 
-print(f"{total-failed}/{total} jq ({len(rules)} rules across modules/apps/)")
+xhs_local = next(r for r in xhs_rules if r"\/localfeed" in r)
+check(
+    "xhs_localfeed",
+    xhs_local,
+    {"data": [{"id": 1}, {"ads_info": {}}, {"is_ads": True}, {"note_attributes": ["pgy"]}]},
+    {"data": [{"id": 1}]},
+)
+
+xhs_task = next(r for r in xhs_rules if r"\/usergrowth\/task\/query" in r)
+check(
+    "xhs_task_valid_fromjson",
+    xhs_task,
+    {"data": {"taskDetailList": [{"terminalConfig": '{"keep":1,"reminder":true}'}]}},
+    {"data": {"taskDetailList": [{"terminalConfig": '{"keep":1}'}]}},
+)
+check(
+    "xhs_task_broken_fromjson_failopen",
+    xhs_task,
+    {"data": {"taskDetailList": [{"terminalConfig": "{broken"}]}},
+    {"data": {"taskDetailList": [{"terminalConfig": "{broken"}]}},
+)
+
+print(f"{total - failed}/{total} jq functional + {fuzz_total - fuzz_failed}/{fuzz_total} adversarial fuzz ({len(rules)} rules across modules/apps/)")
 raise SystemExit(bool(failed))

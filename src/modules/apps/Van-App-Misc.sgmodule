@@ -1,0 +1,13 @@
+#!name=其它应用开屏去广告
+#!desc=零散第三方应用 OSS 开屏广告净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[URL Rewrite]
+^https?:\/\/xhtz\.oss-cn-guangzhou\.aliyuncs\.com\/home\/member\/.+\.png$ - reject-200
+^https?:\/\/wanciwangdata\.oss-cn-beijing\.aliyuncs\.com\/startup\/resource\/content.+ - reject
+^https:\/\/dudian-oss\.oss-cn-shenzhen\.aliyuncs\.com\/dlabel\/1\/startpage - reject
+
+[MITM]
+hostname = %APPEND% dudian-oss.oss-cn-shenzhen.aliyuncs.com, wanciwangdata.oss-cn-beijing.aliyuncs.com, xhtz.oss-cn-guangzhou.aliyuncs.com

@@ -3,7 +3,7 @@
 
 Usage:
   python3 -B tools/check_all.py
-  python3 -B tools/check_all.py --scenes-dir /path/to/codex-scene-configs-worktree
+  python3 -B tools/check_all.py --scenes-dir /path/to/codex-scene-configs-dir
 """
 
 from __future__ import annotations
@@ -31,16 +31,20 @@ def main() -> int:
         "--scenes-dir",
         type=Path,
         default=None,
-        help="Optional path to codex/scene-configs worktree to run Audit/verify-joint-matrix.py",
+        help="Optional path to codex/scene-configs directory to run tests/verify_joint_matrix.py",
     )
     args = parser.parse_args()
 
     steps: list[tuple[str, list[str]]] = [
+        ("build-parity", [sys.executable, "-B", "tools/build_repo.py", "--check"]),
         ("static-gatekeeper", [sys.executable, "-B", "tools/verify_modules.py"]),
-        ("scripts-bigint", ["node", "Audit/verify-scripts-bigint.js"]),
-        ("jq-filters", [sys.executable, "-B", "Audit/verify-jq.py"]),
-        ("iphone-feedback", [sys.executable, "-B", "Audit/verify-iphone-feedback.py"]),
-        ("feedback-model", [sys.executable, "-B", "Audit/verify-feedback-model.py"]),
+        ("regex-equivalence", [sys.executable, "-B", "tests/verify_regex_equiv.py"]),
+        ("scripts-bigint", ["node", "tests/verify_scripts_bigint.js"]),
+        ("enhance-scripts", ["node", "tests/verify_enhance_scripts.js"]),
+        ("jq-filters-fuzz", [sys.executable, "-B", "tests/verify_jq.py"]),
+        ("failopen-harness", ["node", "tests/failopen_harness/run.js", "--quiet"]),
+        ("iphone-feedback", [sys.executable, "-B", "tests/verify_iphone_feedback.py"]),
+        ("feedback-model", [sys.executable, "-B", "tests/verify_feedback_model.py"]),
     ]
     if args.scenes_dir is not None:
         steps.append(
@@ -49,7 +53,7 @@ def main() -> int:
                 [
                     sys.executable,
                     "-B",
-                    "Audit/verify-joint-matrix.py",
+                    "tests/verify_joint_matrix.py",
                     "--modules-dir",
                     str(ROOT),
                     "--scenes-dir",
