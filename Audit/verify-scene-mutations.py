@@ -17,6 +17,8 @@ faults = {
     "MagicDNS": source.replace("[Host]\n", "[Host]\n*.ts.net = 192.0.2.1\n"),
     "duplicate": source.replace(alias, alias + " 192.0.2.1\n" + alias),
     "18081": source.replace("[Rule]\n", "[Rule]\nDST-PORT,18081,REJECT\n"),
+    "floating": re.sub(r"(ios_rule_script/)[0-9a-f]{40}(/)", r"\1master\2", source, count=1),
+    "AI-JP": source.replace("policy-select-name=日本 02-优化-GPT", "policy-select-name=日本 02-大厂优化-GPT"),
 }
 passed = 0
 for label, damaged in faults.items():

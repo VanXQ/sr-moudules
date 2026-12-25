@@ -248,7 +248,8 @@ def main():
             assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
 
         assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be pure manual select"
-        assert groups["AI-JP"]["params"].get("policy-select-name") == "日本 02-大厂优化-GPT"
+        assert groups["AI-JP"]["params"].get("policy-select-name") == "日本 02-优化-GPT", f"{scene}: AI-JP default must be 日本 02-优化-GPT"
+        assert "大厂优化" not in groups["AI-JP"]["params"].get("policy-select-name", ""), f"{scene}: deprecated AI-JP node"
         jp_re = re.compile(groups["AI-JP"]["params"]["policy-regex-filter"])
         for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 01 | AnyTLS", "JP-FIXED-01", "JP-BALANCER-01"):
             assert jp_re.search(jp_node), f"{scene}: AI-JP regex failed to match {jp_node!r}"
@@ -284,13 +285,40 @@ def main():
             assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
             assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
 
-        # Verify every rule policy is valid and no duplicate (type, value) keys exist
+        # Verify every rule policy is valid, no duplicate keys, no floating external lists,
+        # no REJECT-DROP, canonical CIDRs with no-resolve, and no unreachable suffix duplicates
         seen_keys = Counter()
+        seen_suffixes = []  # (suffix, policy, lineno)
         for lineno, line in secs["Rule"]:
             rtype, val, policy = split_rule(line)
+            if policy == "REJECT-DROP":
+                print(f"FAIL {scene}:{lineno}: forbidden REJECT-DROP in {line}")
+                failures += 1
             if policy not in valid_policies:
                 print(f"FAIL {scene}:{lineno}: unknown policy {policy!r} in {line}")
                 failures += 1
+            if rtype in ("RULE-SET", "DOMAIN-SET"):
+                if re.search(r"raw\.githubusercontent\.com/[^/]+/[^/]+/(?:master|main)/", val):
+                    print(f"FAIL {scene}:{lineno}: floating branch URL (must pin commit SHA): {val}")
+                    failures += 1
+            if rtype in ("IP-CIDR", "IP-CIDR6"):
+                parts = [p.strip() for p in line.split(",")]
+                try:
+                    ipaddress.ip_network(val, strict=True)
+                except ValueError as exc:
+                    print(f"FAIL {scene}:{lineno}: non-canonical CIDR {val!r}: {exc}")
+                    failures += 1
+                if "no-resolve" not in parts[3:]:
+                    print(f"FAIL {scene}:{lineno}: missing no-resolve on {line}")
+                    failures += 1
+            if rtype in ("DOMAIN", "DOMAIN-SUFFIX"):
+                for prev_suf, prev_pol, prev_ln in seen_suffixes:
+                    if val == prev_suf or val.endswith("." + prev_suf):
+                        print(f"FAIL {scene}:{lineno}: unreachable {line} shadowed by L{prev_ln} DOMAIN-SUFFIX,{prev_suf},{prev_pol}")
+                        failures += 1
+                        break
+                if rtype == "DOMAIN-SUFFIX":
+                    seen_suffixes.append((val, policy, lineno))
             if rtype in ("DOMAIN", "DOMAIN-SUFFIX", "IP-CIDR", "IP-CIDR6"):
                 seen_keys[(rtype, val)] += 1
         dups = [(k, c) for k, c in seen_keys.items() if c > 1]
