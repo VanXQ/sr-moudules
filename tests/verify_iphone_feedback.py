@@ -136,6 +136,8 @@ script_intercept = [
     "https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php?a=1",
     "https://wbapp.uve.weibo.com/wbapplua/wbpullad.lua?a=1",
     "https://wbapp.uve.weibo.com/preload/get_ad?a=1",
+    "https://edith.xiaohongshu.com/api/sns/v2/system_service/splash_config?fixture=1",
+    "https://edith.xiaohongshu.com/api/sns/v1/system_service/config?fixture=1",
 ]
 
 apps_dir = ROOT / "modules" / "apps"

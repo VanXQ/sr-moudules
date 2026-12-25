@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', '..', 'scripts');
+const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'scripts');
 const VM_TIMEOUT_MS = 5000;
 const SETTLE_MS = 30; // let any microtask / stray async $done surface
 

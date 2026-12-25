@@ -4,7 +4,7 @@ from collections import defaultdict
 import runpy
 
 
-source = Path(__file__).with_name("verify-iphone-feedback.py")
+source = Path(__file__).with_name("verify_iphone_feedback.py")
 model = runpy.run_path(str(source))
 url = "https://example.org/test"
 failed = []

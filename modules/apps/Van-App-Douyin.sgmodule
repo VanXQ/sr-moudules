@@ -3,6 +3,7 @@
 #!author=VanXQ
 #!homepage=https://github.com/VanXQ/sr-moudules
 #!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Douyin.sgmodule — edit src/ instead.
 
 [Rule]
 DOMAIN-SUFFIX,xlog.snssdk.com,REJECT
@@ -89,41 +90,11 @@ DOMAIN-SUFFIX,ug.snssdk.com,REJECT
 DOMAIN-SUFFIX,vas-hl-x.snssdk.com,REJECT
 
 [URL Rewrite]
-^https?:\/\/aweme\.snssdk\.com\/aweme\/v1\/screen\/ad\/?(?:\?[^#]*)?$ - reject-200
-^https?:\/\/.+\.(amemv|snssdk)\.com\/aweme\/v\d\/(splash|ad\/splash)\/?(?:\?[^#]*)?$ - reject-200
-^https?:\/\/api\d?\.musical\.ly\/api\/ad\/ - reject-img
-^https?:\/\/sf3-be-pack\.pglstatp-toutiao\.com\/img\/ad\.union\.api - reject
-^https?:\/\/gurd\.snssdk\.com\/src\/server\/v3\/package - reject
-^https?:\/\/dsp\.toutiao\.com\/api\/xunfei\/ads\/ - reject-200
-^https?:\/\/api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/.+ - reject
-^https?:\/\/api-access\.pangolin-sdk-toutiao-b\.com\/api\/ad\/union\/sdk\/get_ads - reject
-^https?:\/\/api-access\.(pangolin-sdk-toutiao|pangolin-sdk-toutiao1)\.com\/api\/ad - reject
-^https?:\/\/[\w-]+\.snssdk\.com\/.+_ad\/ - reject
-^https?:\/\/[\w-]+\.amemv\.com\/aweme\/v\d\/ad\/ - reject
-^https?:\/\/.+\.snssdk\.com\/video\/play\/1\/toutiao\/.+\/mp4 - reject
-^https?:\/\/.+\.snssdk\.com\/motor\/operation\/activity\/display\/config\/V2\/ - reject-200
-^https?:\/\/.+\.snssdk.com\/api\/ad\/.+ - reject
-^https?:\/\/.+\.pstatp\.com\/obj\/mosaic-legacy\/.+\?(?:[^#?&]+&)*from\=ad - reject
-^https?:\/\/.+\.pstatp\.com\/bytecom\/resource\/track_log\/src\/.+ - reject
-^https?:\/\/.+\.pglstatp-toutiao\.com - reject
-^https?:\/\/.+\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/(get_ads|stats|settings)\/ - reject
-^https?:\/\/.+\.byteimg\.com\/web\.business\.image - reject
-^https?:\/\/.+\.byteimg\.com\/ad-app-package - reject
-^https?:\/\/.+\.byteimg.com/tos-cn-i-1yzifmftcy\/(.+)-jpeg\.jpeg - reject
-^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-pattern\/renderer - reject
-^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/web\.business\.image\/.+ - reject
-^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/(ad-app-package|ad)\/.+ - reject
-^https?:\/\/.+\.(amemv|musical|snssdk|tiktokv)\.com\/(api|motor)\/ad\/ - reject-200
-^https?://[\w-]+\.(amemv|musical|snssdk|tiktokv)\.(com|ly)/(api|motor)/ad/ - reject
-^https:\/\/webcast-open\.douyin\.com\/webcast\/openapi\/feed\/\? - reject-dict
-^https:\/\/sf\d+-fe-tos\.pglstatp-toutiao\.com\/obj\/ad-pattern\/ - reject
-^https:\/\/ether-pack\.pangolin-sdk-toutiao\.com\/union\/endcard\/ - reject
+^https?:\/\/aweme\.snssdk\.com\/(?:aweme\/v1\/screen\/ad\/?(?:\?[^#]*)?$|aweme\/v\d\/(?:splash|ad\/splash)\/?(?:\?[^#]*)?$|motor\/operation\/activity\/display\/config\/V2\/|motor\/ad\/) - reject-200
+^https?:\/\/aweme\.snssdk\.com\/(?:.+_ad\/|video\/play\/1\/toutiao\/.+\/mp4|api\/ad\/) - reject
 
 [Script]
-抖音信息流去广告 = type=http-response,pattern=^https?:\/\/.+?\.(amemv|snssdk)\.com\/aweme\/v\d\/(feed|aweme\/post|follow\/feed|nearby\/feed|search\/item|general\/search\/single|hot\/search\/video\/list)\/,requires-body=1,max-size=2097152,timeout=5,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/douyin-adblock.js
-
-[Map Local]
-(?i)^https:\/\/api5-normal-lq\.amemv\.com\/api\/ad\/ data-type=text data="" status-code=404
+抖音信息流去广告 = type=http-response,pattern=^https?:\/\/aweme\.snssdk\.com\/aweme\/v\d\/(?:feed|aweme\/post|follow\/feed|nearby\/feed|search\/item|general\/search\/single|hot\/search\/video\/list)\/,requires-body=1,max-size=2097152,timeout=5,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/douyin-adblock.js
 
 [MITM]
 hostname = %APPEND% aweme.snssdk.com

@@ -18,11 +18,11 @@ function decodeHtmlEntities(str) {
   return str
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
       const cp = parseInt(hex, 16);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _;
     })
     .replace(/&#(\d+);/g, (_, dec) => {
       const cp = parseInt(dec, 10);
-      return Number.isFinite(cp) ? String.fromCodePoint(cp) : _;
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : _;
     })
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -104,12 +104,14 @@ function notifyOpenUrl(targetUrl) {
 
 function injectCard(html, targetUrl) {
   const safeHref = escapeHtml(targetUrl);
+  // 通过 data-url 传递目标链接，杜绝 JSON.stringify 双引号截断 onclick 属性导致按钮失效
+  const copyJs = "(function(btn){var u=btn.getAttribute('data-url');if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alert('已复制原链接');}).catch(function(){prompt('请长按复制：',u);});}else{prompt('请长按复制：',u);}})(this)";
   const card = `<div id="van-wechat-unblock" style="position:relative;z-index:99999;margin:16px;padding:16px;border-radius:12px;background:#111827;color:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);">`
     + `<div style="font-size:15px;font-weight:600;margin-bottom:8px;">已提取被微信拦截的原链接</div>`
     + `<div style="font-size:12px;line-height:1.45;word-break:break-all;color:#d1d5db;margin-bottom:14px;">${safeHref}</div>`
     + `<div style="display:flex;gap:10px;">`
     + `<a href="${safeHref}" rel="noopener noreferrer" style="flex:1;text-align:center;padding:10px 12px;border-radius:8px;background:#22c55e;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">直接访问原链接</a>`
-    + `<button type="button" onclick="(function(){var u=${JSON.stringify(targetUrl)};if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){alert('已复制原链接');}).catch(function(){prompt('请长按复制：',u);});}else{prompt('请长按复制：',u);}})()" style="padding:10px 14px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#f9fafb;font-size:14px;">复制</button>`
+    + `<button type="button" data-url="${safeHref}" onclick="${copyJs}" style="padding:10px 14px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#f9fafb;font-size:14px;">复制</button>`
     + `</div></div>`;
 
   if (/<body[^>]*>/i.test(html)) {
@@ -120,7 +122,10 @@ function injectCard(html, targetUrl) {
 
 (() => {
   try {
-    const raw = typeof $response !== 'undefined' ? $response.body : null;
+    if (typeof $response === 'undefined' || !$response) return $done({});
+    const status = $response.status ?? $response.statusCode;
+    if (status !== undefined && Number(status) !== 200) return $done({});
+    const raw = $response.body;
     if (typeof raw !== 'string' || !raw || raw.indexOf('cgiData') === -1) {
       return $done({});
     }

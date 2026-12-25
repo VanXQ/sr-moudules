@@ -499,7 +499,6 @@ DOMAIN-SUFFIX,googlesyndication.com,REJECT
 DOMAIN-SUFFIX,googlesyndication-cn.com,REJECT
 DOMAIN-SUFFIX,googlecommerce.com,REJECT
 DOMAIN-SUFFIX,googleadsserving.cn,REJECT
-DOMAIN-SUFFIX,googleadservices.com,REJECT
 DOMAIN-SUFFIX,google-analytics.com,REJECT
 DOMAIN-SUFFIX,golden1.sogou.com,REJECT
 DOMAIN-SUFFIX,giocdn.com,REJECT
@@ -778,7 +777,6 @@ DOMAIN-SUFFIX,adshmmsg.qq.com,REJECT
 DOMAIN-SUFFIX,adshmct.qq.com,REJECT
 DOMAIN-SUFFIX,adsgroup.qq.com,REJECT
 DOMAIN-SUFFIX,adsfile.qq.com,REJECT
-DOMAIN-SUFFIX,adservice.sigmob.cn,REJECT
 DOMAIN-SUFFIX,adserver.yahoo.com,REJECT
 DOMAIN-SUFFIX,adsense.html5.qq.com,REJECT
 DOMAIN-SUFFIX,adsence.sogou.com,REJECT
@@ -822,7 +820,6 @@ DOMAIN-SUFFIX,adimg3.search.naver.net,REJECT
 DOMAIN-SUFFIX,adimages.sina.com.hk,REJECT
 DOMAIN-SUFFIX,adimages.go.com,REJECT
 DOMAIN-SUFFIX,adhouyi.com,REJECT
-DOMAIN-SUFFIX,adguanggao.eee114.com,REJECT
 DOMAIN-SUFFIX,adeng.hpplay.cn,REJECT
 DOMAIN-SUFFIX,addthisedge.com,REJECT
 DOMAIN-SUFFIX,addthis.com,REJECT
@@ -960,7 +957,6 @@ DOMAIN,iadcontent.apple.com,REJECT
 DOMAIN,iad.apple.com,REJECT
 DOMAIN,huyafile.msstatic.com,REJECT
 DOMAIN,hc-ssp.sm.cn,REJECT
-DOMAIN,h.trace.qq.com,REJECT
 DOMAIN,geo2.adobe.com,REJECT
 DOMAIN,galaxy.bjcathay.com,REJECT
 DOMAIN,f74f7f7765f8a2f6.ngaa.net.cn,REJECT
@@ -980,7 +976,6 @@ DOMAIN,asimgs.pplive.cn,REJECT
 DOMAIN,apple.comscoreresearch.com,REJECT
 DOMAIN,apis.alenable.com,REJECT
 DOMAIN,api.iegadp.qq.com,REJECT
-DOMAIN,api-adservices.apple.com,REJECT
 DOMAIN,analytics.tuhu.com,REJECT
 DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
@@ -1008,7 +1003,7 @@ DOMAIN,activity-ag.awemeughun.com,REJECT
 DOMAIN,aaid.uyunad.com,REJECT
 DOMAIN,a-remad.qm989.com,REJECT
 DOMAIN,39d83s.com,REJECT
-IP-CIDR,203.107.1.1/24,REJECT,no-resolve
+IP-CIDR,203.107.1.0/24,REJECT,no-resolve
 DOMAIN,abyss.cyapi.cn,REJECT
 DOMAIN,ad.cyapi.cn,REJECT
 AND,((DEST-PORT,18000),(PROTOCOL,STUN)),REJECT
@@ -1044,13 +1039,10 @@ IP-CIDR,116.211.198.237/32,REJECT,no-resolve
 DOMAIN,adsys.nineton.cn,REJECT
 DOMAIN,adcdn.ccqyj.com,REJECT
 DOMAIN,ad.v3mh.com,REJECT
-DOMAIN,adserviceretry.kglink.cn,REJECT
 IP-CIDR,111.206.98.63/32,REJECT,no-resolve
 DOMAIN,axxd.xmseeyouyima.com,REJECT
 DOMAIN,ad.myfriday.cn,REJECT
 IP-CIDR,182.92.244.70/32,REJECT,no-resolve
-AND,((URL-REGEX,"^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
-AND,((URL-REGEX,"^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
 DOMAIN,apimall.qbb6.com,REJECT
 DOMAIN,huatuocode.huatuo.qq.com,REJECT
 DOMAIN,info4.video.qq.com,REJECT
@@ -1314,9 +1306,6 @@ DOMAIN-SUFFIX,analyze.lemurbrowser.com,REJECT
 DOMAIN-SUFFIX,andrqd.play.aiseet.atianqi.com,REJECT
 DOMAIN-SUFFIX,ap.dongdianqiu.com,REJECT
 DOMAIN-SUFFIX,ap.dongqiudi.com,REJECT
-DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao3.com,REJECT
-DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao4.com,REJECT
-DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao5.com,REJECT
 DOMAIN-SUFFIX,api-ad-data.kajicam.com,REJECT
 DOMAIN-SUFFIX,api-ad-product.huxiu.com,REJECT
 DOMAIN-SUFFIX,api-gd.hiaiabc.com,REJECT
@@ -1387,7 +1376,6 @@ DOMAIN-SUFFIX,g-staic.ganjingworld.com,REJECT
 DOMAIN-SUFFIX,g2.ganjing.world,REJECT
 DOMAIN-SUFFIX,getui.cn,REJECT
 DOMAIN-SUFFIX,globalapi.ad.xiaomi.com,REJECT
-DOMAIN-SUFFIX,googleadservices-cn.com,REJECT
 DOMAIN-SUFFIX,googletagservices-cn.com,REJECT
 DOMAIN-SUFFIX,h5.analytics.126.net,REJECT
 DOMAIN-SUFFIX,hanlanad.com,REJECT
@@ -1459,7 +1447,6 @@ DOMAIN-SUFFIX,mpcfg.fancydsp.com,REJECT
 DOMAIN-SUFFIX,msdk.voiceads.cn,REJECT
 DOMAIN-SUFFIX,mssdk.volces.com,REJECT
 DOMAIN-SUFFIX,offerwall.yandex.net,REJECT
-DOMAIN-SUFFIX,omgmta.play.aiseet.atianqi.com,REJECT
 DOMAIN-SUFFIX,openadapi.fancydsp.com,REJECT
 DOMAIN-SUFFIX,optimus-ads.amap.com,REJECT
 DOMAIN-SUFFIX,otheve.play.aiseet.atianqi.com,REJECT
@@ -1590,8 +1577,6 @@ DOMAIN-SUFFIX,banner.alimama.com,REJECT
 DOMAIN-SUFFIX,beacon.cdn.qq.com,REJECT
 DOMAIN-SUFFIX,braze.com,REJECT
 DOMAIN-SUFFIX,browsertdidticket.m.qq.com,REJECT
-DOMAIN-SUFFIX,btrace.qq.com,REJECT
-DOMAIN-SUFFIX,btrace.video.qq.com,REJECT
 DOMAIN-SUFFIX,buluo.qq.com,REJECT
 DOMAIN-SUFFIX,bzclk.baidu.com,REJECT
 DOMAIN-SUFFIX,c-5uwzmx78pmca09x24aiux2euavx2ekwu.g00.msn.com,REJECT
@@ -1648,14 +1633,10 @@ DOMAIN-SUFFIX,mqqad.html5.qq.com,REJECT
 DOMAIN-SUFFIX,mqqadr.reader.qq.com,REJECT
 DOMAIN-SUFFIX,ms.bdimg.com,REJECT
 DOMAIN-SUFFIX,mta.qq.com,REJECT
-DOMAIN-SUFFIX,mtrace.qq.com,REJECT
 DOMAIN-SUFFIX,nadvideo.baidu.com,REJECT
 DOMAIN-SUFFIX,newlog.reader.qq.com,REJECT
 DOMAIN-SUFFIX,novelsns.html5.qq.com,REJECT
 DOMAIN-SUFFIX,omgid.qq.com,REJECT
-DOMAIN-SUFFIX,omgmta.play.ott.video.qq.com,REJECT
-DOMAIN-SUFFIX,omgmta.qq.com,REJECT
-DOMAIN-SUFFIX,omgmta1.qq.com,REJECT
 DOMAIN-SUFFIX,p.alimama.com,REJECT
 DOMAIN-SUFFIX,pb.i.sogou.com,REJECT
 DOMAIN-SUFFIX,pclog.suishenyun.net,REJECT
@@ -1703,8 +1684,6 @@ DOMAIN-SUFFIX,tianshu.gtimg.cn,REJECT
 DOMAIN-SUFFIX,tracker.baidu.com,REJECT
 DOMAIN-SUFFIX,tuiguang.baidu.com,REJECT
 DOMAIN-SUFFIX,ugcup.music.qq.com,REJECT
-DOMAIN-SUFFIX,umeng.com,REJECT
-DOMAIN-SUFFIX,umengcloud.com,REJECT
 DOMAIN-SUFFIX,unionsug.baidu.com,REJECT
 DOMAIN-SUFFIX,unitelogreport.reader.qq.com,REJECT
 DOMAIN-SUFFIX,vwhi.gou.sogou.com,REJECT

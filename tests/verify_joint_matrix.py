@@ -68,7 +68,7 @@ def read(path):
 atoms = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","PROTOCOL","IP-CIDR","IP-CIDR6","DST-PORT","DEST-PORT"}
 stages = ("URL Rewrite","Header Rewrite","Map Local","Body Rewrite","http-request","http-response")
 mods = {name:read(args.modules_dir/f"Van-{name}.sgmodule") for name in
-        ("Base","YouTube","Enhance","WeatherKit")}
+        ("Base","YouTube","Enhance","Enhance-UrlClean","WeatherKit")}
 app_mod_names = []
 apps_dir = args.modules_dir / "modules" / "apps"
 assert apps_dir.is_dir(), "modules/apps directory is required"
@@ -210,6 +210,8 @@ def evaluate(scene, names, switches):
         probe("business",host,mitm=False)
     probe("Enhance","weixin110.qq.com/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi",
           mitm=enhance,**({"http-response":"wechat_unblock.js"} if enhance else {}))
+    probe("Enhance-UrlClean","www.bilibili.com/video/BV1xx411c7mD?vd_source=abc",
+          mitm=enhance,**({"http-request":"link_redirect.js"} if enhance else {}))
     for path in ("openscreen","appstatus"):
         for q in ("ad","ad=1","city=1&ad","ad&x=1","city=1&ad=1","address=1","city=1&addressId=2","admin","k=ad"):
             block = re.search(r"(?:^|&)ad(?:[=&]|$)",q)
@@ -251,7 +253,7 @@ def evaluate(scene, names, switches):
                    "m.ctrip.com/restapi/soa2/13916/scjson/tripAds","bootrealtime.uve.weibo.com/v2/ad/realtime?fixture=1"):
         observed = probe("observe",target)
         if target.startswith("edith."):
-            assert "xiaohongshu.js" in observed["http-response"] and "reject-200" in observed["URL Rewrite"]
+            assert "xiaohongshu.js" in observed["http-response"] and "URL Rewrite" not in observed
     return snapshot
 
 
@@ -259,7 +261,7 @@ totals, errors = Counter(), Counter()
 passed = 0
 for scene in scenes:
     for switches in product((False,True),repeat=2):
-        extra = tuple(n for n,on in zip(("Enhance","WeatherKit"),switches) if on)
+        extra = (("Enhance","Enhance-UrlClean") if switches[0] else ()) + (("WeatherKit",) if switches[1] else ())
         before = errors.total()
         evaluate(scene,granular+extra,switches)
         passed += before==errors.total()

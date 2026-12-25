@@ -1,0 +1,22 @@
+#!name=携程去广告
+#!desc=携程与去哪儿开屏及广告接口净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+DOMAIN-SUFFIX,cdid.trip.com,REJECT
+DOMAIN-SUFFIX,chloro.trip.com,REJECT
+DOMAIN-SUFFIX,ma-adx.ctrip.com,REJECT
+DOMAIN-SUFFIX,u.ctrip.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/[0-9]{5}\/json\/getTimeZoneServerIpList\?(?:[^#?&]+&)*__gw_os=IOS - reject-200
+^https?:\/\/m\.ctrip\.com\/restapi\/soa2\/[0-9]+\/json\/getAdsList(?:\?[^#]*)?$ - reject-200
+^https?:\/\/m\.ctrip\.com\/restapi\/[\w/]+tripAds - reject-dict
+
+[Map Local]
+(?i)^https:\/\/m\.ctrip\.com\/restapi\/soa2\/12673\/queryWeChatHotEvent data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% m.ctrip.com

@@ -1,0 +1,43 @@
+#!name=滴滴出行去广告
+#!desc=滴滴与嘀嗒出行开屏及非核心推广卡片净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+DOMAIN,gwp.xiaojukeji.com,REJECT
+DOMAIN,gwpgz.diditaxi.com.cn,REJECT
+DOMAIN,adtrack.xiaojukeji.com,REJECT
+DOMAIN-SUFFIX,omgup.xiaojukeji.com,REJECT
+DOMAIN-SUFFIX,omgup1.xiaojukeji.com,REJECT
+DOMAIN-SUFFIX,static.diditaxi.com.cn,REJECT
+
+[URL Rewrite]
+^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget - reject-dict
+^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/get(Ruled|Preload|PasMultiNotices) - reject-200
+^https?:\/\/capis[^\/]*\.didapinche\.com\/ad\/cx\/startup - reject-200
+^https?:\/\/omgup[0-9]\.xiaojukeji\.com\/api - reject-200
+^https?:\/\/hd\.xiaojukeji\.com\/d - reject-dict
+^https?:\/\/ct\.xiaojukeji\.com\/agent\/v3\/feeds - reject
+^https?:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?(?:[^#?&]+&)*ns=daijia-front&name= - reject-dict
+
+[Body Rewrite]
+http-response-jq ^https:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me '(. as $original | try (if (.data.cards | type == "array" and all(.[]; type == "object" and (.tag != "wallet" or (.items | type == "array")))) then .data.cards |= map(select(.title != "天天领福利") | if .tag == "wallet" then .items |= map(select(.title != "天天领福利")) else . end) else . end) catch $original)'
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/core '(. as $original | try (if (.data.order_cards.nav_list_card.data | type == "array" and all(.[]; .nav_id | type == "string")) and (.data.disorder_cards.bottom_nav_list.data | type == "array" and all(.[]; .id | type == "string")) then .data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "carmate")) | .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "v6x_home" or .id == "home_page" or .id == "user_center")) else . end) catch $original)'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/pre-sale\/v1\/other\/pGetSceneList '(. as $original | try (if (.data.scene_list | type == "array") and (.data.show_data | type == "array" and all(.[]; (.scene_ids == null or (.scene_ids | type == "array")))) then .data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data[] |= (if .scene_ids then .scene_ids |= map(select(. != "scene_coupon_mall")) else . end) else . end) catch $original)'
+http-response-jq ^https:\/\/conf\.diditaxi\.com\.cn\/ota\/na\/yuantu\/infoList '(. as $original | try (if (.data.disorder_cards.top_banner_card.data | type == "array") then .data.disorder_cards.top_banner_card.data |= if .[0].T == "yuentu_top_banner" then .[1:] else . end else . end) catch $original)'
+http-response-jq ^https:\/\/api\.udache\.com\/gulfstream\/passenger-center\/v2\/other\/pInTripLayout '(. as $original | try (if (.data.order_components | type == "array") then .data.order_components |= map(select(.name != "passenger_common_casper")) else . end) catch $original)'
+
+[Map Local]
+(?i)^https:\/\/api\.udache\.com\/gulfstream\/porsche\/v\d\/pSFCHomePage\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/htwkop-st\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=cms\.htw\.delivery\.batch data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/freight\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=freight\.d\.core\.multiDisplayV\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=cms\.htw\.delivery data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=hm\.fa\.combineHomepageInfo data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/htwkop\.xiaojukeji\.com\/gateway\?(?:[^#?&]+&)*api=hm\.fa\.mallRecommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/energy\.xiaojukeji\.com\/energy\/hummer\/api\/resource\/display($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/energy\.xiaojukeji\.com\/lego\/api\/orderSprint\/stair\/info($|\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/energy\.xiaojukeji\.com\/station-api\/search\/preWords$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% api.udache.com, as.xiaojukeji.com, capis*.didapinche.com, common.diditaxi.com.cn, conf.diditaxi.com.cn, ct.xiaojukeji.com, energy.xiaojukeji.com, freight.xiaojukeji.com, hd.xiaojukeji.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, omgup*.xiaojukeji.com, res.xiaojukeji.com
