@@ -1,0 +1,63 @@
+@output configs/在家.conf
+@var YOUTUBEI_POLICY = PROXY
+@var AI_GOOGLE_COMMENT = 默认 AI-US 供 iagogary1/wanvxq；切 vanxq6 日区时手动切 AI-JP
+@var AI_OPENAI_COMMENT = 不随日常默认节点跳动
+@var AI_CLAUDE_COMMENT = 默认 AI-US；仅需跨区应急时切 AI-JP
+@var AI_META_COMMENT = 实时语音与听写需美区稳定节点，避免落入日常节点或 GEOIP 探测
+# 在家 · 统一别名 van.hwnas / van.macbook 经 [Host] 直连局域网（192.168.10.2 / 192.168.10.3），其余 *.ts.net 与 100.64.0.0/10 走内置 Tailscale（优先局域网 P2P）
+# 三档共用 App 内的节点、证书与模块化去广告开关。
+
+[General]
+ipv6 = true
+prefer-ipv6 = false
+loglevel = warning
+skip-proxy = 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 8.140.212.247/32, 65.52.162.105/32, fe80::/10, localhost, *.local, *.lan, *.internal, van.hwnas, van.macbook, e.crashlytics.com, captive.apple.com, sequoia.apple.com, seed-sequoia.siri.apple.com, *.ls.apple.com
+tun-excluded-routes = 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 8.140.212.247/32, 65.52.162.105/32, ${TUN_EXCLUDED_BASE}
+dns-server = 1.1.1.1
+direct-dns-server = 223.5.5.5, 119.29.29.29
+fallback-dns-server = 8.8.8.8
+always-real-ip = ${ALWAYS_REAL_IP}
+private-ip-answer = true
+dns-direct-system = false
+dns-direct-fallback-proxy = true
+
+[Host]
+# 绕过 Shadowrocket 内置 Tailscale MagicDNS 对 *.ts.net 的强制优先拦截，在家将统一别名直连局域网静态 IP
+van.hwnas = 192.168.10.2
+van.macbook = 192.168.10.3
+
+[Proxy Group]
+# AI 账号固定地区出口：纯手动 select 长期死锁同一稳定节点，绝不后台自动跳 IP 降账号风控；通用正则自动收录现有与未来全部美/日节点
+${AI_US_GROUP}
+${AI_JP_GROUP}
+AI-Google = select, AI-US, AI-JP, policy-select-name=AI-US
+AI-Claude = select, AI-US, AI-JP, policy-select-name=AI-US
+@include mail-smtp-groups
+
+[Rule]
+# 统一别名 van.hwnas / van.macbook 在家直连局域网（192.168.10.2 / 192.168.10.3）；其余 MagicDNS 与 Tailscale 网段走 TAILSCALE（含 Orca 手机端连 Mac 与 Tinycast）
+DOMAIN,van.hwnas,DIRECT
+DOMAIN,van.macbook,DIRECT
+DOMAIN,hwnas.tailb2c131.ts.net,TAILSCALE
+IP-CIDR,100.121.41.99/32,TAILSCALE,no-resolve
+IP-CIDR6,fd7a:115c:a1e0::e739:2964/128,TAILSCALE,no-resolve
+DOMAIN-SUFFIX,ts.net,TAILSCALE
+IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
+IP-CIDR6,FD7A:115C:A1E0::/48,TAILSCALE,no-resolve
+
+# Tailscale 控制面与直连探测
+DOMAIN-SUFFIX,tailscale.com,DIRECT
+DST-PORT,3478,DIRECT
+DST-PORT,41641,DIRECT
+DOMAIN-SUFFIX,tailscale.io,PROXY
+
+@include vps-and-easytier
+
+# 局域网及本机
+@include lan
+
+@include apple
+
+@include ai
+
+@include domestic-tail

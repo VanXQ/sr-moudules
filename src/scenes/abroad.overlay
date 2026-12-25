@@ -1,0 +1,51 @@
+@output configs/出境.conf
+@var YOUTUBEI_POLICY = DIRECT
+@var AI_GOOGLE_COMMENT = 默认 AI-US；切 vanxq6 日区时切 AI-JP；身处目标国可手切 DIRECT
+@var AI_OPENAI_COMMENT = 出境防港澳禁区或跳区风控
+@var AI_CLAUDE_COMMENT = 默认 AI-US；若用 vanxq6 日区账号可切 AI-JP
+@var AI_META_COMMENT = 出境防地区限制或跳区导致语音不可用
+# 出境 · 家庭设备经 Tailscale，互联网默认直连
+# 三档共用 App 内的节点、证书与模块化去广告开关。
+
+[General]
+ipv6 = true
+prefer-ipv6 = false
+loglevel = warning
+skip-proxy = ${SKIP_PROXY_BASE}
+tun-excluded-routes = ${TUN_EXCLUDED_BASE}
+dns-server = 1.1.1.1
+fallback-dns-server = 8.8.8.8
+always-real-ip = ${ALWAYS_REAL_IP}
+dns-direct-system = false
+
+[Host]
+# 出境期间将统一别名映射至 Tailscale IP，自动走内置 Tailscale 回连家庭 NAS 与 MacBook
+van.hwnas = 100.121.41.99
+van.macbook = 100.108.164.56
+
+[Proxy Group]
+# 出境场景仍将 AI 域名锁在纯手动 select 固定节点，绝不后台自动跳 IP；AI-Google/AI-Claude 保留 DIRECT 供身处日/美本土手切
+${AI_US_GROUP}
+${AI_JP_GROUP}
+AI-Google = select, AI-US, AI-JP, DIRECT, policy-select-name=AI-US
+AI-Claude = select, AI-US, AI-JP, DIRECT, policy-select-name=AI-US
+
+[Rule]
+# Tailscale 优先于通用私网直连（含统一别名 van.hwnas / van.macbook）
+DOMAIN,van.hwnas,TAILSCALE
+DOMAIN,van.macbook,TAILSCALE
+DOMAIN-SUFFIX,tailscale.com,DIRECT
+DOMAIN-SUFFIX,ts.net,TAILSCALE
+IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
+IP-CIDR6,FD7A:115C:A1E0::/48,TAILSCALE,no-resolve
+DST-PORT,3478,DIRECT
+DST-PORT,41641,DIRECT
+DOMAIN-SUFFIX,tailscale.io,DIRECT
+
+# 当前局域网及本机
+@include lan
+
+@include ai
+
+# 暂未指定回国影音服务。确认 NAS 出口后，在这里逐项添加 TAILSCALE 规则。
+FINAL,DIRECT
