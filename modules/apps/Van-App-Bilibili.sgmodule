@@ -1,0 +1,10 @@
+#!name=哔哩哔哩基础去广告
+#!desc=B 站防 P2P 与 HTTPDNS 基础拦截（零 MITM，无漫画规则）
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Bilibili.sgmodule — edit src/ instead.
+
+[Rule]
+AND,((DOMAIN-SUFFIX,chat.bilibili.com),(OR,((DOMAIN-KEYWORD,stun),(DOMAIN-KEYWORD,tracker),(DOMAIN-KEYWORD,p2p)))),REJECT
+DOMAIN,httpdns.bilivideo.com,REJECT

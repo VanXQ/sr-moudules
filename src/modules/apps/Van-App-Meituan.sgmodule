@@ -1,0 +1,46 @@
+#!name=美团点评去广告
+#!desc=美团与大众点评开屏、弹窗与营销组件净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+DOMAIN-SUFFIX,wmlog.meituan.com,REJECT
+DOMAIN-SUFFIX,report.meituan.com,REJECT
+DOMAIN-SUFFIX,mads.meituan.com,REJECT
+DOMAIN-SUFFIX,dreport.meituan.net,REJECT
+DOMAIN-SUFFIX,d.meituan.net,REJECT
+DOMAIN-SUFFIX,analytics.meituan.net,REJECT
+DOMAIN,httpdns.meituan.com,REJECT
+DOMAIN-SUFFIX,catfront.dianping.com,REJECT
+DOMAIN-SUFFIX,impdsp.meituan.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/peisongapi\.meituan\.com\/client\/getInitiateImage - reject-200
+^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4) - reject-200
+^https?:\/\/(?:wmapi|www)\.meituan\.com\/api\/v\d\/((?:openscreen|appstatus)\?(?:[^#&]*&)*ad(?=[=&#]|$)|startpicture) - reject-200
+^http:\/\/s3plus\.meituan\.net\/.*\/brandcpt-vedio\/.*\?(?:[^#?&]+&)*time - reject-200
+^https?:\/\/www\.dpfile\.com\/sc\/indexpromotion - reject
+^https?:\/\/www\.dpfile\.com\/picasso\/picasso-qa\/src\/AnswerList\/AnswerList-bundle - reject
+^https?:\/\/www\.dpfile\.com\/app\/fecommonservice-lottie\/ugc-write-done\/media - reject
+^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/brandcpt-vedio\/\w+\.zip$ - reject-dict
+^https?:\/\/rms\.meituan\.com\/api\/v\d\/rmsmina\/c\/queryWechatAdvertisement - reject-dict
+^https?:\/\/p\.meituan\.com\/api\/privacy\/config - reject
+^https?:\/\/mapi\.dianping\.com\/wdrpreload\/userprediction - reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/operating\/(?>indexopsmodules|loadsplashconfig) - reject
+^https?:\/\/mapi\.dianping\.com\/mapi\/intelliindex - reject-dict
+^https?:\/\/mapi\.dianping\.com\/adshopping - reject
+^https?:\/\/mall\.meituan\.com\/api\/c\/homepage\/splash - reject-dict
+^https?:\/\/mall\.meituan\.com\/api\/c\/homepage\/bubble\/operate\/info - reject-dict
+^https?:\/\/ddplus\.meituan\.net\/v\d\/mss_\w+\/(?>ehc|titansx|ddblue|edfu)\/ - reject
+^https?:\/\/cdb\.meituan\.com\/marketing\/source\/getPageSlotList - reject-dict
+^https?:\/\/catdot\.dianping\.com\/broker-service\/hijack - reject
+
+[Map Local]
+(?i)^https:\/\/mall\.meituan\.com\/api\/c\/jigsaw\/code\/category-banner-\d+\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/order\/recommend\/v\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mall\.meituan\.com\/api\/c\/banner\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/personal\/recommend data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% catdot.dianping.com, cdb.meituan.com, ddplus.meituan.net, flowplus.meituan.net, mall.meituan.com, mapi.dianping.com, p.meituan.com, peisongapi.meituan.com, rms.meituan.com, s3plus.meituan.net, wmapi.meituan.com, www.dpfile.com, www.meituan.com

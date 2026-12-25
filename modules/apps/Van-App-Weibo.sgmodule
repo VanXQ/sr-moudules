@@ -1,0 +1,152 @@
+#!name=微博去广告
+#!desc=微博开屏、信息流、QUIC 回退与新浪广告净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Weibo.sgmodule — edit src/ instead.
+
+[Rule]
+DOMAIN-SUFFIX,woocall.sina.com.cn,REJECT
+DOMAIN-SUFFIX,wbpctips.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,wbclick.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,wbapp.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,wapwbclick.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,u1.img.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,trends.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,slog.sina.com.cn,REJECT
+DOMAIN-SUFFIX,slog.sina.cn,REJECT
+DOMAIN-SUFFIX,sdkclick.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,sdkapp.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,sbeacon.sina.com.cn,REJECT
+DOMAIN-SUFFIX,saxs.sina.com.cn,REJECT
+DOMAIN-SUFFIX,saxn.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sapi.sina.cn,REJECT
+DOMAIN-SUFFIX,s.img.mix.sina.com.cn,REJECT
+DOMAIN-SUFFIX,rm.sina.com.cn,REJECT
+DOMAIN-SUFFIX,pfpip.sina.com,REJECT
+DOMAIN-SUFFIX,pfp.sina.com.cn,REJECT
+DOMAIN-SUFFIX,pay.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,palmnews.sina.cn,REJECT
+DOMAIN-SUFFIX,p4p.sina.com.cn,REJECT
+DOMAIN-SUFFIX,oascentral.sina.com,REJECT
+DOMAIN-SUFFIX,mg.games.sina.com.cn,REJECT
+DOMAIN-SUFFIX,interest.mix.sina.com.cn,REJECT
+DOMAIN-SUFFIX,int.dpool.sina.com.cn,REJECT
+DOMAIN-SUFFIX,dmp.sina.cn,REJECT
+DOMAIN-SUFFIX,dl.kjava.sina.cn,REJECT
+DOMAIN-SUFFIX,dcads.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d9.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d8.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d8.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d7.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d7.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d6.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d6.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d5.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d4.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d3.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d3.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d2.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d2.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d1.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d1.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d00.sina.com.cn,REJECT
+DOMAIN-SUFFIX,d0.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,d0.sina.com.cn,REJECT
+DOMAIN-SUFFIX,current.sina.com.cn,REJECT
+DOMAIN-SUFFIX,cre.mix.sina.com.cn,REJECT
+DOMAIN-SUFFIX,cre.dp.sina.cn,REJECT
+DOMAIN-SUFFIX,cre-dp.sina.cn,REJECT
+DOMAIN-SUFFIX,counter.sina.com.cn,REJECT
+DOMAIN-SUFFIX,count.video.sina.com.cn,REJECT
+DOMAIN-SUFFIX,contentrecommend-out.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,api.apps.sina.cn,REJECT
+DOMAIN-SUFFIX,adimg.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,adbox.sina.com.cn,REJECT
+DOMAIN-SUFFIX,ad4.sina.com.cn,REJECT
+DOMAIN-SUFFIX,ad.sina.com.cn,REJECT
+DOMAIN-SUFFIX,2016.sina.cn,REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,uve.weibo.com)),REJECT-NO-DROP
+AND,((PROTOCOL,QUIC),(DOMAIN,api.weibo.cn)),REJECT-NO-DROP
+DOMAIN-SUFFIX,adimg.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,fastimage.uve.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,click.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,ad.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com.cn,REJECT
+DOMAIN-SUFFIX,uve.weibo.com,DIRECT
+DOMAIN,huodong.weibo.cn,REJECT
+DOMAIN-SUFFIX,biz.weibo.com,REJECT
+DOMAIN,dns.weibo.cn,REJECT
+DOMAIN,gw5.push.mcp.weibo.cn,REJECT
+DOMAIN,gw6.push.mcp.weibo.cn,REJECT
+DOMAIN-SUFFIX,ad.us.sinaimg.cn,REJECT
+DOMAIN-SUFFIX,ad2.sina.com.cn,REJECT
+DOMAIN-SUFFIX,ad3.sina.com.cn,REJECT
+DOMAIN-SUFFIX,add.sina.com.cn,REJECT
+DOMAIN-SUFFIX,adm.sina.com.cn,REJECT
+DOMAIN-SUFFIX,ads.sina.com,REJECT
+DOMAIN-SUFFIX,alitui.weibo.com,REJECT
+DOMAIN-SUFFIX,beacon.sina.com.cn,REJECT
+DOMAIN-SUFFIX,click.uve.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,dd.sina.com.cn,REJECT
+DOMAIN-SUFFIX,dmp.sina.com.cn,REJECT
+DOMAIN-SUFFIX,dp.im.weibo.cn,REJECT
+DOMAIN-SUFFIX,leju.sina.com.cn,REJECT
+DOMAIN-SUFFIX,log.mix.sina.com.cn,REJECT
+DOMAIN-SUFFIX,log.sina.cn,REJECT
+DOMAIN-SUFFIX,log2.sina.cn,REJECT
+DOMAIN-SUFFIX,matwbp.iask.sina.com.cn,REJECT
+DOMAIN-SUFFIX,mixer.sina.cn,REJECT
+DOMAIN-SUFFIX,mixers.sina.cn,REJECT
+DOMAIN-SUFFIX,promote.biz.weibo.cn,REJECT
+DOMAIN-SUFFIX,sa.sina.cn,REJECT
+DOMAIN-SUFFIX,sax.mobile.sina.cn,REJECT
+DOMAIN-SUFFIX,sax.sina.cn,REJECT
+DOMAIN-SUFFIX,sax1.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax2.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax3.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax4.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax5.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax6.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax7.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax8.sina.com.cn,REJECT
+DOMAIN-SUFFIX,sax9.sina.com.cn,REJECT
+DOMAIN-SUFFIX,saxd.sina.com.cn,REJECT
+DOMAIN-SUFFIX,saxs.sina.cn,REJECT
+DOMAIN-SUFFIX,taiji.sina.cn,REJECT
+DOMAIN-SUFFIX,tui.weibo.com,REJECT
+DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) - reject-200
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?(?:[^#?&]+&)*a=hot_search_users - reject-dict
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkconfig\.php - reject
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/hot\/hours_spotlight - reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/ad\/weibointl\? - reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/push\/daily - reject-dict
+^https?:\/\/boot[^\/]*weibo\.com\/v\d\/ad\/realtime - reject-dict
+^https?:\/\/api\.weibo\.cn\/(?:\d\/statuses\/container_positive|\d\/push\/info|.*finder\/searchbarchange|.*\/media_homelist) - reject-200
+^https?:\/\/api\.weibo\.cn\/(?:\d\/profile\/recommend_popuser|\d\/cardlist\?(?:[^#?&]+&)*v_f=.*Weibo_intl|.*discovery_home_bottom_getdotinfo|.*account\/recommend_interesttags) - reject-dict
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?(?:[^#?&]+&)*a=get_coopen_ads - reject
+^https?:\/\/tqt\.weibo\.cn\/(?:overall\/redirect\.php\?(?:[^#?&]+&)*r=tqtad|overall\/redirect\.php\?.+?tqt_sdkad|api\/advert\/|.+advert\.index) - reject
+
+[Script]
+微博去广告 = type=http-response,pattern=^(?:https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:cardlist|searchall|page|messageflow|statuses\/(?:unread_)?friends(?:\/|_)timeline|groups\/timeline|statuses\/(?:unread_hot_timeline|extend|video_mixtimeline)|profile\/me|video\/(?:community_tab|remind_info|tiny_stream_video_list)|checkin\/show|comments\/build_comments|container\/get_item|search\/(?:finder|container_timeline))|https:\/\/api\.weibo\.cn\/2\/!\/client\/light_skin|https:\/\/new\.vip\.weibo\.cn\/littleskin\/preview),requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_main.js,max-size=2097152,timeout=5
+微博去广告1 = type=http-response,pattern=^https?:\/\/(sdkapp|wbapp|bootpreload)\.uve\.weibo\.com\/(interface\/sdk\/sdkad\.php|wbapplua\/wbpullad\.lua|preload\/get_ad|v[1-3]\/ad\/preload(?:\?|$)),requires-body=1,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/weibo_launch.js,max-size=2097152,timeout=5
+
+[Map Local]
+(?i)^https:\/\/tqt\.weibo\.cn\/(?:business\/advert\/|user\/device\/ad_multi_star\?|operation\/activity\/|api\/user\/user\/\d\.\d\/\?(?:[^#?&]+&)*method=personal_center$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/(?:2\/cardlist\?(?:[^#?&]+&)*v_f=2|\d\/ad\/|2\/ug\/checkin\/list|2\/comments\/bullet_screens\?|2\/photo\/info\?|2\/statuses\/push_info|2\/vote\/get_vote_detail\?|2\/!\/chaohua\/discovery\/home_bottom\/switch\?|2\/!\/huati\/mobile_discovery_searchchange|2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category)|2\/search\/(?:container_discover|finder_nav_polling)\?|2\/video\/redpacket\?|2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange)\?|2\/video\/tiny_video_info_show\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?(?:[^#?&]+&)*a=get_searching_info data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/get-lbs-cell-info\.php data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% ad.cj.sina.cn, api.weibo.cn, bootpreload.uve.weibo.com, bootrealtime.uve.weibo.com, card.weibo.com, mapi.weibo.com, new.vip.weibo.cn, sdkapp.uve.weibo.com, tqt.weibo.cn, wbapp.uve.weibo.com, weibo.com, weibointl.api.weibo.cn

@@ -1,30 +1,113 @@
+// @lossless:start
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Generated from src/lib/lossless.js by tools/build_repo.py — do not hand-edit.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const maybeUnsafeNum = /(?:^|[{:,[\s])-?(?:\d{16}|(?:0|[1-9]\d*)(?:\.\d+)?[eE][+-]?\d{3})/;
+  const escCheck = /\\u00(?:5f|53|52|49|4e|54)/i;
+  function create() {
+    const integers = [];
+    let unsafe = false;
+    function abort() {
+      unsafe = true;
+      throw new Error("unsafe JSON round trip");
+    }
+    function parse(raw) {
+      if (!maybeUnsafeNum.test(raw)) {
+        return JSON.parse(raw);
+      }
+      const len = raw.length;
+      const parts = [];
+      let last = 0;
+      let i = 0;
+      const hasEsc = raw.indexOf("\\u00") !== -1;
+      const hasPrefix = raw.indexOf(prefix) !== -1;
+      while (i < len) {
+        const ch = raw.charCodeAt(i);
+        if (ch === 34) {
+          const start = i++;
+          let esc = false;
+          while (i < len) {
+            const c = raw.charCodeAt(i++);
+            if (c === 92) { esc = true; i++; }
+            else if (c === 34) break;
+          }
+          if (hasPrefix) {
+            const p = raw.indexOf(prefix, start);
+            if (p !== -1 && p < i) abort();
+          }
+          if (esc && hasEsc) {
+            const tok = raw.slice(start, i);
+            if (escCheck.test(tok) && JSON.parse(tok).includes(prefix)) abort();
+          }
+        } else if (ch === 45 || (ch >= 48 && ch <= 57)) {
+          const start = i++;
+          let hasDotOrExp = false;
+          while (i < len) {
+            const c = raw.charCodeAt(i);
+            if (c >= 48 && c <= 57) i++;
+            else if (c === 46 || c === 101 || c === 69 || c === 43 || c === 45) { hasDotOrExp = true; i++; }
+            else break;
+          }
+          if (i - start >= 16 || hasDotOrExp) {
+            const token = raw.slice(start, i);
+            const num = Number(token);
+            if (!Number.isFinite(num)) abort();
+            if (!hasDotOrExp && !Number.isSafeInteger(num)) {
+              let next = i;
+              while (next < len) {
+                const w = raw.charCodeAt(next);
+                if (w === 32 || w === 9 || w === 10 || w === 13) next++;
+                else break;
+              }
+              if (next < len && raw.charCodeAt(next) === 58) abort();
+              parts.push(raw.slice(last, start), '"' + prefix + (integers.push(token) - 1) + '"');
+              last = i;
+            }
+          }
+        } else {
+          i++;
+        }
+      }
+      if (last === 0) return JSON.parse(raw);
+      parts.push(raw.slice(last));
+      return JSON.parse(parts.join(""));
+    }
+    function stringify(value) {
+      if (unsafe) abort();
+      const json = JSON.stringify(value);
+      if (!integers.length) return json;
+      const output = json.replace(/"__SR_INT__(\d+)"/g, (_, idx) => integers[idx] || abort());
+      if (output.includes(prefix)) abort();
+      return output;
+    }
+    return { parse, stringify };
+  }
+  const def = create();
+  return { parse: def.parse, stringify: def.stringify, create };
+})();
+// @lossless:end
+
 /*
- * 抖音去广告 — 信息流响应过滤 (Surge)
+ * 抖音去广告 — 信息流响应过滤 (Surge / Shadowrocket)
  *
  * 作用: 剔除推荐 / 关注 / 同城 / 搜索 / 热搜信息流 JSON 中的广告条目
  *       (依据 is_ads / raw_ad_data 字段判定)
- * 开屏广告由模块中的 URL-REGEX reject 规则处理, 不在本脚本内
- *
- * 配套模块: https://github.com/dmulle12/surge/raw/main/modules/douyin-adblock.sgmodule
- * 需要开启 MITM 并在 iOS 上信任 Surge 证书, 否则脚本不会生效
- *
- * 致谢 (署名先行):
- * - 信息流按 is_ads 过滤的思路参考 zwf234/rules 的 douyin.js
- * - 开屏 reject 规则参考 NobyDa/Script 与 Sunert/Profiles 的社区规则
- * 本脚本为按需重写 (仅去广告, 不含去水印), 非直接复制
- *
  * 容错: 非 JSON 响应 (如 protobuf) 或解析失败时直接透传, 不影响正常使用
  */
 
 const RULES = [
   { match: "/follow/feed/", list: "data", pick: "aweme" }, // 关注信息流
-  { match: "/feed/", list: "aweme_list" },            // 推荐信息流
-  { match: "/aweme/post/", list: "aweme_list" },      // 作品列表
-  { match: "/nearby/feed/", list: "aweme_list" },     // 同城
-  { match: "/search/item/", list: "aweme_list" },     // 视频搜索
-  { match: "/hot/search/video/", list: "aweme_list" },// 热搜视频
-  { match: "/general/search/", special: "general" },  // 综合搜索
+  { match: "/feed/", list: "aweme_list" },                 // 推荐信息流
+  { match: "/aweme/post/", list: "aweme_list" },           // 作品列表
+  { match: "/nearby/feed/", list: "aweme_list" },          // 同城
+  { match: "/search/item/", list: "aweme_list" },          // 视频搜索
+  { match: "/hot/search/video/", list: "aweme_list" },     // 热搜视频
+  { match: "/general/search/", special: "general" },       // 综合搜索
 ];
+
+const AD_TRUE_RE = /"is_ads"\s*:\s*(?:true|1)\b/;
+const RAW_AD_RE = /"raw_ad_data"\s*:\s*(?!null\b|""|false\b|0\b)/;
 
 function isAd(aweme) {
   if (!aweme || typeof aweme !== "object") return false;
@@ -32,37 +115,58 @@ function isAd(aweme) {
 }
 
 function filterList(list, pick) {
-  if (!Array.isArray(list)) return list;
-  return list.filter(function (entry) {
-    return !isAd(pick ? entry[pick] : entry);
+  if (!Array.isArray(list)) return { list: list, changed: false };
+  const filtered = list.filter(function (entry) {
+    return !isAd(pick ? (entry && entry[pick]) : entry);
   });
+  return { list: filtered, changed: filtered.length !== list.length };
 }
 
 (function main() {
   try {
-    const url = $request.url;
-    const raw = $response.body;
-    if (!raw) return $done({});
+    if (Number($response.status ?? $response.statusCode) !== 200) return $done({});
+    const url = typeof $request !== "undefined" ? $request.url : "";
+    const raw = typeof $response !== "undefined" ? $response.body : null;
+    if (typeof raw !== "string" || !raw || typeof url !== "string") return $done({});
 
-    const obj = JSON.parse(raw); // 非 JSON 直接抛到 catch 透传
-
+    let matchedRule = null;
     for (const r of RULES) {
-      if (url.indexOf(r.match) === -1) continue;
-      if (r.special === "general") {
-        // 综合搜索: data[].type===1 的条目内嵌 aweme_info
-        if (Array.isArray(obj.data)) {
-          obj.data = obj.data.filter(function (x) {
-            return !(x && x.type === 1 && isAd(x.aweme_info));
-          });
-        }
-      } else if (obj[r.list]) {
-        obj[r.list] = filterList(obj[r.list], r.pick);
+      if (url.indexOf(r.match) !== -1) {
+        matchedRule = r;
+        break;
       }
-      break;
+    }
+    if (!matchedRule) return $done({});
+
+    // 精准预检：正常条目常带 "is_ads":false 或 "raw_ad_data":""/null，仅命中真实广告信号时才解析 JSON
+    if (!AD_TRUE_RE.test(raw) && !RAW_AD_RE.test(raw)) {
+      return $done({});
     }
 
-    $done({ body: JSON.stringify(obj) });
+    const obj = lossless.parse(raw);
+    if (!obj || typeof obj !== "object") return $done({});
+
+    let changed = false;
+    if (matchedRule.special === "general") {
+      if (Array.isArray(obj.data)) {
+        const filtered = obj.data.filter(function (x) {
+          return !(x && x.type === 1 && isAd(x.aweme_info));
+        });
+        if (filtered.length !== obj.data.length) {
+          obj.data = filtered;
+          changed = true;
+        }
+      }
+    } else if (Array.isArray(obj[matchedRule.list])) {
+      const res = filterList(obj[matchedRule.list], matchedRule.pick);
+      if (res.changed) {
+        obj[matchedRule.list] = res.list;
+        changed = true;
+      }
+    }
+
+    $done(changed ? { body: lossless.stringify(obj) } : {});
   } catch (e) {
-    $done({}); // 解析失败一律透传
+    $done({});
   }
 })();

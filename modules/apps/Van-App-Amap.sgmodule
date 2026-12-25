@@ -1,0 +1,19 @@
+#!name=高德地图去广告
+#!desc=高德开屏、搜索热词、推荐气泡与 QUIC 回退
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Amap.sgmodule — edit src/ instead.
+
+[Rule]
+DOMAIN,amap-aos-info-nogw.amap.com,REJECT
+DOMAIN-SUFFIX,adiu.amap.com,REJECT
+DOMAIN,logs.amap.com,REJECT
+DOMAIN,dualstack-logs.amap.com,REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,m5.amap.com)),REJECT-NO-DROP
+
+[Map Local]
+(?i)^https:\/\/m5\.amap\.com\/ws\/(?:valueadded\/alimama\/splash_screen|shield\/dsp\/app\/startup\/init\?|shield\/search\/new_hotword\?|shield\/search_poi\/tips_adv\?|mapapi\/hint_text\/offline_data|shield\/scene\/recommend\?|message\/notice\/list) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% m5.amap.com

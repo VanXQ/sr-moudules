@@ -1,720 +1,773 @@
-const version = 'v0515.1';
+// @lossless:start
+// Standalone Shadowrocket scripts cannot import a shared codec.
+// Generated from src/lib/lossless.js by tools/build_repo.py — do not hand-edit.
+const lossless = (() => {
+  const prefix = "__SR_INT__";
+  const maybeUnsafeNum = /(?:^|[{:,[\s])-?(?:\d{16}|(?:0|[1-9]\d*)(?:\.\d+)?[eE][+-]?\d{3})/;
+  const escCheck = /\\u00(?:5f|53|52|49|4e|54)/i;
+  function create() {
+    const integers = [];
+    let unsafe = false;
+    function abort() {
+      unsafe = true;
+      throw new Error("unsafe JSON round trip");
+    }
+    function parse(raw) {
+      if (!maybeUnsafeNum.test(raw)) {
+        return JSON.parse(raw);
+      }
+      const len = raw.length;
+      const parts = [];
+      let last = 0;
+      let i = 0;
+      const hasEsc = raw.indexOf("\\u00") !== -1;
+      const hasPrefix = raw.indexOf(prefix) !== -1;
+      while (i < len) {
+        const ch = raw.charCodeAt(i);
+        if (ch === 34) {
+          const start = i++;
+          let esc = false;
+          while (i < len) {
+            const c = raw.charCodeAt(i++);
+            if (c === 92) { esc = true; i++; }
+            else if (c === 34) break;
+          }
+          if (hasPrefix) {
+            const p = raw.indexOf(prefix, start);
+            if (p !== -1 && p < i) abort();
+          }
+          if (esc && hasEsc) {
+            const tok = raw.slice(start, i);
+            if (escCheck.test(tok) && JSON.parse(tok).includes(prefix)) abort();
+          }
+        } else if (ch === 45 || (ch >= 48 && ch <= 57)) {
+          const start = i++;
+          let hasDotOrExp = false;
+          while (i < len) {
+            const c = raw.charCodeAt(i);
+            if (c >= 48 && c <= 57) i++;
+            else if (c === 46 || c === 101 || c === 69 || c === 43 || c === 45) { hasDotOrExp = true; i++; }
+            else break;
+          }
+          if (i - start >= 16 || hasDotOrExp) {
+            const token = raw.slice(start, i);
+            const num = Number(token);
+            if (!Number.isFinite(num)) abort();
+            if (!hasDotOrExp && !Number.isSafeInteger(num)) {
+              let next = i;
+              while (next < len) {
+                const w = raw.charCodeAt(next);
+                if (w === 32 || w === 9 || w === 10 || w === 13) next++;
+                else break;
+              }
+              if (next < len && raw.charCodeAt(next) === 58) abort();
+              parts.push(raw.slice(last, start), '"' + prefix + (integers.push(token) - 1) + '"');
+              last = i;
+            }
+          }
+        } else {
+          i++;
+        }
+      }
+      if (last === 0) return JSON.parse(raw);
+      parts.push(raw.slice(last));
+      return JSON.parse(parts.join(""));
+    }
+    function stringify(value) {
+      if (unsafe) abort();
+      const json = JSON.stringify(value);
+      if (!integers.length) return json;
+      const output = json.replace(/"__SR_INT__(\d+)"/g, (_, idx) => integers[idx] || abort());
+      if (output.includes(prefix)) abort();
+      return output;
+    }
+    return { parse, stringify };
+  }
+  const def = create();
+  return { parse: def.parse, stringify: def.stringify, create };
+})();
+// @lossless:end
 
-const $ = new Env("微博去广告");
-let storeMainConfig = $.getdata('mainConfig');
-let storeItemMenusConfig = $.getdata('itemMenusConfig');
+/*
+ * 微博信息流与界面净化脚本 (Shadowrocket / Surge http-response)
+ *
+ * 性能优化：
+ * - 显式 dirty 标记：无改动零 stringify，有改动仅 1 次 stringify（消除原双次 stringify 整包开销）
+ * - 懒加载 $persistentStore 配置，关闭默认日志刷屏
+ * - 默认关闭的功能路由与无广告信号响应在 parse 前短路透传
+ */
 
-//主要的选项配置
-const mainConfig = storeMainConfig ? JSON.parse(storeMainConfig) : {
-	isDebug: false,						//开启调试，会打印运行中部分日志
-	//个人中心配置，其中多数是可以直接在更多功能里直接移除
-	removeHomeVip: true,				//个人中心的vip栏
-	removeHomeCreatorTask: true,		//个人中心创作者中心下方的轮播图
-
-	//微博详情页配置
-	removeRelate: true,			//相关推荐
-	removeGood: true,			//微博主好物种草
-	removeFollow: true,			//关注博主
-	modifyMenus: true,			//编辑上下文菜单
-	removeRelateItem: false,	//评论区相关内容
-	removeRecommendItem: true,	//评论区推荐内容
-	removeRewardItem: false,	//微博详情页打赏模块
-
-	removeLiveMedia: true,		//首页顶部直播
-	removeNextVideo: false,					//关闭自动播放下一个视频
-
-	removePinedTrending: true,		//删除热搜列表置顶条目
-
-	removeInterestFriendInTopic: false,		//超话：超话里的好友
-	removeInterestTopic: false,				//超话：可能感兴趣的超话 + 好友关注
-	removeInterestUser: false,				//用户页：可能感兴趣的人
-
-	removeLvZhou: false,					//绿洲模块
-
-	profileSkin1: null,						//用户页：自定义图标1
-	profileSkin2: null,						//用户页：自定义图标2
-	tabIconVersion: 0,						//配置大于100的数
-	tabIconPath: ''							//配置图标路径
+function readStore(key) {
+	try {
+		if (typeof $persistentStore !== 'undefined' && typeof $persistentStore.read === 'function') {
+			return $persistentStore.read(key);
+		}
+		if (typeof $prefs !== 'undefined' && typeof $prefs.valueForKey === 'function') {
+			return $prefs.valueForKey(key);
+		}
+	} catch (_) {}
+	return null;
 }
 
-
-//菜单配置
-const itemMenusConfig = storeItemMenusConfig ? JSON.parse(storeItemMenusConfig) : {
-	creator_task:false,					//转发任务
-	mblog_menus_custom:false,				//寄微博
-	mblog_menus_video_later:true,			//可能是稍后再看？没出现过
-	mblog_menus_comment_manager:true,		//评论管理
-	mblog_menus_avatar_widget:false,		//头像挂件
-	mblog_menus_card_bg: false,			//卡片背景
-	mblog_menus_long_picture:true,		//生成长图
-	mblog_menus_delete:true,				//删除
-	mblog_menus_edit:true,				//编辑
-	mblog_menus_edit_history:true,		//编辑记录
-	mblog_menus_edit_video:true,			//编辑视频
-	mblog_menus_sticking:true,			//置顶
-	mblog_menus_open_reward:true,			//赞赏
-	mblog_menus_novelty:false,			//新鲜事投稿
-	mblog_menus_favorite:true,			//收藏
-	mblog_menus_promote:true,				//推广
-	mblog_menus_modify_visible:true,		//设置分享范围
-	mblog_menus_copy_url:true,			//复制链接
-	mblog_menus_follow:true,				//关注
-	mblog_menus_video_feedback:true,		//播放反馈
-	mblog_menus_shield:true,				//屏蔽
-	mblog_menus_report:true,				//投诉
-	mblog_menus_apeal:true,				//申诉
-	mblog_menus_home:true					//返回首页
+function safeParseConfig(raw, fallback) {
+	if (!raw || typeof raw !== 'string') return fallback;
+	try {
+		const parsed = JSON.parse(raw);
+		return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : fallback;
+	} catch (_) {
+		return fallback;
+	}
 }
 
-const modifyCardsUrls = ['/cardlist', 'video/community_tab',];
+const DEFAULT_MAIN_CONFIG = {
+	isDebug: false,
+	removeHomeVip: true,
+	removeHomeCreatorTask: true,
+	removeRelate: true,
+	removeGood: true,
+	removeFollow: true,
+	modifyMenus: true,
+	removeRelateItem: false,
+	removeRecommendItem: true,
+	removeRewardItem: false,
+	removeLiveMedia: true,
+	removeNextVideo: false,
+	removePinedTrending: true,
+	removeInterestFriendInTopic: false,
+	removeInterestTopic: false,
+	removeInterestUser: false,
+	removeLvZhou: false,
+	profileSkin1: null,
+	profileSkin2: null,
+	tabIconVersion: 0,
+	tabIconPath: '',
+};
+
+const DEFAULT_ITEM_MENUS = {
+	creator_task: false,
+	mblog_menus_custom: false,
+	mblog_menus_video_later: true,
+	mblog_menus_comment_manager: true,
+	mblog_menus_avatar_widget: false,
+	mblog_menus_card_bg: false,
+	mblog_menus_long_picture: true,
+	mblog_menus_delete: true,
+	mblog_menus_edit: true,
+	mblog_menus_edit_history: true,
+	mblog_menus_edit_video: true,
+	mblog_menus_sticking: true,
+	mblog_menus_open_reward: true,
+	mblog_menus_novelty: false,
+	mblog_menus_favorite: true,
+	mblog_menus_promote: true,
+	mblog_menus_modify_visible: true,
+	mblog_menus_copy_url: true,
+	mblog_menus_follow: true,
+	mblog_menus_video_feedback: true,
+	mblog_menus_shield: true,
+	mblog_menus_report: true,
+	mblog_menus_apeal: true,
+	mblog_menus_home: true,
+};
+
+let mainConfig = DEFAULT_MAIN_CONFIG;
+let itemMenusConfig = DEFAULT_ITEM_MENUS;
+
+function loadConfigs(needMenus) {
+	mainConfig = safeParseConfig(readStore('mainConfig'), DEFAULT_MAIN_CONFIG);
+	if (needMenus) {
+		itemMenusConfig = safeParseConfig(readStore('itemMenusConfig'), DEFAULT_ITEM_MENUS);
+	}
+}
+
+function log(msg) {
+	if (mainConfig.isDebug) console.log(msg);
+}
+
+const modifyCardsUrls = ['/cardlist', 'video/community_tab'];
 const modifyStatusesUrls = ['statuses/friends/timeline', 'statuses/unread_friends_timeline', 'statuses/unread_hot_timeline', 'groups/timeline'];
 
-const otherUrls = {
-	'/profile/me': 'removeHome',						//个人页模块
-	'/statuses/extend': 'itemExtendHandler',					//微博详情页
-	'/video/remind_info': 'removeVideoRemind',			//tab2菜单上的假通知
-	'/checkin/show': 'removeCheckin',					//签到任务
-	'/live/media_homelist': 'removeMediaHomelist',		//首页直播
-	'/comments/build_comments': 'removeComments',		//微博详情页评论区相关内容
-	'/container/get_item': 'containerHandler',			//列表相关
-	'/profile/container_timeline': 'userHandler',					//用户主页
-	'/video/tiny_stream_video_list': 'nextVideoHandler',	//取消自动播放下一个视频
-	'/2/statuses/video_mixtimeline': 'nextVideoHandler',	
-	'/!/client/light_skin': 'tabSkinHandler',
-	'/littleskin/preview': 'skinPreviewHandler',
-	'/search/finder': 'removeSearchMain',
-	'/search/container_timeline': 'removeSearch',
-	'/search/container_discover': 'removeSearch',
-	'/2/searchall': 'removeSearch',	//搜索
-	'/2/messageflow': 'removeMsgAd',
-	'/2/page?': 'removePage',	//超话签到的按钮 /2/page/button 加?区别
-	'/statuses/container_timeline_topic': 'topicHandler',	//超话tab
-	'/statuses/container_timeline?': 'removeMain',	//首页
-	'/statuses/container_timeline_unread': 'removeMain',	//首页
-	'/statuses/repost_timeline': 'removeRepost',	//转发流
-}
+const otherUrls = [
+	['/profile/me', 'removeHome'],
+	['/statuses/extend', 'itemExtendHandler'],
+	['/video/remind_info', 'removeVideoRemind'],
+	['/checkin/show', 'removeCheckin'],
+	['/live/media_homelist', 'removeMediaHomelist'],
+	['/comments/build_comments', 'removeComments'],
+	['/container/get_item', 'containerHandler'],
+	['/profile/container_timeline', 'userHandler'],
+	['/video/tiny_stream_video_list', 'nextVideoHandler'],
+	['/2/statuses/video_mixtimeline', 'nextVideoHandler'],
+	['/!/client/light_skin', 'tabSkinHandler'],
+	['/littleskin/preview', 'skinPreviewHandler'],
+	['/search/finder', 'removeSearchMain'],
+	['/search/container_timeline', 'removeSearch'],
+	['/search/container_discover', 'removeSearch'],
+	['/2/searchall', 'removeSearch'],
+	['/2/messageflow', 'removeMsgAd'],
+	['/2/page?', 'removePage'],
+	['/statuses/container_timeline_topic', 'topicHandler'],
+	['/statuses/container_timeline?', 'removeMain'],
+	['/statuses/container_timeline_unread', 'removeMain'],
+	['/statuses/repost_timeline', 'removeRepost'],
+];
 
+const HOME_REMOVE_IDS = new Set([
+	'mine_attent_title', '100505_-_meattent_pic', '100505_-_newusertask',
+	'100505_-_vipkaitong', '100505_-_hongbao2022', '100505_-_adphoto',
+	'100505_-_hongrenjie2022', '100505_-_weibonight2023',
+]);
+
+const TOPIC_REMOVE_ANCHORS = new Set([
+	'sg_bottom_tab_search_input', 'multi_feed_entrance', 'bottom_mix_activity',
+	'cats_top_content', 'chaohua_home_readpost_samecity_title',
+	'chaohua_discovery_banner_1', 'chaohua_home_readpost_samecity_content',
+]);
 
 function getModifyMethod(url) {
-	for (const s of modifyCardsUrls) {
-		if(url.indexOf(s) > -1) {
-			return 'removeCards';
-		}
+	for (let i = 0; i < modifyCardsUrls.length; i++) {
+		if (url.indexOf(modifyCardsUrls[i]) > -1) return 'removeCards';
 	}
-	for (const s of modifyStatusesUrls) {
-		if(url.indexOf(s) > -1) {
-			return 'removeTimeLine';
-		}
+	for (let i = 0; i < modifyStatusesUrls.length; i++) {
+		if (url.indexOf(modifyStatusesUrls[i]) > -1) return 'removeTimeLine';
 	}
-	for(const [path, method] of Object.entries(otherUrls)) {
-		if(url.indexOf(path) > -1) {
-			return method;
-		}
+	for (let i = 0; i < otherUrls.length; i++) {
+		if (url.indexOf(otherUrls[i][0]) > -1) return otherUrls[i][1];
 	}
 	return null;
 }
 
-
 function isAd(data) {
-	if(!data) {
-		return false;
-	}
-	if(data.mblogtypename == '广告' || data.mblogtypename == '热推') {return true};
-	if(data.promotion && data.promotion.type == 'ad') {return true};
+	if (!data || typeof data !== 'object') return false;
+	if (data.mblogtypename === '广告' || data.mblogtypename === '热推') return true;
+	if (data.promotion && data.promotion.type === 'ad') return true;
 	return false;
 }
 
-// 判断首页流 感兴趣的超话
 function checkJunkTopic(item) {
-	if(item.category != 'group') {
-		return false;
-	}
-	try {
-		if(['super_topic_recommend_card', 'recommend_video_card'].indexOf(item.trend_name) > -1) {
-			return true;
-		}
-	} catch (error) {
-	}
-	return false;
+	if (!item || item.category !== 'group') return false;
+	return item.trend_name === 'super_topic_recommend_card' || item.trend_name === 'recommend_video_card';
 }
-
 
 function removeRepost(data) {
-	if(data.reposts) {
-		let newItems = [];
-		for (let item of data.reposts) {
-			if(!isAd(item)) {
-				newItems.push(item);
-			}
-		}
-		data.reposts = newItems;
+	let changed = false;
+	if (Array.isArray(data.reposts)) {
+		const next = data.reposts.filter((item) => !isAd(item));
+		if (next.length !== data.reposts.length) { data.reposts = next; changed = true; }
 	}
-
-	if(data.hot_reposts) {
-		let newItems = [];
-		for (let item of data.hot_reposts) {
-			if(!isAd(item)) {
-				newItems.push(item);
-			}
-		}
-		data.hot_reposts = newItems;
+	if (Array.isArray(data.hot_reposts)) {
+		const next = data.hot_reposts.filter((item) => !isAd(item));
+		if (next.length !== data.hot_reposts.length) { data.hot_reposts = next; changed = true; }
 	}
-	log('removeRepost success');
-	return data;
+	return changed;
 }
 
 function removeMain(data) {
-	if(!data.items) {
-		return data;
+	if (!Array.isArray(data.items)) return false;
+	const next = [];
+	for (const item of data.items) {
+		if (checkJunkTopic(item)) continue;
+		if (!isAd(item && item.data)) next.push(item);
 	}
-	let newItems = [];
-	for (let item of data.items) {
-		if(checkJunkTopic(item)) {
-			continue;
-		}
-		if(!isAd(item.data)) {
-			newItems.push(item);
-		}
+	if (next.length !== data.items.length) {
+		data.items = next;
+		return true;
 	}
-	data.items = newItems;
-	log('removeMain success');
-	return data;
+	return false;
 }
 
 function topicHandler(data) {
-	log('topicHandler start');
 	const items = data.items;
-	if (!items) return data;
-	if(!mainConfig.removeUnfollowTopic && !mainConfig.removeUnusedPart) return data;
-	let newItems = [];
-	for(let c of items) {
+	if (!Array.isArray(items)) return false;
+	if (!mainConfig.removeUnfollowTopic && !mainConfig.removeUnusedPart) return false;
+	let changed = false;
+	const newItems = [];
+	for (const c of items) {
+		if (!c || typeof c !== 'object') { newItems.push(c); continue; }
 		let addFlag = true;
-		let category = c.category;
-		if(category == 'feed') {
-			if(!mainConfig.removeUnfollowTopic) {
-				continue;
-			}
-			let btns = c?.data?.buttons;
-			if(btns && btns.length > 0 && btns[0].type == 'follow') {
+		const category = c.category;
+		if (category === 'feed') {
+			if (!mainConfig.removeUnfollowTopic) continue;
+			const btns = c.data && c.data.buttons;
+			if (Array.isArray(btns) && btns.length > 0 && btns[0] && btns[0].type === 'follow') {
 				addFlag = false;
 			}
 		} else {
-			if(!mainConfig.removeUnusedPart) {
-				continue;
-			}
-
-			if(category == 'group') {
-				const cc = c.header?.title?.content;
-				if(cc && cc.indexOf('空降发帖') > -1) {
+			if (!mainConfig.removeUnusedPart) continue;
+			if (category === 'group') {
+				const cc = c.header && c.header.title && c.header.title.content;
+				if (typeof cc === 'string' && cc.indexOf('空降发帖') > -1) {
 					addFlag = false;
+					changed = true;
 					continue;
 				}
-				let subItems = c.items;
-				if(!subItems) {
-					continue;
-				}
-				let newSubItems = [];
-				for(let sub of subItems) {
-					let anchorId = sub?.itemExt?.anchorId;
-					if(!anchorId || ['sg_bottom_tab_search_input', 'multi_feed_entrance', 'bottom_mix_activity', 'cats_top_content', 'chaohua_home_readpost_samecity_title', 'chaohua_discovery_banner_1', 'chaohua_home_readpost_samecity_content'].indexOf(anchorId) == -1) {
-						newSubItems.push(sub);
-					}
-				}
-				c.items = newSubItems;
-			} else if (category == 'card') {
-				let cData = c.data
-				if(cData?.top?.title == '正在活跃') {
+				const subItems = c.items;
+				if (!Array.isArray(subItems)) { changed = true; continue; }
+				const newSub = subItems.filter((sub) => {
+					const anchorId = sub && sub.itemExt && sub.itemExt.anchorId;
+					return !anchorId || !TOPIC_REMOVE_ANCHORS.has(anchorId);
+				});
+				if (newSub.length !== subItems.length) { c.items = newSub; changed = true; }
+			} else if (category === 'card') {
+				const cData = c.data;
+				if (cData && cData.top && cData.top.title === '正在活跃') {
 					addFlag = false;
-				} else if(cData?.itemid.indexOf('infeed_may_interest_in') > -1) {
+				} else if (typeof cData?.itemid === 'string' && cData.itemid.indexOf('infeed_may_interest_in') > -1) {
 					addFlag = false;
 				}
 			}
 		}
-		if(addFlag) {
-			newItems.push(c);
-		}
+		if (addFlag) newItems.push(c);
+		else changed = true;
 	}
-	data.items = newItems;
-	log('topicHandler success');
-	return data;
+	if (newItems.length !== items.length) { data.items = newItems; changed = true; }
+	return changed;
 }
-
-
-function removeSearchMain(data) {
-	let channels = data.channelInfo.channels;
-	if (!channels) {return data;}
-	for(let channel of channels) {
-		let payload = channel.payload;
-		if (!payload) {continue;}
-		removeSearch(payload)
-	}
-	log('remove_search main success');
-	return data;
-}
-
 
 function checkSearchWindow(item) {
-	if(!mainConfig.removeSearchWindow) return false;
-	if(item.category != 'card') return false;
-	return item.data?.itemid == 'finder_window' || item.data?.itemid == 'more_frame';
+	if (!mainConfig.removeSearchWindow) return false;
+	if (!item || item.category !== 'card') return false;
+	const id = item.data && item.data.itemid;
+	return id === 'finder_window' || id === 'more_frame';
 }
 
-
-//发现页
 function removeSearch(data) {
-	if(!data.items) {
-		return data;
-	}
-	let newItems = [];
-	for (let item of data.items) {
-		if(item.category == 'feed') {
-			if(!isAd(item.data)) {
-				newItems.push(item);
-			}
-		} else {
-			if(!checkSearchWindow(item)) {
-				newItems.push(item);
-			}
+	if (!data || !Array.isArray(data.items)) return false;
+	const next = [];
+	for (const item of data.items) {
+		if (item && item.category === 'feed') {
+			if (!isAd(item.data)) next.push(item);
+		} else if (!checkSearchWindow(item)) {
+			next.push(item);
 		}
 	}
-	data.items = newItems;
-	log('remove_search success');
-	return data;
+	if (next.length !== data.items.length) {
+		data.items = next;
+		return true;
+	}
+	return false;
 }
 
+function removeSearchMain(data) {
+	const channels = data.channelInfo && data.channelInfo.channels;
+	if (!Array.isArray(channels)) return false;
+	let changed = false;
+	for (const channel of channels) {
+		if (channel && channel.payload && removeSearch(channel.payload)) {
+			changed = true;
+		}
+	}
+	return changed;
+}
 
 function removeMsgAd(data) {
-	if(!data.messages) {
-		return;
+	if (!Array.isArray(data.messages)) return false;
+	const next = data.messages.filter((msg) => !(msg && msg.msg_card && msg.msg_card.ad_tag));
+	if (next.length !== data.messages.length) {
+		data.messages = next;
+		return true;
 	}
-	let newMsgs = [];
-	for (let msg of data.messages) {
-		if(msg.msg_card?.ad_tag) {
-			continue;
-		}
-		newMsgs.push(msg)
-	}
-	data.messages = newMsgs;
-	return data;
-}
-
-function removePage(data){
-	removeCards(data);
-
-	// 删除热搜列表置顶条目
-	if (mainConfig.removePinedTrending && data.cards && data.cards.length > 0) {
-		if (data.cards[0].card_group) {
-			data.cards[0].card_group = data.cards[0].card_group.filter(c=>!c.itemid.includes("t:51"));
-		}
-	}
-
-	return data;
+	return false;
 }
 
 function removeCards(data) {
-	if(!data.cards) {
-		return;
-	}
-	let newCards = [];
+	if (!Array.isArray(data.cards)) return false;
+	let changed = false;
+	const newCards = [];
 	for (const card of data.cards) {
-		let cardGroup = card.card_group;
-		if(cardGroup && cardGroup.length > 0) {
-			let newGroup = [];
-			for (const group of cardGroup) {
-				let cardType = group.card_type;
-				if(cardType != 118) {
-					newGroup.push(group);
-				}
+		if (!card || typeof card !== 'object') { newCards.push(card); continue; }
+		const cardGroup = card.card_group;
+		if (Array.isArray(cardGroup) && cardGroup.length > 0) {
+			const newGroup = cardGroup.filter((g) => !g || g.card_type !== 118);
+			if (newGroup.length !== cardGroup.length) {
+				card.card_group = newGroup;
+				changed = true;
 			}
-			card.card_group = newGroup;
 			newCards.push(card);
+		} else if (card.card_type === 9 || card.card_type === 165) {
+			if (!isAd(card.mblog)) newCards.push(card);
+			else changed = true;
 		} else {
-			let cardType = card.card_type;
-			if([9,165].indexOf(cardType) > -1) {
-				if(!isAd(card.mblog)) {
-					newCards.push(card);
-				}
-			} else {
-				newCards.push(card);
+			newCards.push(card);
+		}
+	}
+	if (newCards.length !== data.cards.length) {
+		data.cards = newCards;
+		changed = true;
+	}
+	return changed;
+}
+
+function removePage(data) {
+	let changed = removeCards(data);
+	if (mainConfig.removePinedTrending && Array.isArray(data.cards) && data.cards.length > 0) {
+		const first = data.cards[0];
+		if (first && Array.isArray(first.card_group)) {
+			const next = first.card_group.filter((c) => !(typeof c?.itemid === 'string' && c.itemid.includes('t:51')));
+			if (next.length !== first.card_group.length) {
+				first.card_group = next;
+				changed = true;
 			}
 		}
 	}
-	data.cards = newCards;
+	return changed;
 }
-
 
 function lvZhouHandler(data) {
-	if(!mainConfig.removeLvZhou) return;
-	if(!data) return;
-	let struct = data.common_struct;
-	if(!struct) return;
-	let newStruct = [];
-	for (const s of struct) {
-		if(s.name != '绿洲') {
-			newStruct.push(s);
-		}
+	if (!mainConfig.removeLvZhou || !data || !Array.isArray(data.common_struct)) return false;
+	const next = data.common_struct.filter((s) => !s || s.name !== '绿洲');
+	if (next.length !== data.common_struct.length) {
+		data.common_struct = next;
+		return true;
 	}
-	data.common_struct = newStruct;
+	return false;
 }
 
-
-function isBlock(data) {
-	let blockIds = mainConfig.blockIds || [];
-	if(blockIds.length === 0) {
-		return false;
-	}
-	let uid = data.user.id;
-	for (const blockId of blockIds) {
-		if(blockId == uid) {
-			return true;
-		}
+function isBlock(data, blockIds) {
+	if (!blockIds || blockIds.length === 0) return false;
+	const uid = data && data.user && data.user.id;
+	if (uid === undefined || uid === null) return false;
+	for (let i = 0; i < blockIds.length; i++) {
+		if (blockIds[i] == uid) return true;
 	}
 	return false;
 }
 
 function removeTimeLine(data) {
-	for (const s of ["ad", "advertises", "trends"]) {
-		if(data[s]) {
+	let changed = false;
+	for (const s of ['ad', 'advertises', 'trends']) {
+		if (data[s]) {
 			delete data[s];
+			changed = true;
 		}
 	}
-	if(!data.statuses) {
-		return;
-	}
-	let newStatuses = [];
+	if (!Array.isArray(data.statuses)) return changed;
+	const blockIds = Array.isArray(mainConfig.blockIds) ? mainConfig.blockIds : null;
+	const newStatuses = [];
 	for (const s of data.statuses) {
-		if(!isAd(s)) {
-			lvZhouHandler(s);
-			if(!isBlock(s)) {
-				newStatuses.push(s);
-			}
+		if (!isAd(s)) {
+			if (lvZhouHandler(s)) changed = true;
+			if (!isBlock(s, blockIds)) newStatuses.push(s);
+			else changed = true;
+		} else {
+			changed = true;
 		}
 	}
-	data.statuses = newStatuses;
+	if (newStatuses.length !== data.statuses.length) {
+		data.statuses = newStatuses;
+		changed = true;
+	}
+	return changed;
 }
-
 
 function removeHomeVip(data) {
-	if(!data.header) {
-		return data;
-	}
-	// let vipCenter = data.header.vipCenter;
-	// if(vipCenter) {
-	// 	vipCenter.icon = '';
-	// 	vipCenter.title.content = '会员中心';
-	// }
-	if(data.header.vipView) {
+	if (data && data.header && data.header.vipView) {
 		data.header.vipView = null;
+		return true;
 	}
-	return data;
+	return false;
 }
 
-//移除tab2的假通知
 function removeVideoRemind(data) {
-	data.bubble_dismiss_time = 0;
-	data.exist_remind = false;
-	data.image_dismiss_time = 0;
-	data.image = '';
-	data.tag_image_english = '';
-	data.tag_image_english_dark = '';
-	data.tag_image_normal = '';
-	data.tag_image_normal_dark = '';
+	let changed = false;
+	const fields = [
+		['bubble_dismiss_time', 0],
+		['exist_remind', false],
+		['image_dismiss_time', 0],
+		['image', ''],
+		['tag_image_english', ''],
+		['tag_image_english_dark', ''],
+		['tag_image_normal', ''],
+		['tag_image_normal_dark', ''],
+	];
+	for (const [k, v] of fields) {
+		if (data[k] !== v) { data[k] = v; changed = true; }
+	}
+	return changed;
 }
 
-
-//微博详情页
 function itemExtendHandler(data) {
-	if(mainConfig.removeRelate || mainConfig.removeGood) {
-		if(data.trend && data.trend.titles) {
-			let title = data.trend.titles.title;
-			if(mainConfig.removeRelate && title === '相关推荐') {
-				delete data.trend;
-			} else if (mainConfig.removeGood && title === '博主好物种草') {
-				delete data.trend;
-			}
-		}
-	}
-	if(mainConfig.removeFollow) {
-		if(data.follow_data) {
-			data.follow_data = null;
-		}
-	}
-
-	if(mainConfig.removeRewardItem) {
-		if(data.reward_info) {
-			data.reward_info = null;
-		}
-	}
-
-	//删除超话新帖和新用户通知
-	if(data.page_alerts) {
-		data.page_alerts = null;
-	}
-
-	// 06.29 删除新版广告
-	if(data.head_cards) {
-		data.head_cards = null;
-	}
-
-	//广告 暂时判断逻辑根据图片	https://h5.sinaimg.cn/upload/1007/25/2018/05/03/timeline_icon_ad_delete.png
-	try {
-		let picUrl = data.trend.extra_struct.extBtnInfo.btn_picurl;
-		if(picUrl.indexOf('timeline_icon_ad_delete') > -1) {
+	let changed = false;
+	if ((mainConfig.removeRelate || mainConfig.removeGood) && data.trend && data.trend.titles) {
+		const title = data.trend.titles.title;
+		if ((mainConfig.removeRelate && title === '相关推荐') || (mainConfig.removeGood && title === '博主好物种草')) {
 			delete data.trend;
+			changed = true;
 		}
-	} catch (error) {
-		
+	}
+	if (mainConfig.removeFollow && data.follow_data) { data.follow_data = null; changed = true; }
+	if (mainConfig.removeRewardItem && data.reward_info) { data.reward_info = null; changed = true; }
+	if (data.page_alerts) { data.page_alerts = null; changed = true; }
+	if (data.head_cards) { data.head_cards = null; changed = true; }
+
+	const picUrl = data.trend?.extra_struct?.extBtnInfo?.btn_picurl;
+	if (typeof picUrl === 'string' && picUrl.indexOf('timeline_icon_ad_delete') > -1) {
+		delete data.trend;
+		changed = true;
 	}
 
-
-	if(mainConfig.modifyMenus && data.custom_action_list) {
-		let newActions = [];
+	if (mainConfig.modifyMenus && Array.isArray(data.custom_action_list)) {
+		const newActions = [];
 		for (const item of data.custom_action_list) {
-			let _t = item.type;
-			let add = itemMenusConfig[_t]
-			if(add === undefined) {
-				newActions.push(item);
-			} else if(_t === 'mblog_menus_copy_url') {
-				newActions.unshift(item);
-			} else if(add) {
-				newActions.push(item);
-			}
+			const t = item && item.type;
+			const add = itemMenusConfig[t];
+			if (add === undefined) newActions.push(item);
+			else if (t === 'mblog_menus_copy_url') newActions.unshift(item);
+			else if (add) newActions.push(item);
 		}
-		data.custom_action_list = newActions;
+		if (newActions.length !== data.custom_action_list.length
+			|| newActions.some((el, idx) => el !== data.custom_action_list[idx])) {
+			data.custom_action_list = newActions;
+			changed = true;
+		}
 	}
+	return changed;
 }
 
 function updateFollowOrder(item) {
-	try {
-		for (let d of item.items) {
-			if(d.itemId === 'mainnums_friends') {
-				let s = d.click.modules[0].scheme;
-				d.click.modules[0].scheme = s.replace('231093_-_selfrecomm', '231093_-_selffollowed');
-				log('updateFollowOrder success');
-				return;
+	if (!item || !Array.isArray(item.items)) return false;
+	for (const d of item.items) {
+		if (d && d.itemId === 'mainnums_friends') {
+			const mod = d.click && Array.isArray(d.click.modules) && d.click.modules[0];
+			if (mod && typeof mod.scheme === 'string' && mod.scheme.includes('231093_-_selfrecomm')) {
+				mod.scheme = mod.scheme.replace('231093_-_selfrecomm', '231093_-_selffollowed');
+				return true;
 			}
+			return false;
 		}
-	} catch (error) {
-		console.log('updateFollowOrder fail');
 	}
+	return false;
 }
 
 function updateProfileSkin(item, k) {
-	try {
-		let profileSkin = mainConfig[k];
-		if(!profileSkin) {return;}
-		let i = 0;
-		for (let d of item.items) {
-			if(!d.image) {
-				continue;
-			}
-			try {
-				dm = d.image.style.darkMode
-				if(dm != 'alpha') {
-					d.image.style.darkMode = 'alpha'
-				}
-				d.image.iconUrl = profileSkin[i++];
-				if(d.dot) {
-					d.dot = [];
-				}
-			} catch (error) {
-				
-			}
+	const profileSkin = mainConfig[k];
+	if (!profileSkin || !item || !Array.isArray(item.items)) return false;
+	let changed = false;
+	let i = 0;
+	for (const d of item.items) {
+		if (!d || !d.image) continue;
+		if (d.image.style && d.image.style.darkMode !== 'alpha') {
+			d.image.style.darkMode = 'alpha';
+			changed = true;
 		}
-		log('updateProfileSkin success');
-	} catch (error) {
-		console.log('updateProfileSkin fail');
+		const nextUrl = profileSkin[i++];
+		if (d.image.iconUrl !== nextUrl) { d.image.iconUrl = nextUrl; changed = true; }
+		if (d.dot && (!Array.isArray(d.dot) || d.dot.length > 0)) { d.dot = []; changed = true; }
 	}
+	return changed;
 }
 
-
 function removeHome(data) {
-	if(!data.items) {
-		return data;
-	}
-	let newItems = [];
-	for (let item of data.items) {
-		let itemId = item.itemId;
-		if(itemId == 'profileme_mine') {
-			if(mainConfig.removeHomeVip) {
-				item = removeHomeVip(item);
-			}
-			updateFollowOrder(item);
+	if (!Array.isArray(data.items)) return false;
+	let changed = false;
+	const newItems = [];
+	for (const item of data.items) {
+		if (!item || typeof item !== 'object') { newItems.push(item); continue; }
+		const itemId = item.itemId;
+		if (itemId === 'profileme_mine') {
+			if (mainConfig.removeHomeVip && removeHomeVip(item)) changed = true;
+			if (updateFollowOrder(item)) changed = true;
 			newItems.push(item);
-		} else if (itemId == '100505_-_top8') {
-			updateProfileSkin(item, 'profileSkin1');
+		} else if (itemId === '100505_-_top8') {
+			if (updateProfileSkin(item, 'profileSkin1')) changed = true;
 			newItems.push(item);
-		} else if (itemId == '100505_-_newcreator') {
-			if(item.type == 'grid') {
-				updateProfileSkin(item, 'profileSkin2');
+		} else if (itemId === '100505_-_newcreator') {
+			if (item.type === 'grid') {
+				if (updateProfileSkin(item, 'profileSkin2')) changed = true;
+				newItems.push(item);
+			} else if (!mainConfig.removeHomeCreatorTask) {
 				newItems.push(item);
 			} else {
-				if(!mainConfig.removeHomeCreatorTask) {
-					newItems.push(item);
-				}
+				changed = true;
 			}
-		} else if(['mine_attent_title', '100505_-_meattent_pic', '100505_-_newusertask', '100505_-_vipkaitong', '100505_-_hongbao2022', '100505_-_adphoto', '100505_-_hongrenjie2022', '100505_-_weibonight2023'].indexOf(itemId) > -1) {
-			continue;
-		} else if (itemId == '100505_-_advideo') {
-			if(item?.header?.title?.content == '微博之夜') {
-				continue;
-			}
-		} else if (itemId.match(/100505_-_meattent_-_\d+/)) {
-			continue;
+		} else if (HOME_REMOVE_IDS.has(itemId)) {
+			changed = true;
+		} else if (itemId === '100505_-_advideo' && item.header?.title?.content === '微博之夜') {
+			changed = true;
+		} else if (typeof itemId === 'string' && /100505_-_meattent_-_\d+/.test(itemId)) {
+			changed = true;
 		} else {
 			newItems.push(item);
 		}
 	}
-	data.items = newItems;
-	return data;
+	if (newItems.length !== data.items.length) {
+		data.items = newItems;
+		changed = true;
+	}
+	return changed;
 }
 
-
-//移除tab1签到
 function removeCheckin(data) {
-	log('remove tab1签到');
-	data.show = 0;
+	if (data.show !== 0) { data.show = 0; return true; }
+	return false;
 }
 
-
-//首页直播
 function removeMediaHomelist(data) {
-	if(mainConfig.removeLiveMedia) {
-		log('remove 首页直播');
+	if (!mainConfig.removeLiveMedia) return false;
+	if (!data.data || typeof data.data !== 'object' || Object.keys(data.data).length > 0) {
 		data.data = {};
+		return true;
 	}
+	return false;
 }
 
-//评论区相关和推荐内容
 function removeComments(data) {
-	let delType = ['广告'];
-	if(mainConfig.removeRelateItem) delType.push('相关内容');
-	if(mainConfig.removeRecommendItem) delType.push(...['推荐', '热推']);
-	// if(delType.length === 0) return;
-	let items = data.datas || [];
-	if(items.length === 0) return;
-	let newItems = [];
-	for (const item of items) {
-		let adType = item.adType || '';
-		if(delType.indexOf(adType) == -1) {
-			newItems.push(item);
-		}
+	if (!Array.isArray(data.datas) || data.datas.length === 0) return false;
+	const delType = new Set(['广告']);
+	if (mainConfig.removeRelateItem) delType.add('相关内容');
+	if (mainConfig.removeRecommendItem) { delType.add('推荐'); delType.add('热推'); }
+	const next = data.datas.filter((item) => !delType.has(item && item.adType));
+	if (next.length !== data.datas.length) {
+		data.datas = next;
+		return true;
 	}
-	log('remove 评论区相关和推荐内容');
-	data.datas = newItems;
+	return false;
 }
 
-
-//处理感兴趣的超话和超话里的好友
 function containerHandler(data) {
-	if(mainConfig.removeInterestFriendInTopic) {
-		if(data.card_type_name === '超话里的好友') {
-			log('remove 超话里的好友');
+	let changed = false;
+	if (mainConfig.removeInterestFriendInTopic && data.card_type_name === '超话里的好友') {
+		if (!Array.isArray(data.card_group) || data.card_group.length > 0) {
 			data.card_group = [];
+			changed = true;
 		}
 	}
-	if(mainConfig.removeInterestTopic && data.itemid) {
-		if(data.itemid.indexOf('infeed_may_interest_in') > -1) {
-			log('remove 感兴趣的超话');
-			data.card_group = [];
-		} else if(data.itemid.indexOf('infeed_friends_recommend') > -1) {
-			log('remove 超话好友关注');
-			data.card_group = [];
-		}
-	}
-}
-
-//可能感兴趣的人
-function userHandler(data) {
-	data = removeMain(data);
-	if(!mainConfig.removeInterestUser) {
-		return data;
-	}
-
-	if(!data.items) {
-		return data;
-	}
-	let newItems = [];
-	for (let item of data.items) {
-		let isAdd = true;
-		if(item.category == 'group') {
-			try {
-				if(item.items[0]['data']['desc'] == '可能感兴趣的人') {
-					isAdd = false;
-				}
-			} catch (error) {
+	if (mainConfig.removeInterestTopic && typeof data.itemid === 'string') {
+		if (data.itemid.indexOf('infeed_may_interest_in') > -1 || data.itemid.indexOf('infeed_friends_recommend') > -1) {
+			if (!Array.isArray(data.card_group) || data.card_group.length > 0) {
+				data.card_group = [];
+				changed = true;
 			}
 		}
-		if(isAdd) {
-			newItems.push(item);
-		}
 	}
-	data.items = newItems;
-	log('removeMain sub success');
-	return data;
+	return changed;
 }
 
+function userHandler(data) {
+	let changed = removeMain(data);
+	if (!mainConfig.removeInterestUser || !Array.isArray(data.items)) return changed;
+	const next = data.items.filter((item) => {
+		if (item && item.category === 'group' && item.items?.[0]?.data?.desc === '可能感兴趣的人') {
+			return false;
+		}
+		return true;
+	});
+	if (next.length !== data.items.length) {
+		data.items = next;
+		changed = true;
+	}
+	return changed;
+}
 
 function nextVideoHandler(data) {
-	if(mainConfig.removeNextVideo) {
-		data.statuses = [];
-		data.tab_list = [];
-		console.log('nextVideoHandler');
-	}
+	if (!mainConfig.removeNextVideo) return false;
+	let changed = false;
+	if (!Array.isArray(data.statuses) || data.statuses.length > 0) { data.statuses = []; changed = true; }
+	if (!Array.isArray(data.tab_list) || data.tab_list.length > 0) { data.tab_list = []; changed = true; }
+	return changed;
 }
 
 function tabSkinHandler(data) {
-	try {
-		let iconVersion = mainConfig.tabIconVersion;
-		data['data']['canUse'] = 1
-		if(!iconVersion || !mainConfig.tabIconPath) return;
-		if(iconVersion < 100) return;
-
-		let skinList = data['data']['list']
-		for (let skin of skinList) {
-			// if(skin.usetime) {
-			// 	skin['usetime'] = 330
-			// }
-			skin['version'] = iconVersion;
-			skin['downloadlink'] = mainConfig.tabIconPath;
+	if (!data.data || typeof data.data !== 'object') return false;
+	let changed = false;
+	if (data.data.canUse !== 1) { data.data.canUse = 1; changed = true; }
+	const iconVersion = mainConfig.tabIconVersion;
+	if (!iconVersion || !mainConfig.tabIconPath || iconVersion < 100) return changed;
+	const skinList = data.data.list;
+	if (Array.isArray(skinList)) {
+		for (const skin of skinList) {
+			if (!skin || typeof skin !== 'object') continue;
+			if (skin.version !== iconVersion) { skin.version = iconVersion; changed = true; }
+			if (skin.downloadlink !== mainConfig.tabIconPath) { skin.downloadlink = mainConfig.tabIconPath; changed = true; }
 		}
-		log('tabSkinHandler success')
-	} catch (error) {
-		log('tabSkinHandler fail')
 	}
+	return changed;
 }
-
 
 function skinPreviewHandler(data) {
-	data['data']['skin_info']['status'] = 1
+	if (data.data && data.data.skin_info && data.data.skin_info.status !== 1) {
+		data.data.skin_info.status = 1;
+		return true;
+	}
+	return false;
 }
 
+const methodHandlers = {
+	removeCards,
+	removeTimeLine,
+	removeHome,
+	itemExtendHandler,
+	removeVideoRemind,
+	removeCheckin,
+	removeMediaHomelist,
+	removeComments,
+	containerHandler,
+	userHandler,
+	nextVideoHandler,
+	tabSkinHandler,
+	skinPreviewHandler,
+	removeSearchMain,
+	removeSearch,
+	removeMsgAd,
+	removePage,
+	topicHandler,
+	removeMain,
+	removeRepost,
+};
 
-// function unreadCountHandler(data) {
-// 	let ext = data.ext_new;
-// 	if(!ext) return;
-// 	if(!ext.creator_task) return;
-// 	ext.creator_task.text = '';
-// }
+// 高频流接口字符串级无广告快通预检（跳过无谓的 JSON.parse）
+const TIMELINE_HINT_RE = /"(?:ad|advertises|trends|promotion)"|"广告"|"热推"|\\u5e7f\\u544a|\\u70ed\\u63a8/i;
+const CARDS_HINT_RE = /"card_type"\s*:\s*118\b|"promotion"|"广告"|"热推"|\\u5e7f\\u544a|\\u70ed\\u63a8/i;
+const COMMENTS_HINT_RE = /"adType"/;
+const MSG_HINT_RE = /"ad_tag"/;
 
-function log(data) {
-	if(mainConfig.isDebug) {
-		console.log(data);
+function canSkipParse(method, raw) {
+	switch (method) {
+		case 'nextVideoHandler':
+			return !mainConfig.removeNextVideo;
+		case 'containerHandler':
+			return !mainConfig.removeInterestFriendInTopic && !mainConfig.removeInterestTopic;
+		case 'removeMediaHomelist':
+			return !mainConfig.removeLiveMedia;
+		case 'topicHandler':
+			return !mainConfig.removeUnfollowTopic && !mainConfig.removeUnusedPart;
+		case 'removeTimeLine':
+			return !mainConfig.removeLvZhou && !(mainConfig.blockIds && mainConfig.blockIds.length)
+				&& !TIMELINE_HINT_RE.test(raw);
+		case 'removeCards':
+			return !CARDS_HINT_RE.test(raw);
+		case 'removeComments':
+			return !COMMENTS_HINT_RE.test(raw);
+		case 'removeMsgAd':
+			return !MSG_HINT_RE.test(raw);
+		default:
+			return false;
 	}
 }
 
+(function runWeiboMain() {
+	try {
+		if (typeof $response === 'undefined' || !$response) return $done({});
+		if (Number($response.status ?? $response.statusCode) !== 200) return $done({});
+		const original = $response.body;
+		const url = typeof $request !== 'undefined' && typeof $request.url === 'string' ? $request.url : '';
+		if (typeof original !== 'string' || !original || !url) return $done({});
 
-function Env(t,e){class s{constructor(t){this.env=t}send(t,e="GET"){t="string"==typeof t?{url:t}:t;let s=this.get;return"POST"===e&&(s=this.post),new Promise((e,i)=>{s.call(this,t,(t,s,r)=>{t?i(t):e(s)})})}get(t){return this.send.call(this.env,t)}post(t){return this.send.call(this.env,t,"POST")}}return new class{constructor(t,e){this.name=t,this.http=new s(this),this.data=null,this.dataFile="box.dat",this.logs=[],this.isMute=!1,this.isNeedRewrite=!1,this.logSeparator="\n",this.encoding="utf-8",this.startTime=(new Date).getTime(),Object.assign(this,e),this.log("",`🔔${this.name}, 开始!`)}isNode(){return"undefined"!=typeof module&&!!module.exports}isQuanX(){return"undefined"!=typeof $task}isSurge(){return"undefined"!=typeof $httpClient&&"undefined"==typeof $loon}isLoon(){return"undefined"!=typeof $loon}isShadowrocket(){return"undefined"!=typeof $rocket}isStash(){return"undefined"!=typeof $environment&&$environment["stash-version"]}toObj(t,e=null){try{return JSON.parse(t)}catch{return e}}toStr(t,e=null){try{return JSON.stringify(t)}catch{return e}}getjson(t,e){let s=e;const i=this.getdata(t);if(i)try{s=JSON.parse(this.getdata(t))}catch{}return s}setjson(t,e){try{return this.setdata(JSON.stringify(t),e)}catch{return!1}}getScript(t){return new Promise(e=>{this.get({url:t},(t,s,i)=>e(i))})}runScript(t,e){return new Promise(s=>{let i=this.getdata("@chavy_boxjs_userCfgs.httpapi");i=i?i.replace(/\n/g,"").trim():i;let r=this.getdata("@chavy_boxjs_userCfgs.httpapi_timeout");r=r?1*r:20,r=e&&e.timeout?e.timeout:r;const[o,n]=i.split("@"),a={url:`http://${n}/v1/scripting/evaluate`,body:{script_text:t,mock_type:"cron",timeout:r},headers:{"X-Key":o,Accept:"*/*"}};this.post(a,(t,e,i)=>s(i))}).catch(t=>this.logErr(t))}loaddata(){if(!this.isNode())return{};{this.fs=this.fs?this.fs:require("fs"),this.path=this.path?this.path:require("path");const t=this.path.resolve(this.dataFile),e=this.path.resolve(process.cwd(),this.dataFile),s=this.fs.existsSync(t),i=!s&&this.fs.existsSync(e);if(!s&&!i)return{};{const i=s?t:e;try{return JSON.parse(this.fs.readFileSync(i))}catch(t){return{}}}}}writedata(){if(this.isNode()){this.fs=this.fs?this.fs:require("fs"),this.path=this.path?this.path:require("path");const t=this.path.resolve(this.dataFile),e=this.path.resolve(process.cwd(),this.dataFile),s=this.fs.existsSync(t),i=!s&&this.fs.existsSync(e),r=JSON.stringify(this.data);s?this.fs.writeFileSync(t,r):i?this.fs.writeFileSync(e,r):this.fs.writeFileSync(t,r)}}lodash_get(t,e,s){const i=e.replace(/\[(\d+)\]/g,".$1").split(".");let r=t;for(const t of i)if(r=Object(r)[t],void 0===r)return s;return r}lodash_set(t,e,s){return Object(t)!==t?t:(Array.isArray(e)||(e=e.toString().match(/[^.[\]]+/g)||[]),e.slice(0,-1).reduce((t,s,i)=>Object(t[s])===t[s]?t[s]:t[s]=Math.abs(e[i+1])>>0==+e[i+1]?[]:{},t)[e[e.length-1]]=s,t)}getdata(t){let e=this.getval(t);if(/^@/.test(t)){const[,s,i]=/^@(.*?)\.(.*?)$/.exec(t),r=s?this.getval(s):"";if(r)try{const t=JSON.parse(r);e=t?this.lodash_get(t,i,""):e}catch(t){e=""}}return e}setdata(t,e){let s=!1;if(/^@/.test(e)){const[,i,r]=/^@(.*?)\.(.*?)$/.exec(e),o=this.getval(i),n=i?"null"===o?null:o||"{}":"{}";try{const e=JSON.parse(n);this.lodash_set(e,r,t),s=this.setval(JSON.stringify(e),i)}catch(e){const o={};this.lodash_set(o,r,t),s=this.setval(JSON.stringify(o),i)}}else s=this.setval(t,e);return s}getval(t){return this.isSurge()||this.isLoon()?$persistentStore.read(t):this.isQuanX()?$prefs.valueForKey(t):this.isNode()?(this.data=this.loaddata(),this.data[t]):this.data&&this.data[t]||null}setval(t,e){return this.isSurge()||this.isLoon()?$persistentStore.write(t,e):this.isQuanX()?$prefs.setValueForKey(t,e):this.isNode()?(this.data=this.loaddata(),this.data[e]=t,this.writedata(),!0):this.data&&this.data[e]||null}initGotEnv(t){this.got=this.got?this.got:require("got"),this.cktough=this.cktough?this.cktough:require("tough-cookie"),this.ckjar=this.ckjar?this.ckjar:new this.cktough.CookieJar,t&&(t.headers=t.headers?t.headers:{},void 0===t.headers.Cookie&&void 0===t.cookieJar&&(t.cookieJar=this.ckjar))}get(t,e=(()=>{})){if(t.headers&&(delete t.headers["Content-Type"],delete t.headers["Content-Length"]),this.isSurge()||this.isLoon())this.isSurge()&&this.isNeedRewrite&&(t.headers=t.headers||{},Object.assign(t.headers,{"X-Surge-Skip-Scripting":!1})),$httpClient.get(t,(t,s,i)=>{!t&&s&&(s.body=i,s.statusCode=s.status?s.status:s.statusCode,s.status=s.statusCode),e(t,s,i)});else if(this.isQuanX())this.isNeedRewrite&&(t.opts=t.opts||{},Object.assign(t.opts,{hints:!1})),$task.fetch(t).then(t=>{const{statusCode:s,statusCode:i,headers:r,body:o}=t;e(null,{status:s,statusCode:i,headers:r,body:o},o)},t=>e(t&&t.error||"UndefinedError"));else if(this.isNode()){let s=require("iconv-lite");this.initGotEnv(t),this.got(t).on("redirect",(t,e)=>{try{if(t.headers["set-cookie"]){const s=t.headers["set-cookie"].map(this.cktough.Cookie.parse).toString();s&&this.ckjar.setCookieSync(s,null),e.cookieJar=this.ckjar}}catch(t){this.logErr(t)}}).then(t=>{const{statusCode:i,statusCode:r,headers:o,rawBody:n}=t,a=s.decode(n,this.encoding);e(null,{status:i,statusCode:r,headers:o,rawBody:n,body:a},a)},t=>{const{message:i,response:r}=t;e(i,r,r&&s.decode(r.rawBody,this.encoding))})}}post(t,e=(()=>{})){const s=t.method?t.method.toLocaleLowerCase():"post";if(t.body&&t.headers&&!t.headers["Content-Type"]&&(t.headers["Content-Type"]="application/x-www-form-urlencoded"),t.headers&&delete t.headers["Content-Length"],this.isSurge()||this.isLoon())this.isSurge()&&this.isNeedRewrite&&(t.headers=t.headers||{},Object.assign(t.headers,{"X-Surge-Skip-Scripting":!1})),$httpClient[s](t,(t,s,i)=>{!t&&s&&(s.body=i,s.statusCode=s.status?s.status:s.statusCode,s.status=s.statusCode),e(t,s,i)});else if(this.isQuanX())t.method=s,this.isNeedRewrite&&(t.opts=t.opts||{},Object.assign(t.opts,{hints:!1})),$task.fetch(t).then(t=>{const{statusCode:s,statusCode:i,headers:r,body:o}=t;e(null,{status:s,statusCode:i,headers:r,body:o},o)},t=>e(t&&t.error||"UndefinedError"));else if(this.isNode()){let i=require("iconv-lite");this.initGotEnv(t);const{url:r,...o}=t;this.got[s](r,o).then(t=>{const{statusCode:s,statusCode:r,headers:o,rawBody:n}=t,a=i.decode(n,this.encoding);e(null,{status:s,statusCode:r,headers:o,rawBody:n,body:a},a)},t=>{const{message:s,response:r}=t;e(s,r,r&&i.decode(r.rawBody,this.encoding))})}}time(t,e=null){const s=e?new Date(e):new Date;let i={"M+":s.getMonth()+1,"d+":s.getDate(),"H+":s.getHours(),"m+":s.getMinutes(),"s+":s.getSeconds(),"q+":Math.floor((s.getMonth()+3)/3),S:s.getMilliseconds()};/(y+)/.test(t)&&(t=t.replace(RegExp.$1,(s.getFullYear()+"").substr(4-RegExp.$1.length)));for(let e in i)new RegExp("("+e+")").test(t)&&(t=t.replace(RegExp.$1,1==RegExp.$1.length?i[e]:("00"+i[e]).substr((""+i[e]).length)));return t}queryStr(t){let e="";for(const s in t){let i=t[s];null!=i&&""!==i&&("object"==typeof i&&(i=JSON.stringify(i)),e+=`${s}=${i}&`)}return e=e.substring(0,e.length-1),e}msg(e=t,s="",i="",r){const o=t=>{if(!t)return t;if("string"==typeof t)return this.isLoon()?t:this.isQuanX()?{"open-url":t}:this.isSurge()?{url:t}:void 0;if("object"==typeof t){if(this.isLoon()){let e=t.openUrl||t.url||t["open-url"],s=t.mediaUrl||t["media-url"];return{openUrl:e,mediaUrl:s}}if(this.isQuanX()){let e=t["open-url"]||t.url||t.openUrl,s=t["media-url"]||t.mediaUrl,i=t["update-pasteboard"]||t.updatePasteboard;return{"open-url":e,"media-url":s,"update-pasteboard":i}}if(this.isSurge()){let e=t.url||t.openUrl||t["open-url"];return{url:e}}}};if(this.isMute||(this.isSurge()||this.isLoon()?$notification.post(e,s,i,o(r)):this.isQuanX()&&$notify(e,s,i,o(r))),!this.isMuteLog){let t=["","==============📣系统通知📣=============="];t.push(e),s&&t.push(s),i&&t.push(i),console.log(t.join("\n")),this.logs=this.logs.concat(t)}}log(...t){t.length>0&&(this.logs=[...this.logs,...t]),console.log(t.join(this.logSeparator))}logErr(t,e){const s=!this.isSurge()&&!this.isQuanX()&&!this.isLoon();s?this.log("",`❗️${this.name}, 错误!`,t.stack):this.log("",`❗️${this.name}, 错误!`,t)}wait(t){return new Promise(e=>setTimeout(e,t))}done(t={}){const e=(new Date).getTime(),s=(e-this.startTime)/1e3;this.log("",`🔔${this.name}, 结束! 🕛 ${s} 秒`),this.log(),this.isSurge()||this.isQuanX()||this.isLoon()?$done(t):this.isNode()&&process.exit(1)}}(t,e)}
+		const method = getModifyMethod(url);
+		if (!method) return $done({});
+		const func = methodHandlers[method];
+		if (typeof func !== 'function') return $done({});
 
-var body = $response.body;
-var url = $request.url;
-let method = getModifyMethod(url);
-if(method) {
-	log(method);
-	var func = eval(method);
-	let data = JSON.parse(body);
-	new func(data);
-	body = JSON.stringify(data);
-}
+		loadConfigs(method === 'itemExtendHandler');
+		if (canSkipParse(method, original)) return $done({});
 
-$.done({ body });
+		log(method);
+		const data = lossless.parse(original);
+		if (!data || typeof data !== 'object' || Array.isArray(data)) return $done({});
+		const changed = func(data);
+		return $done(changed ? { body: lossless.stringify(data) } : {});
+	} catch (err) {
+		log('weibo_main fail-open: ' + err);
+		return $done({});
+	}
+})();

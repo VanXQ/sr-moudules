@@ -1,0 +1,11 @@
+#!name=主站外链与分享参数清洗
+#!desc=按需开启：B 站分享链接去追踪参数与少数派/简书/微博主站外链直跳（与 Van-Enhance 解耦，避免日常浏览高频主站触发 MITM）
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=功能增强
+
+[Script]
+主站外链与参数清洗 = type=http-request,pattern=^https?:\/\/(?:www\.jianshu\.com\/go-wild\?|sspai\.com\/link\?|weibo\.cn\/sinaurl\?|(?:www|m)\.bilibili\.com\/video\/(?:BV|av)[0-9A-Za-z]+[^#]*\?(?:[^#]*&)?(?:vd_source|spm_id_from|share_source|share_medium|share_plat|share_session_id|share_tag|bbid|utm_)=),timeout=3,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/link_redirect.js
+
+[MITM]
+hostname = %APPEND% www.jianshu.com, sspai.com, weibo.cn, www.bilibili.com, m.bilibili.com

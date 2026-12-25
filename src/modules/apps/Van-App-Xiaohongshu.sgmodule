@@ -1,0 +1,75 @@
+#!name=小红书去广告
+#!desc=小红书开屏、信息流、单轮无损脚本、容错 jq 与直播推荐净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+DOMAIN,t-ads.xiaohongshu.com,REJECT
+DOMAIN,ads-video-qc.xhscdn.com,REJECT
+DOMAIN,ads-video-al.xhscdn.com,REJECT
+DOMAIN,ads-img-qc.xhscdn.com,REJECT
+DOMAIN,ads-img-al.xhscdn.com,REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,xiaohongshu.com)),REJECT-NO-DROP
+DOMAIN,ads-img-bak.xhscdn.com,REJECT
+DOMAIN,ads-vp5.xhscdn.com,REJECT
+DOMAIN-SUFFIX,ads-i1.xhscdn.com,REJECT
+DOMAIN-SUFFIX,ads-i2.xhscdn.com,REJECT
+DOMAIN-SUFFIX,ads-i3.xhscdn.com,REJECT
+DOMAIN-SUFFIX,ads-i4.xhscdn.com,REJECT
+DOMAIN-SUFFIX,ads-static.xhscdn.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/sns\/(v\d+\/ads\/resource|v\d+\/hey\/\w+\/hey_gallery) - reject-dict
+^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/marketing\/box\/trigger\? - reject-dict
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/surprisebox\/(get_style|open|submit_action) - reject-dict
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/guide\? - reject-dict
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/detailfeed\/preload\? - reject-dict
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/guide\/user_banner - reject-dict
+^https?:\/\/ci\.(xiaohongshu|rnote)\.com\/system_config\/watermark - reject-img
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/v\d+\/stateReport - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/data\/native\/matrix_switches - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/user\/teenager\/status - reject-200
+# 精确锚定 splash，不再误杀 splash_config 脚本接口
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/system_service\/splash(?:\?|$) - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/notes\/recommend_info\? - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/guide\/home_guide - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/(tag\/)?ads - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/httpdns - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/gslb - reject-200
+
+[Body Rewrite]
+# 原 6 组与 xiaohongshu.js 重叠的高频接口已合入单轮无损 JSC；剩余 16 条均加装 try...catch $original 容错兜底
+http-response-jq ^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/v\d+\/localfeed\? '(. as $original | try (if type=="object" and (.data|type)=="array" then .data |= map(select((.|type)!="object" or ((has("ads_info")|not) and ((.is_ads? // false) != true) and ((.note_attributes|type)!="array" or (any(.note_attributes[]; (.|type)=="string" and test("(goods|cooperate|pgy)"; "i")) | not))))) else . end) catch $original)'
+http-response-jq ^https?:\/\/(?:live-room|live-mall)\.xiaohongshu\.com\/api\/sns\/red\/livemall\/app\/widgets\/v\d+\/all_widgets_info\? '(. as $original | try (if type=="object" and (.data|type)=="object" and (.data.areas|type)=="array" then .data.areas |= map(if (.|type)=="object" and (.widgets|type)=="array" then .widgets |= map(select((.|type)!="object" or (((.widget_code? // "" | tostring) | test("COUPON|LOTTERY|RED_PACKET|MARKETING"; "i")) | not))) else . end) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/im\/v\d+\/get_banner_list$ '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data","banner_info_list"]; []) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/content\/frame_config\? '(. as $original | try (if type=="object" and (.data|type)=="object" then delpaths([["data","left_sidebar"]]) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/content\/video\/get_ads_info\? '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data"]; {}) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/note\/user\/posted\? '(. as $original | try (if type=="object" and (.data|type)=="object" and (.data.notes|type)=="array" then .data.notes |= map(select((.|type)!="object" or ((.note_attributes|type)!="array" or (any(.note_attributes[]; (.|type)=="string" and test("(goods|cooperate|pgy)"; "i")) | not)))) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/trending\? '(. as $original | try (if type=="object" and (.data|type)=="object" then (if (.data.data|type)=="object" then .data.data |= with_entries(select(.key | IN("title","type","queries","hint_word","word_request_id"))) else . end) | .data |= with_entries(select(.key | IN("data","show_line_cnt","template_info","data_id"))) else . end) catch $original)'
+http-response-jq ^https?:\/\/edith\.xiaohongshu\.com\/api\/usergrowth\/task\/query$ '(. as $original | try (if type=="object" and (.data|type)=="object" and (.data.taskDetailList|type)=="array" then .data.taskDetailList |= map(if (.|type)=="object" and (.terminalConfig|type)=="string" then .terminalConfig |= (. as $raw | try (fromjson | if type=="object" then del(.reminder) else . end | tojson) catch $raw) else . end) else . end) catch $original)'
+http-response-jq ^https?:\/\/live-go\.xiaohongshu\.com\/api\/sns\/red\/live\/app\/v\d+\/ecology\/inform_card\/active_card\? '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data","inform_cards"]; []) else . end) catch $original)'
+http-response-jq ^https?:\/\/live-mall\.xiaohongshu\.com\/api\/sns\/red\/live\/rank\/entrance\/list\? '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data","entrances"]; []) else . end) catch $original)'
+http-response-jq ^https?:\/\/live-mall\.xiaohongshu\.com\/api\/sns\/red\/livemall\/app\/marketing\/get_config\? '(. as $original | try (if type=="object" and (.data|type)=="object" then delpaths([["data","coupon_config"],["data","flash_buy"]]) else . end) catch $original)'
+http-response-jq ^https?:\/\/live-room\.xiaohongshu\.com\/api\/sns\/v\d+\/live\/feed\/waterfall$ '(. as $original | try (if type=="object" and (.data|type)=="object" and (.data.feeds|type)=="array" then .data.feeds |= map(select((.|type)!="object" or (((.ads_live? // false) != true) and ((.ads_info? // "{}") == "{}")))) else . end) catch $original)'
+http-response-jq ^https?:\/\/rec\.xiaohongshu\.com\/api\/sns\/v\d+\/user\/followings\/dualfeed\? '(. as $original | try (if type=="object" and (.data|type)=="object" and (.data.note_infos|type)=="array" then .data.note_infos |= map(select((.|type)!="object" or (((((.type? // "") | tostring) | test("^live")) or ((.live|type)=="object" and (.live|length)>0)) | not))) else . end) catch $original)'
+http-response-jq ^https?:\/\/search\.xiaohongshu\.com\/api\/search\/fls\/placeholder\? '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data","placeholder"]; []) else . end) catch $original)'
+http-response-jq ^https?:\/\/so\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/recommend\? '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data","items"]; []) else . end) catch $original)'
+http-response-jq ^https?:\/\/www\.xiaohongshu\.com\/api\/store\/jpd\/edith\/native\/payment_marketing$ '(. as $original | try (if type=="object" and (.data|type)=="object" then setpath(["data"]; {}) else . end) catch $original)'
+
+[Script]
+移除图片和实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save)\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除整体配置 ui = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v\d+\/system\/service\/ui\/config\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除开屏广告 config = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v1\/system_service\/config\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除开屏广告 splash_config = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v2\/system_service\/splash_config\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除详情页小部件、关注页感兴趣的人 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v\d+\/note\/widgets|v2\/user\/followings\/followfeed)\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除信息流广告 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v4\/followfeed\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除详情页感兴趣的人 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v\d+\/recommend\/user\/follow_recommend\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除评论区实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list)\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除图片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com(?::443)?\/api\/sns\/v2\/note\/feed\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除信息流广告 2 = type=http-response, pattern=(?i)^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com(?::443)?\/api\/sns\/v\d+\/homefeed\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除搜索页广告 = type=http-response, pattern=(?i)^https:\/\/(?:edith|so)\.xiaohongshu\.com(?::443)?\/api\/sns\/v\d+\/search\/notes\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+移除视频水印 = type=http-response, pattern=(?i)^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com(?::443)?\/api\/sns\/(?:v\d+\/note\/videofeed|v10\/note\/video\/save)\/?(?:\?[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/xiaohongshu.js, requires-body=true,max-size=2097152,timeout=5
+
+[MITM]
+hostname = %APPEND% ci.rnote.com, ci.xiaohongshu.com, edith.rnote.com, edith.xiaohongshu.com, live-go.xiaohongshu.com, live-mall.xiaohongshu.com, live-room.xiaohongshu.com, rec.xiaohongshu.com, referee.xiaohongshu.com, search.xiaohongshu.com, so.xiaohongshu.com, www.rnote.com, www.xiaohongshu.com

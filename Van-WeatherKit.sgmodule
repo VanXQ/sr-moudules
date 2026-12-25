@@ -1,0 +1,21 @@
+#!name=苹果天气增强
+#!desc=解锁下一小时降水预报、天气预警与空气质量数据
+#!author=VirgilClyne (NSRingo) / Shadowrocket adaptation by VanXQ
+#!homepage=https://NSRingo.github.io/guide/Weather/weather-kit
+#!category=Apple 增强
+
+[Rule]
+DOMAIN,weather-analytics-events.apple.com,REJECT
+DOMAIN-SUFFIX,tthr.apple.com,REJECT
+DOMAIN,tether.edge.apple,REJECT
+AND,((PROTOCOL,QUIC),(DOMAIN,weatherkit.apple.com)),REJECT-NO-DROP
+
+[Script]
+WeatherKit.availability.response = type=http-response,pattern=^https?:\/\/weatherkit\.apple\.com\/api\/v1\/availability\/,requires-body=1,max-size=524288,timeout=10,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/third-party/weatherkit/v3.3.2/response.bundle.js,argument=Storage="database"&LogLevel="WARN"
+WeatherKit.airQualityScale.request = type=http-request,pattern=^https?:\/\/weatherkit\.apple\.com\/api\/v1\/airQualityScale\/,timeout=10,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/third-party/weatherkit/v3.3.2/request.bundle.js,argument=Storage="database"&LogLevel="WARN"
+WeatherKit.weatherAlerts.html.request = type=http-request,pattern=^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?(?:[^&#]*&)*ids=[^&#]*-[0-9]{9}(?:&|$),timeout=10,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/third-party/weatherkit/v3.3.2/request.bundle.js,argument=Storage="database"&LogLevel="WARN"
+WeatherKit.weatherAlerts.api.request = type=http-request,pattern=^https?:\/\/weatherkit\.apple\.com\/api\/v1\/weatherAlerts\?(?:[^&#]*&)*ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$),timeout=10,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/third-party/weatherkit/v3.3.2/request.bundle.js,argument=Storage="database"&LogLevel="WARN"
+WeatherKit.v2.weather.response = type=http-response,pattern=^https?:\/\/weatherkit\.apple\.com\/api\/v2\/weather\/,requires-body=1,max-size=524288,binary-body-mode=1,timeout=15,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/third-party/weatherkit/v3.3.2/response.bundle.js,argument=Storage="database"&LogLevel="WARN"
+
+[MITM]
+hostname = %APPEND% weatherkit.apple.com

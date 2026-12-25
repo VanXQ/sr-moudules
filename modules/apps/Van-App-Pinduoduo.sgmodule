@@ -1,0 +1,43 @@
+#!name=拼多多去广告
+#!desc=拼多多开屏、取件页与推广组件净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-Pinduoduo.sgmodule — edit src/ instead.
+
+[Rule]
+DOMAIN,images.pinduoduo.com,REJECT
+AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+DOMAIN,titan.pinduoduo.com,REJECT
+DOMAIN,xg.pinduoduo.com,REJECT
+DOMAIN,cdl-1.pddpic.com,REJECT
+DOMAIN,cdl-p2.pddpic.com,REJECT
+DOMAIN,cd-1.pddpic.com,REJECT
+DOMAIN,apm.pinduoduo.com,REJECT
+DOMAIN,th-b.pinduoduo.com,REJECT
+DOMAIN,ta.pinduoduo.com,REJECT
+DOMAIN,th.pinduoduo.com,REJECT
+DOMAIN,th-a.pinduoduo.com,REJECT
+DOMAIN,ta-a.pinduoduo.com,REJECT
+DOMAIN,meta.pinduoduo.com,REJECT
+DOMAIN,apm-a.pinduoduo.com,REJECT
+DOMAIN,t-dsp.pinduoduo.com,REJECT
+DOMAIN,video-dsp.pddpic.com,REJECT
+DOMAIN-SUFFIX,adim.pinduoduo.com,REJECT
+DOMAIN-SUFFIX,dspsdk.pinduoduo.com,REJECT
+AND,((URL-REGEX,"^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
+AND,((URL-REGEX,"^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
+
+[URL Rewrite]
+^https?:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash - reject-200
+^https?:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\? - reject-dict
+
+[Script]
+移除扫码取件页面商品推荐及弹窗 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net(?::443)?\/mdkd\/package\/?\?(?:[^#?&]+&)*from_app_scan(?:=[^&#]*)?(?:&[^#]*)?$, script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/pinduoduo.js, requires-body=true,max-size=2097152,timeout=5
+
+[Map Local]
+(?i)^https:\/\/api\.pinduoduo\.com\/(?:api\/aristotle\/unrated_order_for_unreceived_tab\?|api\/aristotle\/query_order_list_tabs_element\?|api\/caterham\/v3\/query\/order_express_group\?|search_hotquery\?|api\/zaire_biz\/chat\/resource\/get_list_data\?|api\/caterham\/v3\/query\/new_chat_group\?|api\/alexa\/goods\/back_up\?|api\/caterham\/v3\/query\/personal\?|api\/brand-olay\/goods_detail\/bybt_guide\?|api\/engels\/reviews\/require\/append\?|api\/caterham\/v3\/query\/my_order_group\?|api\/caterham\/v3\/query\/likes\?|api\/phantom\/gbdbpdv\/extra\?|api\/manufacturer\/cross\/shortcut\/list\?|api\/dunkirk\/liveactivity\/push\/create\/url\/report\?|api\/growth\/nagato\/app\/index\/gather\?|api\/engels\/wait\/receive\/review\?|api\/buffon\/nasus\/recommend\?|api\/caterham\/v2\/query\/goods_detail_with_tags\?) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.pinduoduo\.com\/api\/ktt_gateway\/activity\/feeds\/personal_home_page\/ data-type=text data="" status-code=404
+
+[MITM]
+hostname = %APPEND% api.pinduoduo.com, m.pinduoduo.net

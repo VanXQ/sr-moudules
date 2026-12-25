@@ -1,0 +1,105 @@
+#!name=抖音去广告
+#!desc=抖音、头条与字节系广告拦截及信息流净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+
+[Rule]
+DOMAIN-SUFFIX,xlog.snssdk.com,REJECT
+DOMAIN-SUFFIX,track.toutiao.com,REJECT
+DOMAIN-SUFFIX,tos.pstatp.com,REJECT
+DOMAIN-SUFFIX,temai.snssdk.com,REJECT
+DOMAIN-SUFFIX,sdfp.snssdk.com,REJECT
+DOMAIN-SUFFIX,s3a.pstatp.com,REJECT
+DOMAIN-SUFFIX,pb3.pstatp.com,REJECT
+DOMAIN-SUFFIX,partner.toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin.snssdk.com,REJECT
+DOMAIN-SUFFIX,nativeapp.toutiao.com,REJECT
+DOMAIN-SUFFIX,extlog.snssdk.com,REJECT
+DOMAIN-SUFFIX,dsp.toutiao.com,REJECT
+DOMAIN-SUFFIX,dm.toutiao.com,REJECT
+DOMAIN-SUFFIX,dm.pstatp.com,REJECT
+DOMAIN-SUFFIX,dm.bytedance.com,REJECT
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,ad-sign.byteimg.com,REJECT
+DOMAIN-SUFFIX,s3.pstatp.com,REJECT
+DOMAIN-SUFFIX,s2.pstatp.com,REJECT
+DOMAIN-SUFFIX,s1.pstatp.com,REJECT
+DOMAIN-SUFFIX,p6-pack.byteimg.com,REJECT
+DOMAIN-SUFFIX,p3.pstatp.com,REJECT
+DOMAIN-SUFFIX,p3-pack.byteimg.com,REJECT
+DOMAIN,log-api.pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,adshare.toutiao.com,REJECT
+DOMAIN-SUFFIX,a3.pstatp.com,REJECT
+DOMAIN,ug-sinfonlinea.bytedance.com,REJECT
+DOMAIN,tbm.snssdk.com,REJECT
+DOMAIN,mercury-sdk.snssdk.com,REJECT
+DOMAIN,mcs.snssdk.com,REJECT
+DOMAIN,gecko-pangle-lf.snssdk.com,REJECT
+DOMAIN,applog.zijieapi.com,REJECT
+DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,webcast-open.douyin.com,REJECT
+DOMAIN,vas.snssdk.com,REJECT
+DOMAIN,abtest3-misc.zijieapi.com,REJECT
+DOMAIN,ads3-normal.zijieapi.com,REJECT
+DOMAIN,ads5-normal.zijieapi.com,REJECT
+DOMAIN,feedback-c.zijieapi.com,REJECT
+DOMAIN,ma.zijieapi.com,REJECT
+DOMAIN,minigame3-normal.zijieapi.com,REJECT
+DOMAIN,minigame5-normal.zijieapi.com,REJECT
+AND,((DOMAIN-KEYWORD,ads),(DOMAIN-KEYWORD,normal),(DOMAIN-SUFFIX,zijieapi.com)),REJECT
+AND,((DOMAIN-KEYWORD,-ad-sign),(DOMAIN-SUFFIX,byteimg.com)),REJECT
+AND,((DOMAIN-KEYWORD,ad-sign),(DOMAIN-SUFFIX,douyinpic.com)),REJECT
+AND,((DOMAIN-KEYWORD,pangolin),(DOMAIN-SUFFIX,sgsnssdk.com)),REJECT
+DOMAIN,abtest-ch.snssdk.com,REJECT
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN,log.amemv.com,REJECT
+DOMAIN,log.zijieapi.com,REJECT
+DOMAIN,open.snssdk.com,REJECT
+DOMAIN,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,api-access.pangolin-sdk-toutiao2.com,REJECT
+DOMAIN-SUFFIX,monsetting.toutiao.com,REJECT
+DOMAIN-SUFFIX,analytics.snssdk.com,REJECT
+DOMAIN-SUFFIX,applog.snssdk.com,REJECT
+DOMAIN-SUFFIX,bds.snssdk.com,REJECT
+DOMAIN-SUFFIX,ic.snssdk.com,REJECT
+DOMAIN-SUFFIX,mcs.zijieapi.com,REJECT
+DOMAIN-SUFFIX,mon.snssdk.com,REJECT
+DOMAIN-SUFFIX,mon.zijieapi.com,REJECT
+DOMAIN-SUFFIX,os-mon.snssdk.com,REJECT
+DOMAIN-SUFFIX,p3-ad-sign.byteimg.com,REJECT
+DOMAIN-SUFFIX,p6-ad-sign.byteimg.com,REJECT
+DOMAIN-SUFFIX,p9-ad-sign.byteimg.com,REJECT
+DOMAIN-SUFFIX,pangolin-hl.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-lf.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-lq.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,toblog.snssdk.com,REJECT
+DOMAIN-SUFFIX,toutiao-frontier.snssdk.com,REJECT
+DOMAIN-SUFFIX,tsearch.snssdk.com,REJECT
+DOMAIN-SUFFIX,ug.snssdk.com,REJECT
+DOMAIN-SUFFIX,vas-hl-x.snssdk.com,REJECT
+
+[URL Rewrite]
+# 仅保留 MITM 主机 aweme.snssdk.com 可达的字面主机重写，已清除 22 条无 MITM/被 Rule 遮蔽的死通配正则
+^https?:\/\/aweme\.snssdk\.com\/aweme\/v1\/screen\/ad\/?(?:\?[^#]*)?$ - reject-200
+^https?:\/\/aweme\.snssdk\.com\/aweme\/v\d\/(?:splash|ad\/splash)\/?(?:\?[^#]*)?$ - reject-200
+^https?:\/\/aweme\.snssdk\.com\/motor\/operation\/activity\/display\/config\/V2\/ - reject-200
+^https?:\/\/aweme\.snssdk\.com\/motor\/ad\/ - reject-200
+^https?:\/\/aweme\.snssdk\.com\/.+_ad\/ - reject
+^https?:\/\/aweme\.snssdk\.com\/video\/play\/1\/toutiao\/.+\/mp4 - reject
+^https?:\/\/aweme\.snssdk\.com\/api\/ad\/ - reject
+
+[Script]
+抖音信息流去广告 = type=http-response,pattern=^https?:\/\/aweme\.snssdk\.com\/aweme\/v\d\/(?:feed|aweme\/post|follow\/feed|nearby\/feed|search\/item|general\/search\/single|hot\/search\/video\/list)\/,requires-body=1,max-size=2097152,timeout=5,script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/douyin-adblock.js
+
+[MITM]
+hostname = %APPEND% aweme.snssdk.com

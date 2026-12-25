@@ -1,0 +1,49 @@
+name: Shift-Left Verification
+
+on:
+  pull_request:
+    branches:
+      - dev/v2-rebuild
+      - codex/scene-configs
+  push:
+    branches:
+      - dev/v2-rebuild
+      - codex/scene-configs
+      - 'feat/**'
+      - 'fix/**'
+      - 'refactor/**'
+      - 'perf/**'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run modular Shift-Left gatekeeper, equivalence, fuzzing & fail-open regressions
+        if: hashFiles('tools/check_all.py') != ''
+        run: |
+          set -euo pipefail
+          SCENES_DIR=""
+          if git fetch --no-tags --depth=1 origin codex/scene-configs 2>/dev/null; then
+            SCENES_DIR="$(mktemp -d)"
+            git archive origin/codex/scene-configs configs | tar -x -C "$SCENES_DIR"
+            python3 -B tools/check_all.py --scenes-dir "$SCENES_DIR"
+          else
+            python3 -B tools/check_all.py
+          fi
+
+      - name: Run scene single-source build check, configuration & mutation regressions
+        if: hashFiles('Audit/verify-scene-configs.py') != '' && hashFiles('configs/在家.conf') != ''
+        run: |
+          set -euo pipefail
+          if [ -f tools/build_scenes.py ]; then
+            python3 -B tools/build_scenes.py --check
+          fi
+          python3 -B Audit/verify-scene-configs.py
+          python3 -B Audit/verify-scene-mutations.py

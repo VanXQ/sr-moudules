@@ -1,0 +1,66 @@
+#!name=京东去广告
+#!desc=京东开屏、推广接口与营销组件净化
+#!author=VanXQ
+#!homepage=https://github.com/VanXQ/sr-moudules
+#!category=去广告（按应用开关）
+# Compiled by tools/build_repo.py from src/modules/apps/Van-App-JD.sgmodule — edit src/ instead.
+
+[Rule]
+DOMAIN-SUFFIX,policy.jd.com,REJECT
+DOMAIN-SUFFIX,mapi.m.jd.com,REJECT
+DOMAIN-SUFFIX,keplerapi.jd.com,REJECT
+DOMAIN-SUFFIX,kepler.jd.com,REJECT
+DOMAIN-SUFFIX,jzt.jd.com,REJECT
+DOMAIN-SUFFIX,jdqd.jd.com,REJECT
+DOMAIN-SUFFIX,img-x.jd.com,REJECT
+DOMAIN-SUFFIX,du.jd.com,REJECT
+DOMAIN-SUFFIX,cm.jd.com,REJECT
+DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
+DOMAIN-SUFFIX,ad.3.cn,REJECT
+DOMAIN,dns.jd.com,REJECT
+DOMAIN,dgstatic.jd.com,REJECT
+DOMAIN,addata.jd.com,REJECT
+DOMAIN,ccc-x.jd.com,REJECT
+DOMAIN,chat1.jd.com,REJECT
+DOMAIN,dsp-x.jd.com,REJECT
+DOMAIN,janapi.jd.com,REJECT
+DOMAIN,knicks.jd.com,REJECT
+DOMAIN,orbit.jd.com,REJECT
+DOMAIN,skdisplay.jd.com,REJECT
+DOMAIN,uranus.jd.com,REJECT
+DOMAIN,xlog.jd.com,REJECT
+DOMAIN-SUFFIX,im-x.jd.com,REJECT
+DOMAIN-SUFFIX,ads-union.jd.com,REJECT
+DOMAIN-SUFFIX,ads.union.jd.com,REJECT
+DOMAIN-SUFFIX,cactus.jd.com,REJECT
+DOMAIN-SUFFIX,cc.m.jd.com,REJECT
+DOMAIN-SUFFIX,firevent.jd.com,REJECT
+DOMAIN-SUFFIX,hermes.jd.com,REJECT
+DOMAIN-SUFFIX,jcm.jd.com,REJECT
+DOMAIN-SUFFIX,jrad.jd.com,REJECT
+DOMAIN-SUFFIX,jrclick.jd.com,REJECT
+DOMAIN-SUFFIX,mars.jd.com,REJECT
+DOMAIN-SUFFIX,mercury.jd.com,REJECT
+DOMAIN-SUFFIX,mllog.jd.com,REJECT
+DOMAIN-SUFFIX,sgm-w.jd.com,REJECT
+DOMAIN-SUFFIX,stat.m.jd.com,REJECT
+DOMAIN-SUFFIX,u-x.jd.com,REJECT
+DOMAIN-SUFFIX,x.jd.com,REJECT
+
+[URL Rewrite]
+^https?:\/\/jdread-api\.jd\.com\/jdread\/api\/(?:channel\/module\/opens|popup) - reject-200
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#?&]+&)*functionId=(?:start|queryMaterialAdverts|home_launchConfig)(?:&|$) - reject-200
+^https?:\/\/bdsp-x\.jd\.com\/adx\/ - reject-200
+^https?:\/\/lop-proxy\.jd\.com\/queryAppHomePageMarketingRecommendRuleConfigInfo - reject-200
+^https?:\/\/api\.smart\.jd\.com\/c\/service\/getLoadingLinks - reject-200
+^https?:\/\/router-app-api\.jdcloud\.com\/v\d\/board\/routerAppSplash - reject-200
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#?&]+&)*functionId=getWidgetV1052(?:&|$) - reject
+
+[Script]
+jd-adblock = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com(?::443)?\/client\.action(?:\?|$), script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/jd.js, requires-body=true, max-size=2097152,timeout=5
+
+[Map Local]
+(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#?&]+&)*functionId=(searchBoxWord|stationPullService|uniformRecommend[06]) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% api.m.jd.com, api.smart.jd.com, bdsp-x.jd.com, jdread-api.jd.com, lop-proxy.jd.com, router-app-api.jdcloud.com
