@@ -159,6 +159,9 @@ def main():
             "*.onecdn.static.microsoft",
             "res.public.onecdn.static.microsoft",
             "officecdnmac.microsoft.com",
+            "dl.google.com",
+            "vscode.download.prss.microsoft.com",
+            "mirror.ctan.org",
         ):
             assert cdn_host not in real_ips, f"{scene}: download CDN {cdn_host} must not be in always-real-ip"
 
@@ -343,9 +346,12 @@ def main():
             ("rr1---sn-test.googlevideo.com", "UDP", 443, None, "REJECT-NO-DROP"),
             ("rr1---sn-test.googlevideo.com", "TCP", 443, None, expected_non_ai),
             ("www.youtube.com", "TCP", 443, None, expected_non_ai),
+            # Google static installer CDN MUST precede google.com -> DIRECT across all scenes
+            ("dl.google.com", "TCP", 443, None, "DIRECT"),
             # Google / Gemini / Antigravity -> AI-Google
             ("gemini.google.com", "TCP", 443, None, "AI-Google"),
             ("aistudio.google.com", "TCP", 443, None, "AI-Google"),
+            ("storage.googleapis.com", "TCP", 443, None, "AI-Google"),
             ("generativelanguage.googleapis.com", "TCP", 443, None, "AI-Google"),
             ("cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
             ("daily-cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
@@ -362,11 +368,13 @@ def main():
             ("api.openai.com", "TCP", 443, None, "AI-US"),
             ("sora.com", "TCP", 443, None, "AI-US"),
             ("cdn.oaistatic.com", "TCP", 443, None, "AI-US"),
+            ("persistent.oaistatic.com", "TCP", 443, None, "AI-US"),
             ("auth0.com", "TCP", 443, None, "AI-US"),
             ("arkoselabs.com", "TCP", 443, None, "AI-US"),
             ("workos.com", "TCP", 443, None, "AI-US"),
             # Claude / Anthropic -> AI-Claude
             ("claude.ai", "TCP", 443, None, "AI-Claude"),
+            ("downloads.claude.ai", "TCP", 443, None, "AI-Claude"),
             ("api.anthropic.com", "TCP", 443, None, "AI-Claude"),
             ("claude.com", "TCP", 443, None, "AI-Claude"),
             ("claudeusercontent.com", "TCP", 443, None, "AI-Claude"),
@@ -459,10 +467,12 @@ def main():
             ("autodiscover-s.outlook.com", "TCP", 443, None, "DIRECT"),
             ("eas.outlook.com", "TCP", 443, None, "DIRECT"),
             ("outlook.live.com", "TCP", 443, None, "DIRECT"),
-            # Microsoft Office / MAU installer CDN -> DIRECT across all scenes (avoid multi-GB proxy burn)
+            # Software installer CDNs (Office/MAU, VS Code, CTAN) -> DIRECT across all scenes (avoid multi-GB proxy burn)
             ("res.public.onecdn.static.microsoft", "TCP", 443, None, "DIRECT"),
             ("res-8.public.onecdn.static.microsoft", "TCP", 443, None, "DIRECT"),
             ("officecdnmac.microsoft.com", "TCP", 443, None, "DIRECT"),
+            ("vscode.download.prss.microsoft.com", "TCP", 443, None, "DIRECT"),
+            ("mirror.ctan.org", "TCP", 443, None, "DIRECT"),
             # Guard against over-broad microsoft.com DIRECT & keep GitHub Releases CDN on PROXY in 在家/出门
             ("copilot.microsoft.com", "TCP", 443, None, expected_non_ai),
             ("odc.officeapps.live.com", "TCP", 443, None, expected_non_ai),
