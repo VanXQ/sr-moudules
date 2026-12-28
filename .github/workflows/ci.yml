@@ -25,6 +25,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Run full-tree public-content privacy & local-path hygiene check
+        if: hashFiles('tools/verify_public_content.py') != ''
+        run: |
+          set -euo pipefail
+          python3 -B tools/verify_public_content.py --self-test
+          python3 -B tools/verify_public_content.py
+
       - name: Run modular Shift-Left gatekeeper, equivalence, fuzzing & fail-open regressions
         if: hashFiles('tools/check_all.py') != ''
         run: |

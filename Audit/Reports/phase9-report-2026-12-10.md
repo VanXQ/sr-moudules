@@ -172,7 +172,7 @@
 | `Audit/phase9-verify.py` / `Audit/phase9-verify-mask.py` | 新增：降级复核脚本（只读，可重跑） |
 | `Audit/coverage-matrix.json` | 更新：8 个条目 notes 追加 phase9 结论（基础/广告域名过滤、YouTube、小红书、抖音、微博、淘宝、京东、拼多多）；总数 52、状态计数不变 |
 | `Audit/Reports/phase9-report-2026-12-10.md` | 本文件 |
-| 未推送（本地）：`Audit/phase9-build-run{1,2,3}.log`、`Audit/phase9-build-before.txt` | 构建过程记录；run 日志含本地绝对路径（`/home/hatch/workspace/...`），不进公开仓库 |
+| 未推送（本地）：`Audit/phase9-build-run{1,2,3}.log`、`Audit/phase9-build-before.txt` | 构建过程记录；run 日志含本地绝对路径（`<local-workspace>/...`），不进公开仓库 |
 
 ## 9. 推送记录
 
