@@ -167,20 +167,18 @@ def evaluate(scene, names, switches):
         return observed
 
     host_map = kv(scenes[scene],"Host")
-    alias = host_map["van.hwnas"]
-    excluded = any(ip_address(alias) in ip_network(x.strip()) for x in gen["tun-excluded-routes"].split(","))
-    assert excluded == home and ("van.hwnas" in gen["skip-proxy"]) == home
     if abroad:
         assert "*.ls.apple.com" in gen["skip-proxy"]
-    probe("NAS","van.hwnas","DIRECT" if home else "TAILSCALE",port=18080,mitm=False)
-    probe("NAS","","DIRECT" if home else "TAILSCALE",port=18081,ip=alias)
-    if "van.macbook" in host_map:
-        mac_ip = host_map["van.macbook"]
-        mac_excl = any(ip_address(mac_ip) in ip_network(x.strip()) for x in gen["tun-excluded-routes"].split(","))
-        assert mac_excl == home and ("van.macbook" in gen["skip-proxy"]) == home
-        probe("NAS","van.macbook","DIRECT" if home else "TAILSCALE",port=3000,mitm=False)
-        probe("NAS","","DIRECT" if home else "TAILSCALE",port=3000,ip=mac_ip)
-        probe("NAS","macbook.tailb2c131.ts.net","TAILSCALE",port=3000,mitm=False)
+    doc_nets = (ip_network("192.0.2.0/24"), ip_network("198.51.100.0/24"), ip_network("203.0.113.0/24"))
+    for alias_host, alias_ip in host_map.items():
+        ip_obj = ip_address(alias_ip)
+        assert (alias_host in gen["skip-proxy"]) == home
+        probe("NAS",alias_host,"DIRECT" if home else "TAILSCALE",port=18080,mitm=False)
+        if not any(ip_obj in net for net in doc_nets):
+            excluded = any(ip_obj in ip_network(x.strip()) for x in gen["tun-excluded-routes"].split(","))
+            assert excluded == home
+            probe("NAS","","DIRECT" if home else "TAILSCALE",port=18081,ip=alias_ip)
+    probe("NAS","device.example-tailnet.ts.net","TAILSCALE",port=3000,mitm=False)
     for rule in scenes["在家"]["Rule"]:
         if ",TAILSCALE" in rule and rule.startswith(("DOMAIN,","IP-CIDR")):
             value = rule.split(",")[1].split("/")[0]

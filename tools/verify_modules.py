@@ -97,7 +97,7 @@ MITM_DENY_RE = re.compile(
     r"(?:bank|alipay|tenpay|unionpay|955\d\d|icbc|cmbchina|ccb\.com|abchina|boc\.cn|"
     r"bankcomm|citicbank|spdb|cmbc|cib\.com|pingan|pay\.weixin|mpay\.|applepay|"
     r"paypal|stripe|security\.wechat\.com|safebrowsing|icloud\.com|appleid\.apple\.com|"
-    r"\.ts\.net|van\.hwnas|van\.macbook|s3\.amazonaws\.com)",
+    r"\.ts\.net|(?:\.(?:local|lan|internal|home\.arpa))$|s3\.amazonaws\.com)",
     re.I,
 )
 
