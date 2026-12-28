@@ -183,15 +183,15 @@
 - **结论：未发现凭证类泄露**（0 个 API key / 密码 / GitHub token / 订阅地址 / 私钥 / NAS 凭据 / Tailscale 认证信息）。
 - **误报说明**：
   - “手机号型”命中 3 处均为数字常量子串：`scripts/taobao.js:28` 的 `3818332800000`（`respTimeInMs` 远期时间戳毫秒数）、油管两脚本的 `18446744073…`（2^64−1 的 BigInt 常量）、`reference/adultramax.module` 与 `sources/adlite.module` 的同类数字。均不是手机号。
-  - 私网 IP 命中均为文档/规则中的网段写法（如 `192.168.1.0`、`10.72.25.0`、`100.64.0.0`，出现在审计报告与规则注释中），无真实内网拓扑、私人设备 IP 或 NAS 地址。
+  - 私网 IP 命中均为文档/规则中的通用网段写法（如 `192.168.0.0/16`、`10.0.0.0/8`、`100.64.0.0/10`，出现在审计报告与规则注释中），无真实内网拓扑、私人设备 IP 或 NAS 地址。
   - `dualsubs.github.io` / `sub-store-org` 命中为“订阅管理工具”的项目名引用（研究文档），不是 Van 的订阅地址。
 - **不推送清单（明确不得进入公开仓库；推送文件集须排除）**：
-  1. `Audit/phase9-build-run1.log`、`Audit/phase9-build-run2.log`、`Audit/phase9-build-run3.log`——含本地绝对路径 `/home/hatch/workspace/...`（各 4 处），第九阶段报告已定不推送；本次复核确认路径仍在。
+  1. `Audit/phase9-build-run1.log`、`Audit/phase9-build-run2.log`、`Audit/phase9-build-run3.log`——含本地绝对路径 `<local-workspace>/...`（各 4 处），第九阶段报告已定不推送；本次复核确认路径仍在。
   2. `Audit/phase9-build-before.txt`——构建过程记录（第九阶段报告已定不推送）。
   3. `build.log`——含本地绝对路径 5 处；且为构建日志，非生产资产。
   4. `Audit/__pycache__/*.pyc`、根目录 `__pycache__/*.pyc`——编译产物，其中 `phase9-verify-mask.cpython-312.pyc` 内含本地绝对路径字符串；不得推送。
   5. `Audit/phase10-work/`——本次审计工作目录（含 `secrets.json`，其内复抄了扫描命中的路径片段；以及复核脚本副本与中间输出）。**仅作审计底稿留 staging，不推送。**
-  6. `Audit/Reports/phase9-report-2026-12-10.md:175` 有一处 `/home/hatch/workspace/...`（引文内提及不推送原因本身）——该文件已推送（第九阶段报告 commit），路径片段已公开；此处仅记录，不可再以“删除历史”为由重写历史（任务书 §10.5：不得未经授权执行 Git 历史重写）。后续报告避免写入绝对路径。
+  6. `Audit/Reports/phase9-report-2026-12-10.md:175` 原有一处本机绝对路径（引文内提及不推送原因本身，后续已脱敏为 `<local-workspace>/...`）——历史提交不可擅自重写（任务书 §10.5：不得未经授权执行 Git 历史重写）。后续报告避免写入绝对路径。
 - **本次推送文件集核查**：staging 非 git 仓库，**远端历史无法本地核查**（见 §11 局限）。协调员推送时须以本节清单为准逐项排除，不得凭印象全量推送。
 
 ## 10. 尚未解决的安全问题（分级）
