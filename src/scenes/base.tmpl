@@ -7,7 +7,7 @@ BLACKMATRIX7_SHA = 0b6897dc17e0c513d25449c935a9694818e32f0c
 
 SKIP_PROXY_BASE = fe80::/10, localhost, *.local, *.lan, *.internal, e.crashlytics.com, captive.apple.com, sequoia.apple.com, seed-sequoia.siri.apple.com, *.ls.apple.com
 TUN_EXCLUDED_BASE = 127.0.0.0/8, 169.254.0.0/16, 198.18.0.0/15, 224.0.0.0/4, 255.255.255.255/32, ::1/128, 64:ff9b::/96, 64:ff9b:1::/48, 2001::/32, 2001:db8::/32, 2002::/16, fe80::/10, ff00::/8
-ALWAYS_REAL_IP = van.hwnas, van.macbook, controlplane.tailscale.com, *.tailscale.com, *.tailscale.io, acme-v02.api.letsencrypt.org, mail.bjtu.edu.cn, edu.icoremail.net, appleimap.163.com, applesmtp.163.com, imap.qq.com, smtp.qq.com, imap.mail.me.com, smtp.mail.me.com, outlook.office365.com, smtp.office365.com, login.microsoftonline.com, login.live.com, account.live.com, graph.microsoft.com, autodiscover-s.outlook.com, eas.outlook.com, outlook.live.com
+ALWAYS_REAL_IP = controlplane.tailscale.com, *.tailscale.com, *.tailscale.io, acme-v02.api.letsencrypt.org, mail.bjtu.edu.cn, edu.icoremail.net, appleimap.163.com, applesmtp.163.com, imap.qq.com, smtp.qq.com, imap.mail.me.com, smtp.mail.me.com, outlook.office365.com, smtp.office365.com, login.microsoftonline.com, login.live.com, account.live.com, graph.microsoft.com, autodiscover-s.outlook.com, eas.outlook.com, outlook.live.com
 
 AI_US_GROUP = AI-US = select, policy-regex-filter=(?i)^(?!.*(?:自动选择|剩余|到期|官网)).*(?:美国|美区|🇺🇸|\bUS\b|(?<![A-Za-z])US-|(?<![A-Za-z])USA), policy-select-name=美国 01-优化-GPT
 AI_JP_GROUP = AI-JP = select, policy-regex-filter=(?i)^(?!.*(?:自动选择|剩余|到期|官网)).*(?:日本|日区|🇯🇵|\bJP\b|JP-|Japan), policy-select-name=日本 02-优化-GPT
@@ -29,9 +29,7 @@ IP-CIDR6,FC00::/7,DIRECT,no-resolve
 IP-CIDR6,::1/128,DIRECT,no-resolve
 
 [Block:vps-and-easytier]
-# 自建 VPS 与 EasyTier 组网直连（防止 GeoIP 误判走代理导致 SSH 超时及 EasyTier 退化中转）
-IP-CIDR,8.140.212.247/32,DIRECT,no-resolve
-IP-CIDR,65.52.162.105/32,DIRECT,no-resolve
+# EasyTier 组网直连（防止 EasyTier 退化中转；自建 VPS 公网 /32 直连由本机私有模块维护）
 DST-PORT,11010,DIRECT
 
 [Block:apple]

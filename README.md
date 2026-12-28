@@ -14,8 +14,8 @@
 | 维度 | 核心需求 | 实现方式与分流能力 | 对应文件 / 规则位置 |
 |---|---|---|---|
 | **三档场景自动适配** | 在家、出门、出境无缝切换，不手动改规则 | `在家.conf`（境内直连 + 境外代理 + 家中局域网 NAS 直连）、`出门.conf`（境内直连 + 境外代理 + 全量经 Tailscale 回连家庭）、`出境.conf`（`FINAL,DIRECT` 默认直连，保留 AI 固定出口与 Tailscale 回连）；由 `src/scenes/` 单一真源编译生成，消除 96.3% 手工重复 | `src/scenes/` → `configs/在家.conf`、`出门.conf`、`出境.conf` |
-| **家庭 NAS、Mac 与 Tinycast** | 在家走局域网直连免绕行，出门/出境自动回连，Orca 手机端与 Tinycast 均稳定可用 | 统一别名 `van.hwnas`（在家 `192.168.10.2` / 在外 `100.121.41.99`）与 `van.macbook`（在家 `192.168.10.3` / 在外 `100.108.164.56`）在在家 `[Host]` 直连局域网并进 `skip-proxy`/`tun-excluded-routes`；三档均放行 `*.ts.net`、`100.64.0.0/10`、`FD7A:115C:A1E0::/48` 走 `TAILSCALE`（优先局域网 P2P；Tinycast Web UI 固定 `https://hwnas.tailb2c131.ts.net:18081`） | 三场景 `[General]`、`[Host]` 与 `[Rule]` 首段 |
-| **自建 VPS 与 EasyTier** | SSH 不超时、EasyTier 组网不退化中转 | 自建公网节点 IP（`8.140.212.247/32`、`65.52.162.105/32`）加入 `skip-proxy`、`tun-excluded-routes` 与前置 `DIRECT,no-resolve` | `在家.conf` / `出门.conf` `[General]` & `[Rule]` |
+| **家庭 NAS、Mac 与内网自托管服务** | 在家走局域网直连免绕行，出门/出境自动回连，内网 Web UI 与移动端回连均稳定可用 | 公开三档场景仅保留通用 Tailscale 规则（`*.ts.net`、`100.64.0.0/10`、`FD7A:115C:A1E0::/48` 走 `TAILSCALE`，优先局域网 P2P）与通用 RFC 1918 局域网直连；具体私有主机映射由本机 iCloud 私有模块 `Local-NAS-Host.sgmodule` 提供（公开 `[Host]` 仅留 RFC 5737 注释示例 `nas.example.lan = 192.0.2.10`） | 三场景 `[General]`、`[Host]` 与 `[Rule]` 首段 |
+| **自建 VPS 与 EasyTier** | SSH 不超时、EasyTier 组网不退化中转 | 公开配置保留通用 `DST-PORT,11010,DIRECT` 保障 EasyTier 直连；自建公网节点 `/32` 直连与跳过代理项由本机私有模块维护 | `在家.conf` / `出门.conf` `[Rule]` |
 | **AI 固定出口防风控** | OpenAI / Claude / Gemini / Antigravity / Meta AI (Muse) 不随日常节点跳 IP | 纯手动 `select` 策略组（**绝不后台自动切 IP**）：`AI-US`（默认 `美国 01-优化-GPT`，左侧边界正则排除 `AUS-`/`RUS-` 误收录）、`AI-JP`（默认双活 `日本 02-优化-GPT`，弃用含死入口 IP 的大厂优化）、`AI-Google`、`AI-Claude`；ChatGPT/Codex 与 Meta AI/Muse 固定走 `AI-US`；`play.googleapis.com` 遥测拦截与 `youtubei.googleapis.com` 隔离排在 `googleapis.com` 之前 | 三场景 `[Proxy Group]` & `[Rule]` AI 专段 |
 | **全邮箱稳定收发** | 国内/企业邮箱不因代理断流，Gmail 绕开优化线封 587 端口 | 北交、新大、163、QQ、Outlook 显式 `DIRECT` 并连同 iCloud Mail 加入 `always-real-ip`；`imap.gmail.com` 随 `AI-Google`；`smtp.gmail.com` 走隐藏容灾组 `Mail-SMTP`（`美国 01 \| AnyTLS` → `美国 02 \| AnyTLS` → `US-Fixed-03`）；出境时邮箱默认直连 | `在家.conf` / `出门.conf` `[Proxy Group]` & 邮件段 |
 | **Apple 服务高速直连与按需代理** | 系统更新、iCloud、推送直连满速，受限服务走代理 | `apple.com`、`icloud.com`、`mzstatic.com`、`cdn-apple.com` 及 `17.0.0.0/8`、`2620:149::/32` 直连；前置例外将 `apple.news`、`weatherkit.apple.com`、`tv.apple.com`、`developer.apple.com`、`testflight.apple.com`、`mask*.icloud.com` 分流至 `PROXY` | `在家.conf` / `出门.conf` Apple 例外与直连段 |
@@ -49,8 +49,8 @@
 
 | 场景 | Raw 订阅链接 | NAS / Tailscale | 大陆与海外分流 | AI 固定出口与邮件 |
 |---|---|---|---|---|
-| **在家** | [configs/在家.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | `van.hwnas` → `192.168.10.2`、`van.macbook` → `192.168.10.3`（`DIRECT` + `skip-proxy` + TUN 排除）；其余 `*.ts.net`、`100.64.0.0/10`、`FD7A:115C:A1E0::/48` 走 `TAILSCALE` | 境内规则 + 钉死 Commit SHA 的 `China_Domain` + `GEOIP,CN` 直连；境外规则 + `Proxy_Domain` + `FINAL,PROXY` | `AI-US`（默认 `美国 01-优化-GPT`）/ `AI-JP`（默认 `日本 02-优化-GPT`）/ `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP`（`interval=3600`） |
-| **出门** | [configs/出门.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | `van.hwnas` → `100.121.41.99`、`van.macbook` → `100.108.164.56`，统一走 `TAILSCALE` | 同在家 | 同在家 |
+| **在家** | [configs/在家.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%9C%A8%E5%AE%B6.conf) | 通用 RFC 1918 局域网直连（`DIRECT` + `skip-proxy` + TUN 排除）；`*.ts.net`、`100.64.0.0/10`、`FD7A:115C:A1E0::/48` 走 `TAILSCALE`；私有主机映射由本机私有模块 `Local-NAS-Host.sgmodule` 提供 | 境内规则 + 钉死 Commit SHA 的 `China_Domain` + `GEOIP,CN` 直连；境外规则 + `Proxy_Domain` + `FINAL,PROXY` | `AI-US`（默认 `美国 01-优化-GPT`）/ `AI-JP`（默认 `日本 02-优化-GPT`）/ `AI-Google` / `AI-Claude` + 隐藏 `Mail-SMTP`（`interval=3600`） |
+| **出门** | [configs/出门.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E9%97%A8.conf) | 通用 Tailscale 规则优先回连家庭内网，配合本机私有模块 `Local-NAS-Host.sgmodule` 解析设备别名 | 同在家 | 同在家 |
 | **出境** | [configs/出境.conf](https://raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/%E5%87%BA%E5%A2%83.conf) | 同出门 | 默认 `FINAL,DIRECT`（`1.1.1.1` / `8.8.8.8`，`dns-direct-system = false`） | 同在家 AI 架构（`AI-Google`/`AI-Claude` 末位含 `DIRECT` 可选）；邮件默认直连 |
 
 ---
@@ -157,16 +157,19 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/DualS
 # 1. 重新编译单一真源（修改 src/ 后执行）
 python3 -B tools/build_repo.py --build
 
-# 2. 模块分支一键全量验收（9 阶门禁全覆盖）
+# 2. 公开内容防个人路径/内网信息回流检查
+python3 -B tools/verify_public_content.py
+
+# 3. 模块分支一键全量验收（9 阶门禁全覆盖）
 python3 -B tools/check_all.py
 
-# 3. 附加三场景联合矩阵（10/10 全覆盖）
+# 4. 附加三场景联合矩阵（10/10 全覆盖）
 python3 -B tools/check_all.py --scenes-dir <codex-scene-configs-dir>
 
-# 4. macOS 原生引擎基准（Apple JSC + Apple NSRegularExpression/ICU）
+# 5. macOS 原生引擎基准（Apple JSC + Apple NSRegularExpression/ICU）
 python3 -B tools/bench_native.py
 
-# 5. 场景分支校验（在 codex/scene-configs 下运行）
+# 6. 场景分支校验（在 codex/scene-configs 下运行）
 python3 -B tools/build_scenes.py --check
 python3 -B Audit/verify-scene-configs.py
 python3 -B Audit/verify-scene-mutations.py

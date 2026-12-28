@@ -5,8 +5,8 @@
 ## 一、硬红线（严禁违反）
 
 1. **严禁直推 `main`**：所有改动须从目标主工作分支切特性分支提交 PR，经验证后合并。
-2. **绝不触碰用户本地脏工作区**：严禁读取修改 `/Users/van_xq/Projects/sr-moudules`。
-3. **私密内容绝不入仓**：本地解密 CA 证书、Mac 私有模块（`本地节点入口直连`）、机场订阅链接、节点密码/凭据、代理日志或原始抓包文件严禁进入 Git。
+2. **绝不触碰未授权的本地脏工作区**：改动前须确认处于干净的特性分支或隔离 worktree，严禁直接覆盖未提交的本地修改。
+3. **私密内容绝不入仓**：本地解密 CA 证书、Mac 私有模块（`本地节点入口直连`）、机场订阅链接、节点密码/凭据、本机绝对路径、真实内网/NAS/Tailscale 拓扑地址、代理日志或原始抓包文件严禁进入 Git。
 4. **安全与业务边界**：
    - 支付、银行、金融、认证、iCloud、Tailscale 与广域云存储（`s3.amazonaws.com`）域名严禁加入 `[MITM]`（`weixin110.qq.com` 仅限 `Van-Enhance.sgmodule`）。
    - 严禁重新拦截 Google / Apple / 腾讯安全浏览域名与 PKI 证书吊销端点（如 `crl.microsoft.com`）。
@@ -33,13 +33,16 @@
 # 1. 从 src/ 重新编译模块并同步 lossless 编解码块
 python3 -B tools/build_repo.py --build
 
-# 2. 本地全量 9 阶门禁（编译零漂移 + 静态门禁 + 正则等价 + BigInt + Enhance 单测 + jq 模糊测试 + Fail-open + iPhone 反馈 + 反馈模型）
+# 2. 公开内容防个人路径/内网信息回流静态门禁（不回显敏感片段）
+python3 -B tools/verify_public_content.py
+
+# 3. 本地全量 9 阶门禁（编译零漂移 + 静态门禁 + 正则等价 + BigInt + Enhance 单测 + jq 模糊测试 + Fail-open + iPhone 反馈 + 反馈模型）
 python3 -B tools/check_all.py
 
-# 3. 跨分支三场景联合矩阵（CI 会自动拉取 codex/scene-configs 执行）
+# 4. 跨分支三场景联合矩阵（CI 会自动拉取 codex/scene-configs 执行）
 python3 -B tools/check_all.py --scenes-dir <codex-scene-configs-dir>
 
-# 4. macOS 原生引擎性能回归基准（Apple JSC + Apple NSRegularExpression/ICU）
+# 5. macOS 原生引擎性能回归基准（Apple JSC + Apple NSRegularExpression/ICU）
 python3 -B tools/bench_native.py
 ```
 
@@ -50,6 +53,7 @@ python3 -B tools/build_scenes.py --build
 python3 -B tools/build_scenes.py --check
 python3 -B Audit/verify-scene-configs.py
 python3 -B Audit/verify-scene-mutations.py
+python3 -B tools/verify_public_content.py
 ```
 
 ## 四、上游同步规矩

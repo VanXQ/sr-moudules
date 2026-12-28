@@ -95,7 +95,7 @@
 
 - 逐段计数（合集，本核查员独立实测）：[Rule] 2,227、[URL Rewrite] 1,441、[Header Rewrite] 1、[Body Rewrite] 50、[Script] 24、[Map Local] 111；MITM host 875；302 行 56；script-path 行 24 条（合集）；`max-size=2097152` 恰 16 次、`max-size=-1` 3 次、`max-size=0` 1 次。✅ 与第九阶段报告一致。
 - 构建验证（本阶段重跑）：build.py exit 0；check.py `ALL CHECKS PASSED (1 warning(s))`（唯一 warning：合集头 3 个携程 arguments 无引用，预期内）；等价性断言 `split union == single module, MITM sets disjoint` 通过。
-- **最新构建**：是。build.py 重跑输出与磁盘文件字节一致（SHA256 不变），即磁盘上的 4 个模块就是最新构建产物。**注意**：`build.py` / `check.py` / `sources/` / `reference/` / `scripts/` / `build.log` 按 phases 4–7 的推送惯例**不进仓库**（仓库自包含问题待 phase 10 决定，见 phase8-report §8）；`Audit/phase9-build-run{1,2,3}.log` 与 `phase9-build-before.txt` 含本地绝对路径（`/home/hatch/workspace/...`），不进公开仓库（phase9-report §8）。
+- **最新构建**：是。build.py 重跑输出与磁盘文件字节一致（SHA256 不变），即磁盘上的 4 个模块就是最新构建产物。**注意**：`build.py` / `check.py` / `sources/` / `reference/` / `scripts/` / `build.log` 按 phases 4–7 的推送惯例**不进仓库**（仓库自包含问题待 phase 10 决定，见 phase8-report §8）；`Audit/phase9-build-run{1,2,3}.log` 与 `phase9-build-before.txt` 含本地绝对路径（`<local-workspace>/...`），不进公开仓库（phase9-report §8）。
 - 模块头：合集 `#!name=Van 去广告`（8 个 arguments：5 个 YouTube + 3 个携程无引用）；Base `#!name=Van 基础去广告`（无 arguments，desc 注明启用顺序）；AppCleanup `#!name=Van App 净化`（无 arguments）；YouTube `#!name=Van YouTube`（5 个 arguments）。✅
 
 ### 1.7 §17.7 使用及维护说明
@@ -263,7 +263,7 @@
 1. **coverage-matrix.json 头字段过期**（见 §1.2）：`counts`（22/4/2/1）与 entries 数组实测（26/2/1/0）不符；phase2 合成报告 §5 亦沿用旧数。建议：以 entries 数组为准，或更新头字段；YouTube 音乐后台播放建议单独成条（状态“已失效”）。
 2. **第八阶段报告的 5 个数字未复现**（见 `Audit/phase10-conflict-coupling.md` §11.5）：45/62 掩盖数、61 对、57 条 302、175 token、16 明文行。审计底稿已随 /tmp 清除，无法还原原口径；第九阶段重算值已逐项记录，建议第十阶段固定口径（掩盖数推荐 worker 1 定义，以 78 为准）。
 3. **仓库自包含问题未定**（phase8-report §8）：build.py、check.py、sources/、reference/、scripts/、build.log 按惯例不进仓库；是否纳入待 phase 10 决定。本核查未见决定记录，仍为待定项。
-4. **phase9-build-run 日志含本地绝对路径**（`/home/hatch/workspace/...`），不进公开仓库（phase9-report §8 已注明）。本核查确认 staging 下的 `Audit/phase9-build-run{1,2,3}.log` 与 `phase9-build-before.txt` 存在，推送时须排除。
+4. **phase9-build-run 日志含本地绝对路径**（`<local-workspace>/...`），不进公开仓库（phase9-report §8 已注明）。本核查确认 staging 下的 `Audit/phase9-build-run{1,2,3}.log` 与 `phase9-build-before.txt` 存在，推送时须排除。
 5. **§17.5 安全审计缺失**（见 §1.5）：由另一位审计员并行在做；本 PR 若在安全审计交付前开出，须在 PR 描述中明确标注 §17.5 待补（见 `Audit/phase10-pr-description.md`）。
 
 ## 附录：核查方法与复核记录
