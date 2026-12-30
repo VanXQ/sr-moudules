@@ -35,6 +35,7 @@ AI-Claude = select, AI-US, AI-JP, policy-select-name=AI-US
 
 [Rule]
 # Tailscale 优先于通用私网直连（私有设备别名映射由本机私有模块 Local-NAS-Host.sgmodule 提供）
+@include tailscale-web-proxy
 DOMAIN-SUFFIX,tailscale.com,DIRECT
 DOMAIN-SUFFIX,ts.net,TAILSCALE
 IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve

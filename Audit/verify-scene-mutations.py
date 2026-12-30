@@ -13,6 +13,8 @@ read = Path.read_text
 faults = {
     "IPv6": re.sub(r"^IP-CIDR6,FD7A:115C:A1E0::/48,TAILSCALE,no-resolve\n", "", source, flags=re.M),
     "controlplane": source.replace("DOMAIN-SUFFIX,tailscale.com,DIRECT", ""),
+    "login.tailscale.com": source.replace("DOMAIN,login.tailscale.com,PROXY\n", ""),
+    "always-real-ip": source.replace("controlplane.tailscale.com, derp*.tailscale.com", "controlplane.tailscale.com, *.tailscale.com"),
     "MagicDNS": source.replace("[Host]\n", "[Host]\n*.ts.net = 192.0.2.1\n"),
     "Host": source.replace("[Host]\n", "[Host]\nnas.example.lan = 192.0.2.10\n"),
     "duplicate": source.replace(

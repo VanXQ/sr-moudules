@@ -180,9 +180,42 @@ def main():
         assert "DOMAIN-SUFFIX,ts.net,TAILSCALE" in rule_lines, f"{scene}: missing Tailscale *.ts.net rule"
 
         control = "controlplane.tailscale.com"
-        assert control in real_ips, f"{scene}: missing controlplane real IP"
+        for ts_real_ip in (control, "derp*.tailscale.com", "log.tailscale.com"):
+            assert ts_real_ip in real_ips, f"{scene}: always-real-ip missing Tailscale signaling host {ts_real_ip}"
+        for ts_no_real_ip in ("*.tailscale.com", "login.tailscale.com", "tailscale.com"):
+            assert ts_no_real_ip not in real_ips, (
+                f"{scene}: {ts_no_real_ip} must not be in always-real-ip (avoids domestic DNS pollution on PROXY console hosts)"
+            )
         policy, _, rule = eval_rules(secs["Rule"], control)
         assert policy == "DIRECT" and rule == "DOMAIN-SUFFIX,tailscale.com,DIRECT", f"{scene}: controlplane route"
+
+        # Verify Tailscale web/console PROXY exceptions strictly precede DOMAIN-SUFFIX,tailscale.com,DIRECT in 在家/出门
+        ts_console_hosts = (
+            "tailscale.com",
+            "www.tailscale.com",
+            "login.tailscale.com",
+            "api.tailscale.com",
+            "cdn.tailscale.com",
+            "docs.tailscale.com",
+        )
+        ts_suffix_ln = next(
+            (ln for ln, line in secs["Rule"] if line == "DOMAIN-SUFFIX,tailscale.com,DIRECT"),
+            None,
+        )
+        assert ts_suffix_ln is not None, f"{scene}: missing DOMAIN-SUFFIX,tailscale.com,DIRECT"
+        if scene in ("在家", "出门"):
+            for host in ts_console_hosts:
+                hit_pol, hit_ln, hit_rule = eval_rules(secs["Rule"], host)
+                assert hit_pol == "PROXY" and hit_ln is not None and hit_ln < ts_suffix_ln, (
+                    f"{scene}: Tailscale console host {host} must hit PROXY before L{ts_suffix_ln} "
+                    f"(got {hit_pol} at L{hit_ln}: {hit_rule})"
+                )
+        else:
+            for host in ts_console_hosts:
+                hit_pol, hit_ln, hit_rule = eval_rules(secs["Rule"], host)
+                assert hit_pol == "DIRECT", (
+                    f"{scene}: Tailscale console host {host} must stay DIRECT abroad (got {hit_pol} at L{hit_ln}: {hit_rule})"
+                )
 
         general = {key.strip(): value.strip() for key, value in gen_kv.items()}
         skip = {v.strip() for v in general["skip-proxy"].split(",")}
@@ -407,6 +440,14 @@ def main():
             ("", "TCP", 3000, lan_probe, "DIRECT"),
             # Routing only. These checks do not establish TLS identity or service availability.
             (control, "TCP", 443, None, "DIRECT"),
+            ("derp7g.tailscale.com", "TCP", 443, None, "DIRECT"),
+            ("log.tailscale.com", "TCP", 443, None, "DIRECT"),
+            ("tailscale.com", "TCP", 443, None, expected_non_ai),
+            ("www.tailscale.com", "TCP", 443, None, expected_non_ai),
+            ("login.tailscale.com", "TCP", 443, None, expected_non_ai),
+            ("api.tailscale.com", "TCP", 443, None, expected_non_ai),
+            ("cdn.tailscale.com", "TCP", 443, None, expected_non_ai),
+            ("docs.tailscale.com", "TCP", 443, None, expected_non_ai),
             ("derp1.tailscale.io", "TCP", 443, None, expected_non_ai),
             ("", "UDP", 3478, "192.0.2.1", "DIRECT"),
             ("", "UDP", 41641, "192.0.2.1", "DIRECT"),
