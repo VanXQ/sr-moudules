@@ -570,7 +570,20 @@ def verify_all() -> dict[str, int]:
                 assert mm and int(mm.group(1)) > 0, f"{rel}:{ln}: standby requires-body script missing positive max-size="
 
     # 5. Zero orphan scripts/assets, zero eval()/new Function(), and node --check on all hosted .js
-    hosted_on_disk = {str(p.relative_to(ROOT)) for p in SCRIPTS_DIR.rglob("*") if p.is_file()}
+    def _is_third_party_metadata(p: Path) -> bool:
+        try:
+            rel_tp = p.relative_to(SCRIPTS_DIR / "third-party")
+        except ValueError:
+            return False
+        if rel_tp.parts == ("THIRD_PARTY.lock",):
+            return True
+        return len(rel_tp.parts) == 2 and rel_tp.name in ("LICENSE", "NOTICE")
+
+    hosted_on_disk = {
+        str(p.relative_to(ROOT))
+        for p in SCRIPTS_DIR.rglob("*")
+        if p.is_file() and not _is_third_party_metadata(p)
+    }
     orphans = sorted(hosted_on_disk - referenced_hosted_files)
     assert not orphans, f"Unreferenced orphan files under scripts/: {orphans}"
     js_files = sorted(p for p in SCRIPTS_DIR.rglob("*.js") if p.is_file())

@@ -38,6 +38,8 @@ def main() -> int:
     steps: list[tuple[str, list[str]]] = [
         ("build-parity", [sys.executable, "-B", "tools/build_repo.py", "--check"]),
         ("static-gatekeeper", [sys.executable, "-B", "tools/verify_modules.py"]),
+        ("third-party-lock-selftest", [sys.executable, "-B", "tools/verify_third_party_lock.py", "--self-test"]),
+        ("third-party-lock", [sys.executable, "-B", "tools/verify_third_party_lock.py"]),
         ("regex-equivalence", [sys.executable, "-B", "tests/verify_regex_equiv.py"]),
         ("scripts-bigint", ["node", "tests/verify_scripts_bigint.js"]),
         ("enhance-scripts", ["node", "tests/verify_enhance_scripts.js"]),

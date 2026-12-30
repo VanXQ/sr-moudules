@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "scope": "scripts/third-party",
+  "license_boundary": "Files under scripts/third-party/** are excluded from the repository root MITNC-1.1 license and remain governed by their respective upstream open-source licenses.",
+  "files": [
+    {
+      "path": "biliverse/settings/bridge.mjs",
+      "vendor_dir": "biliverse",
+      "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
+      "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
+      "upstream_url": "https://biliverse.github.io/settings/bridge.mjs",
+      "license": "Apache-2.0",
+      "license_file": "biliverse/LICENSE",
+      "bytes": 6715,
+      "sha256": "83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01",
+      "verified_at": "2026-12-31",
+      "verification_note": "Verified byte-identical against both Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/bridge.mjs and live https://biliverse.github.io/settings/bridge.mjs. Repo has no root LICENSE; org-level Apache-2.0 from Biliverse/.github/LICENSE (see biliverse/NOTICE)."
+    },
+    {
+      "path": "biliverse/settings/home.json",
+      "vendor_dir": "biliverse",
+      "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
+      "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
+      "upstream_url": "https://biliverse.github.io/settings/home.json",
+      "license": "Apache-2.0",
+      "license_file": "biliverse/LICENSE",
+      "bytes": 2077,
+      "sha256": "ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8",
+      "verified_at": "2026-12-31",
+      "verification_note": "Verified byte-identical against live published GitHub Pages artifact https://biliverse.github.io/settings/home.json (built via upstream `build-settings.mjs --stamp` from commit 51b4c0d931b55472808c1140af64d7da70dd1443, appending one build-stamp footer line to source settings/home.json). Org-level Apache-2.0 from Biliverse/.github/LICENSE (see biliverse/NOTICE)."
+    },
+    {
+      "path": "biliverse/settings/theme.css",
+      "vendor_dir": "biliverse",
+      "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
+      "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
+      "upstream_url": "https://biliverse.github.io/settings/theme.css",
+      "license": "Apache-2.0",
+      "license_file": "biliverse/LICENSE",
+      "bytes": 1584,
+      "sha256": "373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f",
+      "verified_at": "2026-12-31",
+      "verification_note": "Verified byte-identical against both Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/theme.css and live https://biliverse.github.io/settings/theme.css. Repo has no root LICENSE; org-level Apache-2.0 from Biliverse/.github/LICENSE (see biliverse/NOTICE)."
+    },
+    {
+      "path": "weatherkit/v4.1.0/request.bundle.js",
+      "vendor_dir": "weatherkit",
+      "upstream_repo": "https://github.com/NSRingo/WeatherKit",
+      "upstream_ref": "v4.1.0 (commit 715bad47070f29f4164158ec119e983056441d54)",
+      "upstream_url": "https://github.com/NSRingo/WeatherKit/releases/download/v4.1.0/request.bundle.js",
+      "license": "Apache-2.0",
+      "license_file": "weatherkit/LICENSE",
+      "bytes": 437691,
+      "sha256": "264b6a65b8eb5f3ff45c4de4d1b1e13884cb9178bbe4bad6e5a3d00505fa043f",
+      "verified_at": "2026-12-31",
+      "verification_note": "Verified byte-identical against official GitHub Release v4.1.0 asset (tag commit 715bad47070f29f4164158ec119e983056441d54); weatherkit/LICENSE mirrored verbatim from NSRingo/WeatherKit@715bad47070f29f4164158ec119e983056441d54."
+    },
+    {
+      "path": "weatherkit/v4.1.0/response.bundle.js",
+      "vendor_dir": "weatherkit",
+      "upstream_repo": "https://github.com/NSRingo/WeatherKit",
+      "upstream_ref": "v4.1.0 (commit 715bad47070f29f4164158ec119e983056441d54)",
+      "upstream_url": "https://github.com/NSRingo/WeatherKit/releases/download/v4.1.0/response.bundle.js",
+      "license": "Apache-2.0",
+      "license_file": "weatherkit/LICENSE",
+      "bytes": 446999,
+      "sha256": "c4fba1badf4f13773a3b9794005bc1b3e34a170348c6e39b9ea157cd7f04d8c2",
+      "verified_at": "2026-12-31",
+      "verification_note": "Verified byte-identical against official GitHub Release v4.1.0 asset (tag commit 715bad47070f29f4164158ec119e983056441d54); weatherkit/LICENSE mirrored verbatim from NSRingo/WeatherKit@715bad47070f29f4164158ec119e983056441d54."
+    }
+  ]
+}

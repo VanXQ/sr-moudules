@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-本仓库自有代码使用 MIT + No Capture License（`MITNC-1.1`，`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Source-Available，详见 `LICENSE`）。本文件逐项保留所参考、收录或改写的上游资源的许可证与来源信息。上游许可证各归各；本仓库的 `MITNC-1.1` 许可证不覆盖任何第三方上游授权（MIT / Apache-2.0 等上游保留其原许可证）。
+本仓库自有代码使用 MIT + No Capture License（`MITNC-1.1`，`SPDX-License-Identifier: LicenseRef-MITNC-1.1`，Source-Available，详见 `LICENSE`）。本文件逐项保留所参考、收录或改写的上游资源的许可证与来源信息。上游许可证各归各；本仓库的 `MITNC-1.1` 许可证明确排除 `scripts/third-party/**`，不覆盖任何第三方上游授权（MIT / Apache-2.0 等上游保留其原许可证）。镜像文件完整性与上游元数据由 `scripts/third-party/THIRD_PARTY.lock` 与 `tools/verify_third_party_lock.py` 强制校验。
 
 **执行口径（Van 2026-12-10 10:59 定版）**：GPL/AGPL 许可证的代码一律不并入本仓库，重写代替。标注“仅参考、不得原样并入”的条目只作为需求、差集对照或方法论参考，不得将其代码、规则列表原样并入生产模块。完整溯源表见 `docs/archive/audit-v1/Sources.json`（40 条，含每项的原始作者、原始仓库、原始文件路径、上游 Commit SHA、文件 SHA256、许可证、改动说明与已知限制）。
 
@@ -23,14 +23,14 @@
 ### NSRingo/WeatherKit (v4.1.0) — Apache License 2.0
 - 来源：https://github.com/NSRingo/WeatherKit（Release `v4.1.0`，tag commit `715bad47070f29f4164158ec119e983056441d54`，作者 VirgilClyne / NSRingo）
 - 许可证：Apache License 2.0（与本仓库兼容，保留上游署名与版本溯源）
-- 涉及：`Van-WeatherKit.sgmodule`、`scripts/third-party/weatherkit/v4.1.0/request.bundle.js`、`scripts/third-party/weatherkit/v4.1.0/response.bundle.js`
+- 涉及：`Van-WeatherKit.sgmodule`、`scripts/third-party/weatherkit/LICENSE`、`scripts/third-party/weatherkit/v4.1.0/request.bundle.js`、`scripts/third-party/weatherkit/v4.1.0/response.bundle.js`
 - 逐字节校验（2026-12-31 镜像自上游 Release `v4.1.0`，零改动）：
   - `request.bundle.js`：`437,691 bytes`，SHA256 `264b6a65b8eb5f3ff45c4de4d1b1e13884cb9178bbe4bad6e5a3d00505fa043f`
   - `response.bundle.js`：`446,999 bytes`，SHA256 `c4fba1badf4f13773a3b9794005bc1b3e34a170348c6e39b9ea157cd7f04d8c2`
 - 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、合并 `/api/v[23]/weather/` 响应规则以减少 1 条常驻正则、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
 
 ### 备用流媒体模块（`modules/`）与本地镜像静态资产
-- 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`：
+- 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`（上游仓库 `Biliverse/Biliverse.github.io` 根无独立 `LICENSE`，同目录 `scripts/third-party/biliverse/LICENSE` 与 `NOTICE` 记录组织级 Apache-2.0 溯源与 commit `51b4c0d931b55472808c1140af64d7da70dd1443` 核验口径）：
   - `bridge.mjs`（Apache-2.0，Biliverse，`6,715 bytes`，SHA256 `83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01`）
   - `home.json`（Apache-2.0，Biliverse，`2,077 bytes`，SHA256 `ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8`）
   - `theme.css`（Apache-2.0，Biliverse，`1,584 bytes`，SHA256 `373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f`）
