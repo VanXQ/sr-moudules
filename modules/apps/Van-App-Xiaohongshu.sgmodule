@@ -21,22 +21,10 @@ DOMAIN-SUFFIX,ads-i4.xhscdn.com,REJECT
 DOMAIN-SUFFIX,ads-static.xhscdn.com,REJECT
 
 [URL Rewrite]
-^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/sns\/(v\d+\/ads\/resource|v\d+\/hey\/\w+\/hey_gallery) - reject-dict
-^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/marketing\/box\/trigger\? - reject-dict
-^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/surprisebox\/(get_style|open|submit_action) - reject-dict
-^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/guide\? - reject-dict
-^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/note\/detailfeed\/preload\? - reject-dict
-^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/guide\/user_banner - reject-dict
+^https?:\/\/www\.(xiaohongshu|rnote)\.com\/api\/(?:sns\/(v\d+\/ads\/resource|v\d+\/hey\/\w+\/hey_gallery)|marketing\/box\/trigger\?) - reject-dict
+^https?:\/\/edith\.(xiaohongshu|rnote)\.com\/api\/sns\/v\d+\/(?:surprisebox\/(get_style|open|submit_action)|note\/guide\?|note\/detailfeed\/preload\?|guide\/user_banner) - reject-dict
 ^https?:\/\/ci\.(xiaohongshu|rnote)\.com\/system_config\/watermark - reject-img
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/v\d+\/stateReport - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/data\/native\/matrix_switches - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/user\/teenager\/status - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/system_service\/splash(?:\?|$) - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/search\/notes\/recommend_info\? - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/guide\/home_guide - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/sns\/v\d+\/(tag\/)?ads - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/httpdns - reject-200
-^https?:\/\/[a-z]+\.xiaohongshu\.com\/api\/gslb - reject-200
+^https?:\/\/[a-z]+\.xiaohongshu\.com\/(?:v\d+\/stateReport|data\/native\/matrix_switches|api\/sns\/v\d+\/user\/teenager\/status|api\/sns\/v\d+\/system_service\/splash(?:\?|$)|api\/sns\/v\d+\/search\/notes\/recommend_info\?|api\/sns\/v\d+\/guide\/home_guide|api\/sns\/v\d+\/(tag\/)?ads|api\/httpdns|api\/gslb) - reject-200
 
 [Body Rewrite]
 http-response-jq ^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/v\d+\/localfeed\? '(. as $original | try (if type=="object" and (.data|type)=="array" then .data |= map(select((.|type)!="object" or ((has("ads_info")|not) and ((.is_ads? // false) != true) and ((.note_attributes|type)!="array" or (any(.note_attributes[]; (.|type)=="string" and test("(goods|cooperate|pgy)"; "i")) | not))))) else . end) catch $original)'

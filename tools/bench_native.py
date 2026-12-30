@@ -89,29 +89,34 @@ SWIFT_ICU_BENCH = r"""
 import Foundation
 let sr = CommandLine.arguments[1]
 let fm = FileManager.default
-var mods = ["\(sr)/Van-Base.sgmodule", "\(sr)/Van-YouTube.sgmodule", "\(sr)/Van-Enhance.sgmodule", "\(sr)/Van-Enhance-UrlClean.sgmodule", "\(sr)/Van-WeatherKit.sgmodule"]
+var residentMods = ["\(sr)/Van-Base.sgmodule", "\(sr)/Van-YouTube.sgmodule", "\(sr)/Van-Enhance.sgmodule", "\(sr)/Van-WeatherKit.sgmodule"]
 if let items = try? fm.contentsOfDirectory(atPath: "\(sr)/modules/apps") {
-    for f in items.sorted() where f.hasPrefix("Van-App-") { mods.append("\(sr)/modules/apps/\(f)") }
+    for f in items.sorted() where f.hasPrefix("Van-App-") { residentMods.append("\(sr)/modules/apps/\(f)") }
 }
-var res: [NSRegularExpression] = []
-for p in mods {
-    guard let txt = try? String(contentsOfFile: p, encoding: .utf8) else { continue }
-    var cur = ""
-    for raw in txt.components(separatedBy: .newlines) {
-        let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if s.isEmpty || s.hasPrefix("#") { continue }
-        if s.hasPrefix("[") && s.hasSuffix("]") { cur = String(s.dropFirst().dropLast()); continue }
-        var pat: String? = nil
-        if cur == "URL Rewrite" || cur == "Map Local" { pat = s.split(whereSeparator: { $0.isWhitespace }).first.map(String.init) }
-        else if cur == "Body Rewrite" { let a = s.split(whereSeparator: { $0.isWhitespace }); if a.count >= 2 { pat = String(a[1]) } }
-        else if cur == "Script" {
-            if let r = s.range(of: #"pattern=(.*?),\s*[\w-]+="#, options: .regularExpression) {
-                let sub = String(s[r]).dropFirst("pattern=".count)
-                if let c = sub.lastIndex(of: ",") { pat = String(sub[..<c]) }
+let optionalMods = ["\(sr)/Van-Enhance-UrlClean.sgmodule", "\(sr)/Van-Enhance-AntiFake.sgmodule"]
+let allMods = residentMods + optionalMods
+func loadPatterns(_ paths: [String]) -> [NSRegularExpression] {
+    var res: [NSRegularExpression] = []
+    for p in paths {
+        guard let txt = try? String(contentsOfFile: p, encoding: .utf8) else { continue }
+        var cur = ""
+        for raw in txt.components(separatedBy: .newlines) {
+            let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if s.isEmpty || s.hasPrefix("#") { continue }
+            if s.hasPrefix("[") && s.hasSuffix("]") { cur = String(s.dropFirst().dropLast()); continue }
+            var pat: String? = nil
+            if cur == "URL Rewrite" || cur == "Map Local" { pat = s.split(whereSeparator: { $0.isWhitespace }).first.map(String.init) }
+            else if cur == "Body Rewrite" { let a = s.split(whereSeparator: { $0.isWhitespace }); if a.count >= 2 { pat = String(a[1]) } }
+            else if cur == "Script" {
+                if let r = s.range(of: #"pattern=(.*?),\s*[\w-]+="#, options: .regularExpression) {
+                    let sub = String(s[r]).dropFirst("pattern=".count)
+                    if let c = sub.lastIndex(of: ",") { pat = String(sub[..<c]) }
+                }
             }
+            if let pat = pat { res.append(try! NSRegularExpression(pattern: pat, options: [])) }
         }
-        if let pat = pat { res.append(try! NSRegularExpression(pattern: pat, options: [])) }
     }
+    return res
 }
 let urls = [
     "https://api.m.jd.com/client.action?functionId=wareBusiness&client=apple&skuId=100012345678",
@@ -125,17 +130,24 @@ let urls = [
     "https://mall.meituan.com/api/c/poi/12345/detail?cityId=1",
     "https://acs.m.goofish.com/gw/mtop.taobao.idle.item.detail/1.0/?data=123",
 ]
-let iters = 300
-let t0 = CFAbsoluteTimeGetCurrent()
-for _ in 0..<iters {
-    for u in urls {
-        let rng = NSRange(location: 0, length: (u as NSString).length)
-        for re in res { _ = re.firstMatch(in: u, options: [], range: rng) }
+func measure(_ res: [NSRegularExpression]) -> Double {
+    let iters = 300
+    let t0 = CFAbsoluteTimeGetCurrent()
+    for _ in 0..<iters {
+        for u in urls {
+            let rng = NSRange(location: 0, length: (u as NSString).length)
+            for re in res { _ = re.firstMatch(in: u, options: [], range: rng) }
+        }
     }
+    return (CFAbsoluteTimeGetCurrent() - t0) * 1_000_000.0 / Double(iters * urls.count)
 }
-let us = (CFAbsoluteTimeGetCurrent() - t0) * 1_000_000.0 / Double(iters * urls.count)
+let residentRe = loadPatterns(residentMods)
+let allRe = loadPatterns(allMods)
+let resUs = measure(residentRe)
+let allUs = measure(allRe)
 print("=== Apple NSRegularExpression (ICU) Native Benchmark ===")
-print(String(format: "  Active compiled patterns: %d | Full-scan miss latency: %.2f us/URL (%.3f ms/URL)", res.count, us, us / 1000.0))
+print(String(format: "  Default-resident patterns: %d | Full-scan miss latency: %.2f us/URL (%.3f ms/URL)", residentRe.count, resUs, resUs / 1000.0))
+print(String(format: "  All-active (incl. optional): %d | Full-scan miss latency: %.2f us/URL (%.3f ms/URL)", allRe.count, allUs, allUs / 1000.0))
 """
 
 

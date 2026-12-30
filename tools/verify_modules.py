@@ -2,12 +2,12 @@
 """Shift-Left static gatekeeper for all Shadowrocket modules and hosted scripts.
 
 Enforces structural, security, supply-chain, anti-heat, reachability, and consistency invariants:
-  1. Inventory & build parity: retired modules stay removed; 18 active + 4 standby valid;
+  1. Inventory & build parity: retired modules stay removed; 19 active + 4 standby valid;
      src/lib/lossless.js & src/modules/apps/ match committed outputs byte-for-byte.
   2. Anti-heat & rule hygiene: zero REJECT-DROP, zero URL-REGEX/USER-AGENT in Van-Base,
      canonical IP-CIDR with mandatory no-resolve, DOMAIN-KEYWORD <= 10, zero intra-module
      keyword subsumption in Van-Base, mandatory timeout & positive max-size.
-  3. MITM isolation & reachability: Van-Base & Van-App-Bilibili strictly 0 MITM; all 18 active
+  3. MITM isolation & reachability: Van-Base & Van-App-Bilibili strictly 0 MITM; all 19 active
      modules pairwise disjoint; financial/banking/payment/security/Tailscale denylist;
      ZERO dead MITM hosts (every MITM host referenced in its own module); ZERO uncovered HTTPS
      rules (zero dead rules & zero cross-module MITM coupling); ZERO [Rule]-shadowed HTTPS rules.
@@ -51,6 +51,7 @@ ROOT_ACTIVE_MODULES = (
     "Van-Base.sgmodule",
     "Van-YouTube.sgmodule",
     "Van-Enhance.sgmodule",
+    "Van-Enhance-AntiFake.sgmodule",
     "Van-Enhance-UrlClean.sgmodule",
     "Van-WeatherKit.sgmodule",
 )

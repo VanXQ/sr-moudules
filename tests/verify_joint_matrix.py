@@ -68,7 +68,7 @@ def read(path):
 atoms = {"DOMAIN","DOMAIN-SUFFIX","DOMAIN-KEYWORD","PROTOCOL","IP-CIDR","IP-CIDR6","DST-PORT","DEST-PORT"}
 stages = ("URL Rewrite","Header Rewrite","Map Local","Body Rewrite","http-request","http-response")
 mods = {name:read(args.modules_dir/f"Van-{name}.sgmodule") for name in
-        ("Base","YouTube","Enhance","Enhance-UrlClean","WeatherKit")}
+        ("Base","YouTube","Enhance","Enhance-AntiFake","Enhance-UrlClean","WeatherKit")}
 app_mod_names = []
 apps_dir = args.modules_dir / "modules" / "apps"
 assert apps_dir.is_dir(), "modules/apps directory is required"
@@ -208,6 +208,8 @@ def evaluate(scene, names, switches):
         probe("business",host,mitm=False)
     probe("Enhance","weixin110.qq.com/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi",
           mitm=enhance,**({"http-response":"wechat_unblock.js"} if enhance else {}))
+    probe("Enhance-AntiFake","www.abbyychina.com/",
+          mitm=enhance,**({"URL Rewrite":"302"} if enhance else {}))
     probe("Enhance-UrlClean","www.bilibili.com/video/BV1xx411c7mD?vd_source=abc",
           mitm=enhance,**({"http-request":"link_redirect.js"} if enhance else {}))
     for path in ("openscreen","appstatus"):
@@ -259,7 +261,7 @@ totals, errors = Counter(), Counter()
 passed = 0
 for scene in scenes:
     for switches in product((False,True),repeat=2):
-        extra = (("Enhance","Enhance-UrlClean") if switches[0] else ()) + (("WeatherKit",) if switches[1] else ())
+        extra = (("Enhance","Enhance-AntiFake","Enhance-UrlClean") if switches[0] else ()) + (("WeatherKit",) if switches[1] else ())
         before = errors.total()
         evaluate(scene,granular+extra,switches)
         passed += before==errors.total()

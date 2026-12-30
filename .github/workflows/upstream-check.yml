@@ -1,0 +1,26 @@
+name: Upstream Dependency Drift Check (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch scene branch reference (read-only, optional)
+        run: |
+          git fetch --no-tags --depth=1 origin codex/scene-configs || true
+
+      - name: Run read-only upstream release & commit drift check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -B tools/check_upstream.py --self-test
+          python3 -B tools/check_upstream.py --format markdown --scenes-ref origin/codex/scene-configs --output "$GITHUB_STEP_SUMMARY"

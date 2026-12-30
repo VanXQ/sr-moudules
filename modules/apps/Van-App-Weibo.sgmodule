@@ -127,9 +127,7 @@ DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
 ^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) - reject-200
 ^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?(?:[^#?&]+&)*a=hot_search_users - reject-dict
 ^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkconfig\.php - reject
-^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/hot\/hours_spotlight - reject-dict
-^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/ad\/weibointl\? - reject-dict
-^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/push\/daily - reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d\/(?:hot\/hours_spotlight|ad\/weibointl\?|push\/daily) - reject-dict
 ^https?:\/\/boot[^\/]*weibo\.com\/v\d\/ad\/realtime - reject-dict
 ^https?:\/\/api\.weibo\.cn\/(?:\d\/statuses\/container_positive|\d\/push\/info|.*finder\/searchbarchange|.*\/media_homelist) - reject-200
 ^https?:\/\/api\.weibo\.cn\/(?:\d\/profile\/recommend_popuser|\d\/cardlist\?(?:[^#?&]+&)*v_f=.*Weibo_intl|.*discovery_home_bottom_getdotinfo|.*account\/recommend_interesttags) - reject-dict

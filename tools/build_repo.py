@@ -41,10 +41,11 @@ END_MARKER = "// @lossless:end"
 
 SECTION_ORDER = ("Rule", "URL Rewrite", "Header Rewrite", "Body Rewrite", "Script", "Map Local", "MITM")
 
-# Matches anchored literal-host URL patterns: optional (?i), ^https?://LITERAL_HOST(\/... or /...)
-LITERAL_HOST_RE = re.compile(
-    r"^(\(\?i\))?\^(https\??:\\?/\\?/[A-Za-z0-9_-]+(?:\\?\.[A-Za-z0-9_-]+)+)(\\?/.*)$"
+# Matches anchored host URL patterns (literal or balanced host pattern): optional (?i), ^https?://HOST(\/... or /...)
+ANCHORED_HOST_RE = re.compile(
+    r"^(\(\?i\))?\^(https\??:\\?/\\?/(?:[^/\\]|\\[^/])+?)(\\?/.*)$"
 )
+BACKREF_RE = re.compile(r"\\[1-9]")
 
 
 def sync_lossless(check_only: bool) -> list[str]:
@@ -160,8 +161,8 @@ def merge_url_or_map(lines: list[str], section: str) -> list[str]:
             output_slots.append(("raw", line))
             continue
 
-        m = LITERAL_HOST_RE.fullmatch(pat)
-        if not m:
+        m = ANCHORED_HOST_RE.fullmatch(pat)
+        if not m or not _is_balanced_prefix(m.group(2)) or BACKREF_RE.search(m.group(3)):
             output_slots.append(("raw", line))
             continue
 
