@@ -433,6 +433,60 @@ const cases = [
   { script: 'youtube.response.js', id: 'ytp-10', title: 'browse + 空 protobuf 体（音乐端 UA）',
     request: { url: 'https://youtubei.googleapis.com/youtubei/v1/browse?key=x', headers: { ...UA_MUSIC } },
     response: { body: new Uint8Array(0), status: 200 }, expect: 'any' },
+
+  // ================= third-party/weatherkit/v4.1.0/response.bundle.js =================
+  // WeatherKit v4.1.0 依赖浏览器全局（URL/TypedArrays）及 $rocket 环境识别，仅对本组注入。
+  ...(() => {
+    const WK_SCRIPT = 'third-party/weatherkit/v4.1.0/response.bundle.js';
+    const WK_ARG = 'Storage="database"&LogLevel="WARN"';
+    const WK_GLOBALS = {
+      URL, URLSearchParams,
+      Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array,
+      Float32Array, Float64Array, BigInt64Array, BigUint64Array,
+      $rocket: { version: '2.2.73' },
+      console: { log: () => {}, warn: () => {}, error: () => {}, info: () => {}, debug: () => {} },
+    };
+    const WK_HDR_JSON = { 'Content-Type': 'application/json' };
+    const WK_HDR_FB = { 'Content-Type': 'application/vnd.apple.flatbuffer' };
+    return [
+      { script: WK_SCRIPT, id: 'wk-01', title: 'v1/availability 解锁下一小时降水/预警/空气质量',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100,
+        request: { url: 'https://weatherkit.apple.com/api/v1/availability/39.9/116.4?country=CN', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_JSON, body: '["currentWeather","forecastDaily","forecastHourly"]' },
+        expect: 'changed',
+        check: (doneArg) => {
+          const arr = JSON.parse(doneArg.body);
+          for (const k of ['forecastNextHour', 'weatherAlerts', 'airQuality']) {
+            if (!arr.includes(k)) return `missing unlocked dataset: ${k}`;
+          }
+        } },
+      { script: WK_SCRIPT, id: 'wk-02', title: 'v2/weather 损坏 FlatBuffer 二进制体原样保活',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100,
+        request: { url: 'https://weatherkit.apple.com/api/v2/weather/zh-CN/39.9/116.4?countryCode=CN&dataSets=currentWeather', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_FB, body: Uint8Array.from([0x01, 0x02, 0x03, 0x04]) },
+        expect: 'same' },
+      { script: WK_SCRIPT, id: 'wk-03', title: 'v3/weather 损坏 FlatBuffer 二进制体原样保活',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100,
+        request: { url: 'https://weatherkit.apple.com/api/v3/weather/zh-CN/39.9/116.4?countryCode=CN&dataSets=currentWeather', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_FB, body: Uint8Array.from([0x09, 0x08, 0x07, 0x06]) },
+        expect: 'same' },
+      { script: WK_SCRIPT, id: 'wk-04', title: 'v3/weather 合法 JSON 上游数据源失败时原样保活',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100, expectNoOutbound: false,
+        request: { url: 'https://weatherkit.apple.com/api/v3/weather/zh-CN/39.9/116.4?countryCode=CN&dataSets=currentWeather', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_JSON, body: '{"currentWeather":{"metadata":{"latitude":39.9,"longitude":116.4},"temperature":5}}' },
+        expect: 'same' },
+      { script: WK_SCRIPT, id: 'wk-05', title: 'v3/weather 畸形 JSON 字符串原样保活',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100,
+        request: { url: 'https://weatherkit.apple.com/api/v3/weather/zh-CN/39.9/116.4?countryCode=CN&dataSets=currentWeather', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_JSON, body: '{broken-json' },
+        expect: 'same' },
+      { script: WK_SCRIPT, id: 'wk-06', title: 'v3/weather JSON 遇 binary-body-mode Uint8Array 原样保活',
+        globals: WK_GLOBALS, argument: WK_ARG, settleMs: 100,
+        request: { url: 'https://weatherkit.apple.com/api/v3/weather/zh-CN/39.9/116.4?countryCode=CN&dataSets=currentWeather', method: 'GET', headers: {} },
+        response: { status: 200, headers: WK_HDR_JSON, body: new TextEncoder().encode('{"currentWeather":{"temperature":5}}') },
+        expect: 'same' },
+    ];
+  })(),
 ];
 
 module.exports = { cases };

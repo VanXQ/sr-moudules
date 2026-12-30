@@ -222,6 +222,15 @@ def evaluate(scene, names, switches):
     probe("A10","weatherkit.apple.com","REJECT-NO-DROP" if weather else normal,"QUIC",mitm=weather)
     for host in ("weather-analytics-events.apple.com","tthr.apple.com","tether.edge.apple"):
         probe("A10",host,"REJECT" if weather else hits(scene,host,"TCP",443,None)[0][0],mitm=False)
+    for wk_ver in ("v2","v3"):
+        probe("A10",f"weatherkit.apple.com/api/{wk_ver}/weather/zh-CN/39.9/116.4?dataSets=currentWeather",normal,mitm=weather,
+              **({"http-response":"WeatherKit.weather.response"} if weather else {}))
+    for wk_ver in ("v1","v4"):
+        probe("A10",f"weatherkit.apple.com/api/{wk_ver}/weather/zh-CN/39.9/116.4",normal,mitm=weather)
+    probe("A10","weatherkit.apple.com/api/v1/availability/39.9/116.4?country=CN",normal,mitm=weather,
+          **({"http-response":"WeatherKit.availability.response"} if weather else {}))
+    probe("A10","weatherkit.apple.com/api/v1/airQualityScale/en",normal,mitm=weather,
+          **({"http-request":"WeatherKit.airQualityScale.request"} if weather else {}))
     probe("QUIC","edith.xiaohongshu.com","REJECT-NO-DROP","QUIC")
     probe("QUIC","api.pinduoduo.com","REJECT-NO-DROP","QUIC")
     for value, kind in [("10,2","api"),("-1.1,-2","api"),("abc-123456789","html"),("",None),("1,2x",None),("x-123456789z",None)]:

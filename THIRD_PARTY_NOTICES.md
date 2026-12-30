@@ -20,14 +20,14 @@
 - 来源：https://github.com/dmulle12/surge（HEAD `9dbacc3ecd75d1a4501cbc462cfed40edf03d346`）；LICENSE 文件已实读：MIT License, Copyright (c) 2026 dmulle12（2026-12-10 核实）
 - 涉及：`sources/douyin-adblock.js`、`sources/douyin-adblock.sgmodule` 及 `scripts/douyin-adblock.js`
 
-### NSRingo/WeatherKit (v3.3.2) — Apache License 2.0
-- 来源：https://github.com/NSRingo/WeatherKit（Release `v3.3.2`，作者 VirgilClyne / NSRingo）
-- 许可证：Apache License 2.0（与本仓库 MIT 兼容，保留上游署名与版本溯源）
-- 涉及：`Van-WeatherKit.sgmodule`、`scripts/third-party/weatherkit/v3.3.2/request.bundle.js`、`scripts/third-party/weatherkit/v3.3.2/response.bundle.js`
-- 逐字节校验（2026-12-15 镜像自上游 Release `v3.3.2`，零改动）：
-  - `request.bundle.js`：`180,133 bytes`，SHA256 `da05af299dd2172e1c25a2bff349cdda268114ee7fc43340cc48da29c76ea033`
-  - `response.bundle.js`：`286,476 bytes`，SHA256 `ce1db90d77c44fce972db0c2e319845fc1d6a276d41d772c0294882e59d7f999`
-- 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
+### NSRingo/WeatherKit (v4.1.0) — Apache License 2.0
+- 来源：https://github.com/NSRingo/WeatherKit（Release `v4.1.0`，tag commit `715bad47070f29f4164158ec119e983056441d54`，作者 VirgilClyne / NSRingo）
+- 许可证：Apache License 2.0（与本仓库兼容，保留上游署名与版本溯源）
+- 涉及：`Van-WeatherKit.sgmodule`、`scripts/third-party/weatherkit/v4.1.0/request.bundle.js`、`scripts/third-party/weatherkit/v4.1.0/response.bundle.js`
+- 逐字节校验（2026-12-31 镜像自上游 Release `v4.1.0`，零改动）：
+  - `request.bundle.js`：`437,691 bytes`，SHA256 `264b6a65b8eb5f3ff45c4de4d1b1e13884cb9178bbe4bad6e5a3d00505fa043f`
+  - `response.bundle.js`：`446,999 bytes`，SHA256 `c4fba1badf4f13773a3b9794005bc1b3e34a170348c6e39b9ea157cd7f04d8c2`
+- 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、合并 `/api/v[23]/weather/` 响应规则以减少 1 条常驻正则、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
 
 ### 备用流媒体模块（`modules/`）与本地镜像静态资产
 - 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`：
@@ -102,7 +102,7 @@
 - 仅开发期转换器使用，不进模块。
 
 ### VirgilClyne 相关 — MIT / Apache-2.0
-- VirgilClyne/Cloudflare 为 MIT；NSRingo / Biliverse / DualSubs / NSNanoCat 各子仓为 Apache-2.0。其中 `NSRingo/WeatherKit v3.3.2` 已镜像并入本仓库（见上方「已并入」）；其余 `modules/` 下 5 个备用模块仅保留改名封装与钉版外链（当前未启用），未镜像脚本本体。
+- VirgilClyne/Cloudflare 为 MIT；NSRingo / Biliverse / DualSubs / NSNanoCat 各子仓为 Apache-2.0。其中 `NSRingo/WeatherKit v4.1.0` 已镜像并入本仓库（见上方「已并入」）；其余 `modules/` 下 4 个备用模块仅保留改名封装与钉版外链（当前未启用），未镜像脚本本体。
 
 ### RuCu6/Loon — 许可证未知，仓库不可达
 - `ukix-xiaohongshu.js` 头部引用的来源；2026-12-10 核查返回 404（可能已删除/改名/设为私有），引用链无法验证。待 Van 决定该引用链的处理。

@@ -125,7 +125,7 @@ https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/modules/DualS
 | `Van-Enhance.sgmodule` | 外链直跳与微信直开 | — | 3 | — | 2 | — | 12 | 常驻轻量：Google CN 跳转、专用外链中转子域与微信拦截页直开卡片（零高频主站/低频山寨 MITM） |
 | `Van-Enhance-AntiFake.sgmodule` | 反山寨软件官网直达 | — | 51 | — | — | — | 109 | 按需可选：51 个国内山寨软件代理站 302 跳转正版官网（默认关闭以省去 109 域常驻 MITM 与 27% ICU 扫描） |
 | `Van-Enhance-UrlClean.sgmodule` | 主站外链与分享参数清洗 | — | — | — | 1 | — | 5 | 按需可选：B 站分享去追踪参数与少数派/简书/微博主站直跳（Mac 可关闭免高频主站 MITM） |
-| `Van-WeatherKit.sgmodule` | 苹果天气增强 | 4 | — | — | 5 | — | 1 | 常驻可选：苹果天气降水 / 预警 / AQI 增强 |
+| `Van-WeatherKit.sgmodule` | 苹果天气增强 | 4 | — | — | 5 | — | 1 | 常驻可选：苹果天气 v2/v3 降水 / 预警 / AQI 增强（镜像 `NSRingo/WeatherKit v4.1.0`） |
 
 ### 备用流媒体模块（4 个，平时关闭、按需启用，已全面补齐超时/内存上限与去 Surge 专有语法）
 
