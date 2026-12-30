@@ -64,8 +64,12 @@ function buildSandbox(c) {
     Uint8Array, JSON, Object, Array, Map, Set, Error, TypeError, RangeError,
     String, Number, Boolean, RegExp, Date, Math, Promise, Proxy, Symbol,
     TextEncoder, TextDecoder, DataView, ArrayBuffer, BigInt,
-    $request: c.request,
-    $response: c.response,
+    $request: c.request && typeof c.request === 'object'
+      ? { ...c.request, ...(c.request.headers && typeof c.request.headers === 'object' ? { headers: { ...c.request.headers } } : {}), ...(c.request.body instanceof Uint8Array ? { body: c.request.body.slice() } : {}) }
+      : c.request,
+    $response: c.response && typeof c.response === 'object'
+      ? { ...c.response, ...(c.response.headers && typeof c.response.headers === 'object' ? { headers: { ...c.response.headers } } : {}), ...(c.response.body instanceof Uint8Array ? { body: c.response.body.slice() } : {}) }
+      : c.response,
     $done: (arg) => { rec.doneCalls.push(arg === undefined ? undefined : arg); },
     $persistentStore: {
       read: (k) => (store.has(k) ? store.get(k) : null),
@@ -94,6 +98,7 @@ function buildSandbox(c) {
     // here, which the harness records as an uncaught exception.
   };
   if ('argument' in c) sandbox.$argument = c.argument;
+  if (c.globals) Object.assign(sandbox, c.globals);
   return { sandbox, rec, store };
 }
 
@@ -109,7 +114,7 @@ async function runCase(scriptName, code, c) {
   }
   // Settle: catch a $done that arrives a tick late (none of the 9 scripts
   // is async in its hot path, but a stray promise could still fire).
-  await new Promise((r) => setTimeout(r, SETTLE_MS));
+  await new Promise((r) => setTimeout(r, c.settleMs || SETTLE_MS));
   const elapsedMs = Date.now() - t0;
   return { id: c.id, script: scriptName, elapsedMs, uncaught, ...rec };
 }
@@ -142,13 +147,17 @@ function verdict(c, r) {
       }
       case 'same': {
         const out = bodyOf(doneArg);
-        const orig = typeof c.response.body === 'string' ? c.response.body : undefined;
+        const orig = c.response ? c.response.body : undefined;
         if (out === undefined) {
           // $done({}) on an unchanged body is also a valid pass-through.
           if (!(doneArg && typeof doneArg === 'object' && Object.keys(doneArg).length === 0)) {
             fails.push(`expected unchanged body or $done({}), got ${doneSummary}`);
           }
-        } else if (orig !== undefined) {
+        } else if (orig instanceof Uint8Array) {
+          const outBin = doneArg && (doneArg.body instanceof Uint8Array ? doneArg.body : (doneArg.response && doneArg.response.body instanceof Uint8Array ? doneArg.response.body : null));
+          const sameBin = outBin && outBin.length === orig.length && outBin.every((b, idx) => b === orig[idx]);
+          if (!sameBin) fails.push(`expected binary body unchanged (${orig.length} bytes), got ${doneSummary}`);
+        } else if (typeof orig === 'string') {
           let same = out === orig;
           if (!same) {
             try { same = JSON.stringify(JSON.parse(out)) === JSON.stringify(JSON.parse(orig)); } catch (_) { same = false; }

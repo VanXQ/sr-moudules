@@ -399,7 +399,7 @@ def run_self_test() -> int:
         if path == "/repos/NSRingo/WeatherKit":
             return {"archived": False, "default_branch": "main", "license": {"spdx_id": "Apache-2.0"}}
         if path == "/repos/NSRingo/WeatherKit/releases/latest":
-            return {"tag_name": "v3.4.0", "published_at": "2026-12-29T00:00:00Z", "html_url": "https://github.com/NSRingo/WeatherKit/releases/tag/v3.4.0", "name": "v3.4.0"}
+            return {"tag_name": "v4.2.0", "published_at": "2026-12-31T00:00:00Z", "html_url": "https://github.com/NSRingo/WeatherKit/releases/tag/v4.2.0", "name": "v4.2.0"}
         if path == "/repos/Biliverse/ADBlock":
             return {"archived": False, "default_branch": "main", "license": {"spdx_id": "Apache-2.0"}}
         if path == "/repos/Biliverse/ADBlock/releases/latest":
@@ -411,7 +411,7 @@ def run_self_test() -> int:
         raise urllib.error.HTTPError(url=API_BASE + path, code=403, msg="rate limited", hdrs=None, fp=None)
 
     sample_deps = [
-        Dependency("NSRingo/WeatherKit", "release", "v3.3.2", "pinned release asset", ("Van-WeatherKit.sgmodule",)),
+        Dependency("NSRingo/WeatherKit", "release", "v4.1.0", "pinned release asset", ("Van-WeatherKit.sgmodule",)),
         Dependency("Biliverse/ADBlock", "release", "v0.7.5", "pinned release asset", ("modules/BiliBili-Purify.srmodule",)),
         Dependency("blackmatrix7/ios_rule_script", "commit", "0b6897dc17e0c513d25449c935a9694818e32f0c", "scene-list", ("src/scenes/base.tmpl",)),
         Dependency("example/broken", "release", "v1.0.0", "test", ("test.srmodule",)),

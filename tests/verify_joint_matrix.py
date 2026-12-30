@@ -227,6 +227,10 @@ def evaluate(scene, names, switches):
               **({"http-response":"WeatherKit.weather.response"} if weather else {}))
     for wk_ver in ("v1","v4"):
         probe("A10",f"weatherkit.apple.com/api/{wk_ver}/weather/zh-CN/39.9/116.4",normal,mitm=weather)
+    probe("A10","weatherkit.apple.com/api/v1/availability/39.9/116.4?country=CN",normal,mitm=weather,
+          **({"http-response":"WeatherKit.availability.response"} if weather else {}))
+    probe("A10","weatherkit.apple.com/api/v1/airQualityScale/en",normal,mitm=weather,
+          **({"http-request":"WeatherKit.airQualityScale.request"} if weather else {}))
     probe("QUIC","edith.xiaohongshu.com","REJECT-NO-DROP","QUIC")
     probe("QUIC","api.pinduoduo.com","REJECT-NO-DROP","QUIC")
     for value, kind in [("10,2","api"),("-1.1,-2","api"),("abc-123456789","html"),("",None),("1,2x",None),("x-123456789z",None)]:
