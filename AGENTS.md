@@ -36,7 +36,7 @@ python3 -B tools/build_repo.py --build
 # 2. 公开内容防个人路径/内网信息回流静态门禁（不回显敏感片段）
 python3 -B tools/verify_public_content.py
 
-# 3. 本地全量 9 阶门禁（编译零漂移 + 静态门禁 + 正则等价 + BigInt + Enhance 单测 + jq 模糊测试 + Fail-open + iPhone 反馈 + 反馈模型）
+# 3. 本地全量 11 阶门禁（编译零漂移 + 静态门禁 + 第三方完整性锁与防篡改自测 + 正则等价 + BigInt + Enhance 单测 + jq 模糊测试 + Fail-open + iPhone 反馈 + 反馈模型）
 python3 -B tools/check_all.py
 
 # 4. 跨分支三场景联合矩阵（CI 会自动拉取 codex/scene-configs 执行）

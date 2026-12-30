@@ -117,3 +117,16 @@ NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK OR THE USE
 OR OTHER DEALINGS IN THE WORK.
+
+--------------------------------------------------------------------------------
+SCOPE & THIRD-PARTY EXCLUSION NOTICE
+
+The MIT + No Capture License (MITNC-1.1) above applies solely to original works
+authored by the copyright holder in this repository.
+
+Mirrored third-party files under `scripts/third-party/**` are expressly excluded
+from the root MITNC-1.1 license and remain governed exclusively by the upstream
+open-source licenses placed in their respective subdirectories (for example,
+`scripts/third-party/weatherkit/LICENSE` and `scripts/third-party/biliverse/LICENSE`).
+Complete upstream provenance, license identifiers, and SHA-256 integrity locks are
+maintained in `scripts/third-party/THIRD_PARTY.lock` and `THIRD_PARTY_NOTICES.md`.
