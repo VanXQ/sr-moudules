@@ -138,8 +138,10 @@ function filterList(list, pick) {
     }
     if (!matchedRule) return $done({});
 
-    // 精准预检：正常条目常带 "is_ads":false 或 "raw_ad_data":""/null，仅命中真实广告信号时才解析 JSON
-    if (!AD_TRUE_RE.test(raw) && !RAW_AD_RE.test(raw)) {
+    // 精准预检：正常条目常带 "is_ads":false 或不含 "raw_ad_data"，避免无信号时的整包二次扫描与 JSON 解析
+    const hasAdTrue = raw.indexOf('"is_ads"') !== -1 && AD_TRUE_RE.test(raw);
+    const hasRawAd = !hasAdTrue && raw.indexOf('"raw_ad_data"') !== -1 && RAW_AD_RE.test(raw);
+    if (!hasAdTrue && !hasRawAd) {
       return $done({});
     }
 

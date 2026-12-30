@@ -6,8 +6,7 @@
 # Compiled by tools/build_repo.py from src/modules/apps/Van-App-Goofish.sgmodule — edit src/ instead.
 
 [URL Rewrite]
-^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.ad\.expose - reject-200
-^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads - reject-200
+^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/(?:mtop\.idle\.ad\.expose|mtop.*splash\.ads) - reject-200
 ^https:\/\/acs\.m\.goofish\.com\/gw\/(?:mtop\.taobao\.idlemtopsearch\.search\.discover\/1\.0|mtop\.taobao\.idlemtopsearch\.item\.search\.activate\/2\.0|mtop\.taobao\.idlehome\.idle\.coin\.nextfresh\/1\.0|mtop\.taobao\.idle\.playboy\.recommend\/|mtop\.taobao\.idle\.item\.resell\.recommendorhotcate\/1\.0|mtop\.taobao\.idle\.item\.buy\.feeds) - reject-dict
 
 [Body Rewrite]

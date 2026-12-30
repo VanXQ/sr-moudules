@@ -101,18 +101,10 @@ DOMAIN-SUFFIX,v6-adashx.ut.taobao.com,REJECT
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources\/1\.0\?(?:[^#?&]+&)*type=originaljson - reject-img
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/(?:mtop\.trip\.activity\.querytmsresources|mtop\.o2o\.ad\.gateway\.get|mtop\.fliggy\.crm\.screen\.predict|mtop\.etao\.noah\.query\/.+tao_splash|mtop\.alimusic\.common\.mobileservice\.startinit|mtop\.taobao\.idle\.home\.welcome) - reject-dict
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.queryloadingbanner\/ - reject
-^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.sg\.querysinglescene - reject-dict
-^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.mimir\.recommend\.after\.purchase\.activity - reject-dict
+^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/(?:mtop\.wdk\.sg\.querysinglescene|mtop\.wdk\.mimir\.recommend\.after\.purchase\.activity|mtop\.wdk\.fc\.recommend\.feedscommondservice|mtop\.wdk\.crm\.platform\.ma\.recommend) - reject-dict
 ^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.hippotown\.tabbar\.info - reject
-^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.fc\.recommend\.feedscommondservice - reject-dict
-^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.crm\.platform\.ma\.recommend - reject-dict
-^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.consultmerge - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\. - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/mtop\.alimama\.abyss\.unionpage\.get - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(?!.*_home) - reject-200
-^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/mtop\.cainiao\.app\.home\.v\d+\.bottom\.area - reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.taobao\.com\/gw\/(?:mtop\.cainiao\.nbmensa\.research\.researchservice\.consultmerge|mtop\.cainiao\.guoguo\.nbnetflow\.ads\.|mtop\.cainiao\.adx\.flyad\.getad|mtop\.alimama\.abyss\.unionpage\.get) - reject-200
+^https?:\/\/[a-zA-Z0-9_.-]+\.cainiao\.com\/gw\/(?:mtop\.cainiao\.nbcps\.presentation\.fetch\.cn|mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(?!.*_home)|mtop\.cainiao\.app\.home\.v\d+\.bottom\.area) - reject-200
 
 [Script]
 移除淘宝开屏广告 = type=http-response, pattern=(?i)^(?:https:\/\/guide-acs\.m\.taobao\.com(?::443)?\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)(?:\/|\?|$)|https:\/\/poplayer\.template\.alibaba\.com(?::443)?\/[\w-]+\.json(?:\?[^#]*)?$), script-path=https://raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/scripts/taobao.js, requires-body=true,max-size=2097152,timeout=5
