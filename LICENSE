@@ -117,3 +117,14 @@ NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK OR THE USE
 OR OTHER DEALINGS IN THE WORK.
+
+--------------------------------------------------------------------------------
+SCOPE & THIRD-PARTY EXCLUSION NOTICE
+
+The MIT + No Capture License (MITNC-1.1) above applies solely to original works
+authored by the copyright holder in this repository.
+
+Any third-party rulesets, external references, or upstream open-source components
+referenced by or incorporated into this repository are excluded from the root
+MITNC-1.1 license and remain governed exclusively by their respective original
+upstream licenses (see `THIRD_PARTY_NOTICES.md`).
