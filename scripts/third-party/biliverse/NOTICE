@@ -1,9 +1,10 @@
 Biliverse PreferencePanes Settings Static Assets — Provenance & License Notice
 
 ================================================================================
-IMPORTANT — LICENSE PROVENANCE WARNING (组织级推断，暂停扩大分发)
+IMPORTANT — LICENSE PROVENANCE WARNING (尚缺仓内直接许可证明，暂停扩大分发)
 ================================================================================
-来源仅基于组织级 Biliverse/.github LICENSE（Apache-2.0）推断，尚未获该仓提交直接授权声明，
+仅 Biliverse/.github 仓含 Apache-2.0 LICENSE，同组织下其他仓库许可并不统一（例如存在
+CC BY-NC 4.0 仓库），故 Biliverse/Biliverse.github.io@51b4c0d931b5 尚缺直接仓内许可证明，
 暂停扩大分发。
 
 Fact-checked on 2026-12-31 against Biliverse/Biliverse.github.io at commit
@@ -12,10 +13,12 @@ Fact-checked on 2026-12-31 against Biliverse/Biliverse.github.io at commit
 - package.json sets `"private": true` and declares no `"license"` field.
 - README.md, AGENTS.md, settings/{bridge.mjs,home.json,theme.css}, scripts/*, docs/*,
   tests/*, and theme/* contain no SPDX identifier or direct license notice.
-- All sibling code repositories under the Biliverse GitHub organization (Biliverse/.github,
-  Biliverse/ADBlock, Biliverse/Enhanced, Biliverse/Global, Biliverse/Universe) are licensed
-  under Apache License 2.0; the sibling LICENSE file in this directory mirrors
-  Biliverse/.github/LICENSE strictly by organizational inference.
+- Only Biliverse/.github (alongside certain code repositories such as Biliverse/ADBlock and
+  Biliverse/Enhanced) contains an Apache-2.0 LICENSE; licensing across the Biliverse
+  organization is NOT uniform (for example, Biliverse/bilibili-API-collect-backup is under
+  CC BY-NC 4.0). Therefore, Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443
+  lacks direct repository-level license proof; the sibling LICENSE file mirrors
+  Biliverse/.github/LICENSE solely as a reference copy.
 - Policy: Keep frozen as a minimal standby mirror only; pause any expanded redistribution
   until Biliverse/Biliverse.github.io adds a direct repository-level license declaration.
 ================================================================================

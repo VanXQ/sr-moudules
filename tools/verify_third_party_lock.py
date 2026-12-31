@@ -14,9 +14,10 @@ Guarantees:
      LICENSE/NOTICE files, or root LICENSE; every referenced path stays strictly
      confined within its declared vendor directory scripts/third-party/<vendor>/.
   4. Every vendor subdirectory under scripts/third-party/ carries a non-empty
-     upstream LICENSE (or NOTICE), and every entry's license_file / license_sha256
-     (plus notice_file / notice_sha256 whenever a vendor NOTICE exists) matches
-     disk byte-for-byte.
+     upstream LICENSE strictly bound via license_file (<vendor>/LICENSE) and
+     license_sha256, and any vendor NOTICE on disk is strictly bound via
+     notice_file (<vendor>/NOTICE) and notice_sha256 (neither role may alias
+     the other); every on-disk LICENSE and NOTICE matches lock SHA-256 byte-for-byte.
   5. Root LICENSE explicitly documents the scripts/third-party/** exclusion from
      the repository root MITNC-1.1 license.
 """
@@ -168,6 +169,7 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
     # 3. Walk disk under scripts/third-party/ (reject ANY symlink: file, dir, or broken)
     disk_mirrored: set[str] = set()
     vendor_dirs: set[Path] = set()
+    vendor_licenses_on_disk: set[str] = set()
     vendor_notices_on_disk: set[str] = set()
     for p in sorted(tp_dir.rglob("*")):
         rel_path = p.relative_to(tp_dir)
@@ -187,13 +189,17 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
         if rel_path.name in ("LICENSE", "NOTICE") and len(rel_path.parts) == 2:
             if p.stat().st_size == 0:
                 errors.append(f"Empty upstream license/notice file: scripts/third-party/{rel_str}")
-            if rel_path.name == "NOTICE":
+            if rel_path.name == "LICENSE":
+                vendor_licenses_on_disk.add(vendor_name)
+            elif rel_path.name == "NOTICE":
                 vendor_notices_on_disk.add(vendor_name)
             continue
         disk_mirrored.add(rel_str)
 
-    # 4. Validate lock entries, vendor-dir confinement, symlinks, and LICENSE/NOTICE SHA-256
+    # 4. Validate lock entries, strict LICENSE/NOTICE role binding, symlinks, and SHA-256
     locked: dict[str, dict] = {}
+    bound_vendor_licenses: set[str] = set()
+    bound_vendor_notices: set[str] = set()
     for idx, entry in enumerate(raw_entries):
         if not isinstance(entry, dict):
             errors.append(f"THIRD_PARTY.lock files[{idx}] must be an object")
@@ -227,7 +233,7 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
         if isinstance(lic_spdx, str) and FORBIDDEN_LICENSE_RE.search(lic_spdx):
             errors.append(f"{rel}: forbidden copyleft license in mirrored production asset: {lic_spdx}")
 
-        # Validate license_file confinement + non-symlink + license_sha256
+        # Validate license_file strict role binding (<vendor>/LICENSE) + non-symlink + license_sha256
         lic_file_rel = entry.get("license_file", "")
         expected_lic_sha = entry.get("license_sha256", "")
         if not isinstance(expected_lic_sha, str) or not SHA256_RE.match(expected_lic_sha):
@@ -240,7 +246,7 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
                 lic_file_rel,
                 f"{rel}: license_file",
                 errors,
-                allowed_metadata_names=frozenset({"LICENSE", "NOTICE"}),
+                allowed_metadata_names=frozenset({"LICENSE"}),
             )
             if lic_path is not None and SHA256_RE.match(str(expected_lic_sha)):
                 _, actual_lic_sha = sha256_file(lic_path)
@@ -249,8 +255,10 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
                         f"license_sha256 mismatch for scripts/third-party/{lic_file_rel}: "
                         f"lock={expected_lic_sha} actual={actual_lic_sha}"
                     )
+                else:
+                    bound_vendor_licenses.add(vendor_dir)
 
-        # Validate notice_file / notice_sha256 whenever declared OR vendor NOTICE exists on disk
+        # Validate notice_file strict role binding (<vendor>/NOTICE) whenever declared OR vendor NOTICE exists
         has_notice_field = "notice_file" in entry or "notice_sha256" in entry
         if has_notice_field or vendor_dir in vendor_notices_on_disk:
             notice_file_rel = entry.get("notice_file", "")
@@ -276,6 +284,8 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
                             f"notice_sha256 mismatch for scripts/third-party/{notice_file_rel}: "
                             f"lock={expected_notice_sha} actual={actual_notice_sha}"
                         )
+                    else:
+                        bound_vendor_notices.add(vendor_dir)
 
         expected_sha = entry.get("sha256", "")
         if not isinstance(expected_sha, str) or not SHA256_RE.match(expected_sha):
@@ -285,16 +295,24 @@ def verify_root(repo_root: Path) -> tuple[list[str], dict[str, int]]:
         if isinstance(expected_bytes, bool) or not isinstance(expected_bytes, int) or expected_bytes <= 0:
             errors.append(f"{rel}: 'bytes' must be a positive integer")
 
-    # 5. Check every vendor subdirectory contains non-symlink LICENSE or NOTICE
+    # 5. Check every vendor subdirectory contains non-symlink LICENSE (and every on-disk LICENSE/NOTICE is bound)
     for vdir in sorted(vendor_dirs):
         lic_p = vdir / "LICENSE"
-        notice_p = vdir / "NOTICE"
         has_lic = not lic_p.is_symlink() and lic_p.is_file() and lic_p.stat().st_size > 0
-        has_notice = not notice_p.is_symlink() and notice_p.is_file() and notice_p.stat().st_size > 0
-        if not (has_lic or has_notice):
+        if not has_lic:
             errors.append(
-                f"Vendor directory scripts/third-party/{vdir.name}/ missing upstream LICENSE or NOTICE"
+                f"Vendor directory scripts/third-party/{vdir.name}/ missing upstream LICENSE"
             )
+    for unbound_v in sorted(vendor_licenses_on_disk - bound_vendor_licenses):
+        errors.append(
+            f"Unbound vendor LICENSE on disk (not verified via license_file/license_sha256): "
+            f"scripts/third-party/{unbound_v}/LICENSE"
+        )
+    for unbound_v in sorted(vendor_notices_on_disk - bound_vendor_notices):
+        errors.append(
+            f"Unbound vendor NOTICE on disk (not verified via notice_file/notice_sha256): "
+            f"scripts/third-party/{unbound_v}/NOTICE"
+        )
 
     # 6. Check unregistered disk files & orphan lock entries
     unregistered = sorted(disk_mirrored - set(locked))
@@ -408,12 +426,12 @@ def run_self_test() -> int:
         errs, _ = verify_root(root)
         assert any("Orphan THIRD_PARTY.lock entry" in e for e in errs), f"Expected orphan failure, got: {errs}"
 
-    # 5. Missing vendor LICENSE / NOTICE MUST fail
+    # 5. Missing vendor LICENSE MUST fail
     with tempfile.TemporaryDirectory() as td:
         root = _build_fixture(Path(td))
         (root / "scripts/third-party/demo/LICENSE").unlink()
         errs, _ = verify_root(root)
-        assert any("missing upstream LICENSE or NOTICE" in e for e in errs), f"Expected license failure, got: {errs}"
+        assert any("missing upstream LICENSE" in e for e in errs), f"Expected license failure, got: {errs}"
 
     # 6. Missing scripts/third-party/** exclusion in root LICENSE MUST fail
     with tempfile.TemporaryDirectory() as td:
@@ -483,10 +501,41 @@ def run_self_test() -> int:
         errs, _ = verify_root(root)
         assert any("notice_sha256 mismatch" in e for e in errs), f"Expected notice_sha256 failure, got: {errs}"
 
+    # 13. Aliasing license_file to NOTICE while tampering LICENSE MUST fail
+    with tempfile.TemporaryDirectory() as td:
+        root = _build_fixture(Path(td), with_notice=True)
+        notice_sha = hashlib.sha256((root / "scripts/third-party/demo/NOTICE").read_bytes()).hexdigest()
+        (root / "scripts/third-party/demo/LICENSE").write_bytes(b"Tampered License Hidden Behind Alias\n")
+        lock_p = root / "scripts/third-party/THIRD_PARTY.lock"
+        lock = json.loads(lock_p.read_text(encoding="utf-8"))
+        lock["files"][0]["license_file"] = "demo/NOTICE"
+        lock["files"][0]["license_sha256"] = notice_sha
+        lock_p.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+        errs, _ = verify_root(root)
+        assert any("license_file" in e and "['LICENSE']" in e for e in errs), (
+            f"Expected strict LICENSE role binding failure, got: {errs}"
+        )
+
+    # 14. Aliasing notice_file to LICENSE while tampering NOTICE MUST fail
+    with tempfile.TemporaryDirectory() as td:
+        root = _build_fixture(Path(td), with_notice=True)
+        lic_sha = hashlib.sha256((root / "scripts/third-party/demo/LICENSE").read_bytes()).hexdigest()
+        (root / "scripts/third-party/demo/NOTICE").write_bytes(b"Tampered Notice Hidden Behind Alias\n")
+        lock_p = root / "scripts/third-party/THIRD_PARTY.lock"
+        lock = json.loads(lock_p.read_text(encoding="utf-8"))
+        lock["files"][0]["notice_file"] = "demo/LICENSE"
+        lock["files"][0]["notice_sha256"] = lic_sha
+        lock_p.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+        errs, _ = verify_root(root)
+        assert any("notice_file" in e and "['NOTICE']" in e for e in errs), (
+            f"Expected strict NOTICE role binding failure, got: {errs}"
+        )
+
     print(
-        "THIRD-PARTY LOCK SELF-TEST OK (12/12: valid + tamper + unregistered + orphan + "
+        "THIRD-PARTY LOCK SELF-TEST OK (14/14: valid + tamper + unregistered + orphan + "
         "missing-license + root-boundary + cross-vendor-license + path-traversal + "
-        "license-symlink + asset-symlink + license-sha256 + notice-sha256)"
+        "license-symlink + asset-symlink + license-sha256 + notice-sha256 + "
+        "license-role-alias + notice-role-alias)"
     )
     return 0
 

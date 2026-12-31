@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "scope": "scripts/third-party",
-  "license_boundary": "Files under scripts/third-party/** are excluded from the repository root MITNC-1.1 license and remain governed by their respective upstream open-source licenses.",
+  "license_boundary": "Files under scripts/third-party/** are excluded from the repository root MITNC-1.1 license and remain subject to their respective upstream rights, licensing terms, or provenance notices recorded per vendor subdirectory (direct upstream license status varies by entry; see each file's license, verification_note, and vendor NOTICE).",
   "files": [
     {
       "path": "biliverse/settings/bridge.mjs",
@@ -9,15 +9,15 @@
       "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
       "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
       "upstream_url": "https://biliverse.github.io/settings/bridge.mjs",
-      "license": "Apache-2.0 (org-inferred)",
+      "license": "Apache-2.0 (unconfirmed-in-repo; Biliverse/.github reference only)",
       "license_file": "biliverse/LICENSE",
       "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "notice_file": "biliverse/NOTICE",
-      "notice_sha256": "f9b2c0e0107eb81d79adba98ea04310566ed865384a79070c0d0e2132d3d02d4",
+      "notice_sha256": "4b1b41cb9816633ce9f30b718cf4331dc4b958117f2476468aefc7e937a2b62f",
       "bytes": 6715,
       "sha256": "83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01",
       "verified_at": "2026-12-31",
-      "verification_note": "Verified byte-identical against Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/bridge.mjs and live https://biliverse.github.io/settings/bridge.mjs. Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; inferred solely from org-level Biliverse/.github/LICENSE (Apache-2.0) — pause expanded redistribution (see biliverse/NOTICE)."
+      "verification_note": "Verified byte-identical against Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/bridge.mjs and live https://biliverse.github.io/settings/bridge.mjs. Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; org licensing is not uniform (e.g., Biliverse/bilibili-API-collect-backup is CC BY-NC 4.0); biliverse/LICENSE is only a Biliverse/.github reference copy — direct repo-level license proof is absent, pause expanded redistribution (see biliverse/NOTICE)."
     },
     {
       "path": "biliverse/settings/home.json",
@@ -25,15 +25,15 @@
       "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
       "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
       "upstream_url": "https://biliverse.github.io/settings/home.json",
-      "license": "Apache-2.0 (org-inferred)",
+      "license": "Apache-2.0 (unconfirmed-in-repo; Biliverse/.github reference only)",
       "license_file": "biliverse/LICENSE",
       "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "notice_file": "biliverse/NOTICE",
-      "notice_sha256": "f9b2c0e0107eb81d79adba98ea04310566ed865384a79070c0d0e2132d3d02d4",
+      "notice_sha256": "4b1b41cb9816633ce9f30b718cf4331dc4b958117f2476468aefc7e937a2b62f",
       "bytes": 2077,
       "sha256": "ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8",
       "verified_at": "2026-12-31",
-      "verification_note": "Verified byte-identical against live published GitHub Pages artifact https://biliverse.github.io/settings/home.json (built via upstream `build-settings.mjs --stamp` from commit 51b4c0d931b55472808c1140af64d7da70dd1443). Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; inferred solely from org-level Biliverse/.github/LICENSE (Apache-2.0) — pause expanded redistribution (see biliverse/NOTICE)."
+      "verification_note": "Verified byte-identical against live published GitHub Pages artifact https://biliverse.github.io/settings/home.json (built via upstream `build-settings.mjs --stamp` from commit 51b4c0d931b55472808c1140af64d7da70dd1443). Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; org licensing is not uniform (e.g., Biliverse/bilibili-API-collect-backup is CC BY-NC 4.0); biliverse/LICENSE is only a Biliverse/.github reference copy — direct repo-level license proof is absent, pause expanded redistribution (see biliverse/NOTICE)."
     },
     {
       "path": "biliverse/settings/theme.css",
@@ -41,15 +41,15 @@
       "upstream_repo": "https://github.com/Biliverse/Biliverse.github.io",
       "upstream_ref": "51b4c0d931b55472808c1140af64d7da70dd1443",
       "upstream_url": "https://biliverse.github.io/settings/theme.css",
-      "license": "Apache-2.0 (org-inferred)",
+      "license": "Apache-2.0 (unconfirmed-in-repo; Biliverse/.github reference only)",
       "license_file": "biliverse/LICENSE",
       "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "notice_file": "biliverse/NOTICE",
-      "notice_sha256": "f9b2c0e0107eb81d79adba98ea04310566ed865384a79070c0d0e2132d3d02d4",
+      "notice_sha256": "4b1b41cb9816633ce9f30b718cf4331dc4b958117f2476468aefc7e937a2b62f",
       "bytes": 1584,
       "sha256": "373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f",
       "verified_at": "2026-12-31",
-      "verification_note": "Verified byte-identical against Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/theme.css and live https://biliverse.github.io/settings/theme.css. Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; inferred solely from org-level Biliverse/.github/LICENSE (Apache-2.0) — pause expanded redistribution (see biliverse/NOTICE)."
+      "verification_note": "Verified byte-identical against Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443:settings/theme.css and live https://biliverse.github.io/settings/theme.css. Direct-license audit (all 81 blobs + git history) confirmed NO repo-local LICENSE, package.json license field, or SPDX header; org licensing is not uniform (e.g., Biliverse/bilibili-API-collect-backup is CC BY-NC 4.0); biliverse/LICENSE is only a Biliverse/.github reference copy — direct repo-level license proof is absent, pause expanded redistribution (see biliverse/NOTICE)."
     },
     {
       "path": "weatherkit/v4.1.0/request.bundle.js",
