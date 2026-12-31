@@ -30,10 +30,11 @@
 - 改动说明：镜像脚本本体未做任何修改；`Van-WeatherKit.sgmodule` 仅移除 Surge 专有语法、合并 `/api/v[23]/weather/` 响应规则以减少 1 条常驻正则、补齐 `max-size`/`timeout` 上限、设置 `Storage="database"` 并将 5 条 `script-path` 改指本仓库 `dev/v2-rebuild` 镜像路径。
 
 ### 备用流媒体模块（`modules/`）与本地镜像静态资产
-- 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`（上游仓库 `Biliverse/Biliverse.github.io` 根无独立 `LICENSE`，同目录 `scripts/third-party/biliverse/LICENSE` 与 `NOTICE` 记录组织级 Apache-2.0 溯源与 commit `51b4c0d931b55472808c1140af64d7da70dd1443` 核验口径）：
-  - `bridge.mjs`（Apache-2.0，Biliverse，`6,715 bytes`，SHA256 `83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01`）
-  - `home.json`（Apache-2.0，Biliverse，`2,077 bytes`，SHA256 `ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8`）
-  - `theme.css`（Apache-2.0，Biliverse，`1,584 bytes`，SHA256 `373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f`）
+- 状态：以下 4 个模块均为 **按需启用备用模块**，外部脚本均钉死确定 Release 版本号（并移除 Surge 专有指令与广域 `s3.amazonaws.com` MITM、补齐 `timeout`/`max-size` 上限）；原 `BiliBili-Purify` 的 3 个浮动 GitHub Pages 静态资源已审计并镜像至本仓 `scripts/third-party/biliverse/settings/`：
+  - **授权风险与分发边界标注（2026-12-31 事实核验）**：经逐文件核查上游 `Biliverse/Biliverse.github.io@51b4c0d931b55472808c1140af64d7da70dd1443` 全树 81 个文件与提交历史，该仓无独立 `LICENSE`、`package.json` 无 `license` 字段、源码与文档均无 SPDX 头；**来源仅基于组织级 `Biliverse/.github` LICENSE（Apache-2.0）推断，尚未获该仓提交直接授权声明，暂停扩大分发**（同目录 `scripts/third-party/biliverse/LICENSE` 与 `NOTICE` 完整留档）。
+  - `bridge.mjs`（Apache-2.0 组织级推断，Biliverse，`6,715 bytes`，SHA256 `83134692a70806ae146ec4007038412c1b2ba07c5831becee9a0186edf2f3e01`）
+  - `home.json`（Apache-2.0 组织级推断，Biliverse，`2,077 bytes`，SHA256 `ebc6828c5c96e630f381b6bb63d533f08c16285ae4335b3eb2f0bd0e1d7b2ed8`）
+  - `theme.css`（Apache-2.0 组织级推断，Biliverse，`1,584 bytes`，SHA256 `373b08e83a4727826a35df50ff889c95088783cc4a9d299f57c47d40be8a575f`）
 - **Biliverse/ADBlock + Enhanced**（Apache-2.0）：`modules/BiliBili-Purify.srmodule`，钉死 `ADBlock v0.7.5` + `Enhanced v0.6.4` + `NSNanoCat/PreferencePanes v1.3.3`
 - **Biliverse/Global**（Apache-2.0，https://github.com/Biliverse/Global ）：`modules/BiliBili-Global.srmodule`，钉死 `v0.9.3`（3 条外部脚本）
 - **DualSubs/Netflix**（Apache-2.0，https://github.com/DualSubs/Netflix ）：`modules/DualSubs-Netflix.srmodule`，钉死 `v0.6.1` + `DualSubs/Universal` 钉死 `v1.8.4` + `NSNanoCat/PreferencePanes` 钉死 `v1.3.3`

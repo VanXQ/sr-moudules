@@ -1,5 +1,25 @@
 Biliverse PreferencePanes Settings Static Assets — Provenance & License Notice
 
+================================================================================
+IMPORTANT — LICENSE PROVENANCE WARNING (组织级推断，暂停扩大分发)
+================================================================================
+来源仅基于组织级 Biliverse/.github LICENSE（Apache-2.0）推断，尚未获该仓提交直接授权声明，
+暂停扩大分发。
+
+Fact-checked on 2026-12-31 against Biliverse/Biliverse.github.io at commit
+51b4c0d931b55472808c1140af64d7da70dd1443 (all 81 repository blobs + git history):
+- No LICENSE, COPYING, or NOTICE file exists anywhere in the repository or its git history.
+- package.json sets `"private": true` and declares no `"license"` field.
+- README.md, AGENTS.md, settings/{bridge.mjs,home.json,theme.css}, scripts/*, docs/*,
+  tests/*, and theme/* contain no SPDX identifier or direct license notice.
+- All sibling code repositories under the Biliverse GitHub organization (Biliverse/.github,
+  Biliverse/ADBlock, Biliverse/Enhanced, Biliverse/Global, Biliverse/Universe) are licensed
+  under Apache License 2.0; the sibling LICENSE file in this directory mirrors
+  Biliverse/.github/LICENSE strictly by organizational inference.
+- Policy: Keep frozen as a minimal standby mirror only; pause any expanded redistribution
+  until Biliverse/Biliverse.github.io adds a direct repository-level license declaration.
+================================================================================
+
 Mirrored files:
 - settings/bridge.mjs
 - settings/home.json
@@ -8,14 +28,6 @@ Mirrored files:
 Upstream source:
 - Repository: https://github.com/Biliverse/Biliverse.github.io (commit 51b4c0d931b55472808c1140af64d7da70dd1443)
 - Published site: https://biliverse.github.io/settings/
-
-License provenance:
-- The GitHub Pages repository Biliverse/Biliverse.github.io does not include a standalone
-  LICENSE file at its repository root.
-- All code repositories under the Biliverse organization (including Biliverse/.github,
-  Biliverse/ADBlock, Biliverse/Enhanced, Biliverse/Global, and Biliverse/Universe) are
-  licensed under the Apache License, Version 2.0. The sibling LICENSE file in this
-  directory mirrors Biliverse/.github/LICENSE (Apache-2.0).
 
 Artifact build note:
 - settings/bridge.mjs and settings/theme.css are byte-identical to both the upstream git
