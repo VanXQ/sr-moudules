@@ -4,16 +4,15 @@ on:
   pull_request:
     branches:
       - dev/v2-rebuild
-      - codex/scene-configs
   push:
     branches:
       - dev/v2-rebuild
-      - codex/scene-configs
       - 'feat/**'
       - 'fix/**'
       - 'refactor/**'
       - 'perf/**'
       - 'docs/**'
+      - 'chore/**'
 
 permissions:
   contents: read
@@ -25,15 +24,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Assert required Shift-Left gatekeeper files exist
+        run: |
+          set -euo pipefail
+          for f in \
+            tools/verify_public_content.py \
+            tools/check_all.py \
+            tools/build_repo.py \
+            tools/verify_modules.py \
+            tools/verify_third_party_lock.py \
+            scripts/third-party/THIRD_PARTY.lock; do
+            test -f "$f" || { echo "FATAL: required gatekeeper file missing: $f" >&2; exit 1; }
+          done
+
       - name: Run full-tree public-content privacy & local-path hygiene check
-        if: hashFiles('tools/verify_public_content.py') != ''
         run: |
           set -euo pipefail
           python3 -B tools/verify_public_content.py --self-test
           python3 -B tools/verify_public_content.py
 
-      - name: Run modular Shift-Left gatekeeper, equivalence, fuzzing & fail-open regressions
-        if: hashFiles('tools/check_all.py') != ''
+      - name: Run modular Shift-Left gatekeeper, integrity lock, equivalence, fuzzing & fail-open regressions
         run: |
           set -euo pipefail
           SCENES_DIR=""
@@ -44,13 +54,3 @@ jobs:
           else
             python3 -B tools/check_all.py
           fi
-
-      - name: Run scene single-source build check, configuration & mutation regressions
-        if: hashFiles('Audit/verify-scene-configs.py') != '' && hashFiles('configs/在家.conf') != ''
-        run: |
-          set -euo pipefail
-          if [ -f tools/build_scenes.py ]; then
-            python3 -B tools/build_scenes.py --check
-          fi
-          python3 -B Audit/verify-scene-configs.py
-          python3 -B Audit/verify-scene-mutations.py
