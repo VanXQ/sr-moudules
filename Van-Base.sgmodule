@@ -1724,3 +1724,11 @@ DOMAIN,dns.m.sm.cn,REJECT
 DOMAIN,hdns.ksyun.com,REJECT
 DOMAIN,httpdns.bcelive.com,REJECT
 DOMAIN,httpdns.browser.miui.com,REJECT
+
+# ego lite 遥测、指标与崩溃上报（精确 DOMAIN，不泛拦 sentry.io 与业务功能域）
+DOMAIN,eventflow.citrolabs.ai,REJECT
+DOMAIN,o4511212523159552.ingest.us.sentry.io,REJECT
+# 可选（非遥测，默认注释不拦：内置更新器 / 实验灰度 / 问卷，按需启用）
+# DOMAIN,update.citrolabs.ai,REJECT
+# DOMAIN,variations.ego.app,REJECT
+# DOMAIN,survey.ego.app,REJECT

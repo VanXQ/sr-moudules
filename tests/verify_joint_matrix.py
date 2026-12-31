@@ -202,9 +202,14 @@ def evaluate(scene, names, switches):
     for host in ("activate.adobe.com","lm.licenses.adobe.com","apd-pcdnwxlogin.teg.tencent-cloud.net","qiyukf.com","yunxinfw.com"):
         probe("D4",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
     probe("ads","adimg.uve.weibo.com/splash.jpg","REJECT")
+    for host in ("eventflow.citrolabs.ai","o4511212523159552.ingest.us.sentry.io"):
+        probe("ads",host,"REJECT",mitm=False)
     for host in ("open.weixin.qq.com","pay.weixin.qq.com","mpay.meituan.com/resource/index.html",
                  "raw.githubusercontent.com/VanXQ/sr-moudules/dev/v2-rebuild/Van-Base.sgmodule",
-                 "manga.bilibili.com/twirp/comic.v1.Comic/Flash"):
+                 "manga.bilibili.com/twirp/comic.v1.Comic/Flash",
+                 "lite.ego.app","api.citrolabs.ai","app.citrolabs.ai","sync.citrolabs.ai",
+                 "sentry.io","o999999.ingest.us.sentry.io",
+                 "update.citrolabs.ai","variations.ego.app","survey.ego.app"):
         probe("business",host,mitm=False)
     probe("Enhance","weixin110.qq.com/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi",
           mitm=enhance,**({"http-response":"wechat_unblock.js"} if enhance else {}))
