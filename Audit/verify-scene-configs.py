@@ -250,11 +250,24 @@ def main():
                 f"{scene}: {gname} mixes explicit members {g['members']} with policy-regex-filter"
             )
 
-        # AI-US and AI-JP: pure manual select with universal region regex (no auto-switching / no AI-US-Auto/Manual split)
-        for legacy in ("AI-US-1", "AI-US-2", "AI-US-3", "AI-US-Auto", "AI-US-Manual", "AI-JP-1", "AI-JP-2", "AI-JP-3"):
+        # AI-US: single visible pure-manual select with universal US region regex (no auto-switching / no retired AI-JP, AI-Google, AI-Claude)
+        for legacy in (
+            "AI-US-1",
+            "AI-US-2",
+            "AI-US-3",
+            "AI-US-Auto",
+            "AI-US-Manual",
+            "AI-JP",
+            "AI-JP-1",
+            "AI-JP-2",
+            "AI-JP-3",
+            "AI-Google",
+            "AI-Claude",
+        ):
             assert legacy not in groups, f"{scene}: legacy/redundant group {legacy} should be removed"
 
         assert "AI-US" in groups and groups["AI-US"]["type"] == "select", f"{scene}: AI-US must be pure manual select"
+        assert groups["AI-US"]["params"].get("hidden") != "true", f"{scene}: AI-US must stay visible (not hidden=true)"
         assert groups["AI-US"]["params"].get("policy-select-name") == "美国 01-优化-GPT"
         us_re = re.compile(groups["AI-US"]["params"]["policy-regex-filter"])
         for must_match in (
@@ -290,15 +303,6 @@ def main():
         ):
             assert not us_re.search(must_exclude), f"{scene}: AI-US regex must exclude {must_exclude!r}"
 
-        assert "AI-JP" in groups and groups["AI-JP"]["type"] == "select", f"{scene}: AI-JP must be pure manual select"
-        assert groups["AI-JP"]["params"].get("policy-select-name") == "日本 02-优化-GPT", f"{scene}: AI-JP default must be 日本 02-优化-GPT"
-        assert "大厂优化" not in groups["AI-JP"]["params"].get("policy-select-name", ""), f"{scene}: deprecated AI-JP node"
-        jp_re = re.compile(groups["AI-JP"]["params"]["policy-regex-filter"])
-        for jp_node in ("日本 02-大厂优化-GPT", "日本 03 优化", "日本 02-优化-GPT", "🇯🇵 日本 01 | AnyTLS", "JP-FIXED-01", "JP-BALANCER-01"):
-            assert jp_re.search(jp_node), f"{scene}: AI-JP regex failed to match {jp_node!r}"
-        for jp_exc in ("日本自动选择", "美国 01-优化-GPT", "新加坡 01"):
-            assert not jp_re.search(jp_exc), f"{scene}: AI-JP regex must exclude {jp_exc!r}"
-
         # Hidden Mail-SMTP fallback (在家/出门 only) for Gmail SMTP 587
         if scene != "出境":
             parent, children = "Mail-SMTP", ["Mail-SMTP-1", "Mail-SMTP-2", "Mail-SMTP-3"]
@@ -316,17 +320,13 @@ def main():
             assert re.search(groups["Mail-SMTP-2"]["params"]["policy-regex-filter"], "美国 02 | ANYTLS")
             assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-FIXED-03")
             assert re.search(groups["Mail-SMTP-3"]["params"]["policy-regex-filter"], "US-Fixed-03")
-
-        for gname in ("AI-Google", "AI-Claude"):
-            assert gname in groups, f"{scene}: missing group {gname}"
-            assert groups[gname]["type"] == "select", f"{scene}: {gname} must be select, got {groups[gname]['type']}"
-            assert groups[gname]["params"].get("policy-select-name") == "AI-US"
-        if scene == "出境":
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
-            assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP", "DIRECT"]
+            assert "AI" not in groups, f"{scene}: domestic scene must not define AI wrapper group"
         else:
-            assert groups["AI-Google"]["members"] == ["AI-US", "AI-JP"]
-            assert groups["AI-Claude"]["members"] == ["AI-US", "AI-JP"]
+            assert "AI" in groups, f"{scene}: missing group AI"
+            assert groups["AI"]["type"] == "select", f"{scene}: AI must be select, got {groups['AI']['type']}"
+            assert groups["AI"]["members"] == ["AI-US", "DIRECT"], f"{scene}: AI members must be ['AI-US', 'DIRECT']"
+            assert groups["AI"]["params"].get("policy-select-name") == "AI-US", f"{scene}: AI default must be AI-US"
+            assert groups["AI"]["params"].get("hidden") != "true", f"{scene}: AI must stay visible (not hidden=true)"
 
         # Verify every rule policy is valid, no duplicate keys, no floating external lists,
         # no REJECT-DROP, canonical CIDRs with no-resolve, and no unreachable suffix duplicates
@@ -371,6 +371,7 @@ def main():
 
         # Precedence test cases
         expected_non_ai = "DIRECT" if scene == "出境" else "PROXY"
+        expected_ai = "AI" if scene == "出境" else "AI-US"
         cases = [
             # Telemetry & YouTube isolation MUST precede googleapis.com
             ("play.googleapis.com", "TCP", 443, None, "REJECT"),
@@ -381,47 +382,47 @@ def main():
             ("www.youtube.com", "TCP", 443, None, expected_non_ai),
             # Google static installer CDN MUST precede google.com -> DIRECT across all scenes
             ("dl.google.com", "TCP", 443, None, "DIRECT"),
-            # Google / Gemini / Antigravity -> AI-Google
-            ("gemini.google.com", "TCP", 443, None, "AI-Google"),
-            ("aistudio.google.com", "TCP", 443, None, "AI-Google"),
-            ("storage.googleapis.com", "TCP", 443, None, "AI-Google"),
-            ("generativelanguage.googleapis.com", "TCP", 443, None, "AI-Google"),
-            ("cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
-            ("daily-cloudcode-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
-            ("antigravity-pa.googleapis.com", "TCP", 443, None, "AI-Google"),
-            ("antigravity.google", "TCP", 443, None, "AI-Google"),
-            ("accounts.google.com", "TCP", 443, None, "AI-Google"),
-            ("www.google.com", "TCP", 443, None, "AI-Google"),
-            ("ai.google.dev", "TCP", 443, None, "AI-Google"),
-            ("deepmind.google", "TCP", 443, None, "AI-Google"),
-            ("notebooklm.google.com", "TCP", 443, None, "AI-Google"),
-            ("www.gstatic.com", "TCP", 443, None, "AI-Google"),
-            # OpenAI / ChatGPT / Codex -> AI-US
-            ("chatgpt.com", "TCP", 443, None, "AI-US"),
-            ("api.openai.com", "TCP", 443, None, "AI-US"),
-            ("sora.com", "TCP", 443, None, "AI-US"),
-            ("cdn.oaistatic.com", "TCP", 443, None, "AI-US"),
-            ("persistent.oaistatic.com", "TCP", 443, None, "AI-US"),
-            ("auth0.com", "TCP", 443, None, "AI-US"),
-            ("arkoselabs.com", "TCP", 443, None, "AI-US"),
-            ("workos.com", "TCP", 443, None, "AI-US"),
-            # Claude / Anthropic -> AI-Claude
-            ("claude.ai", "TCP", 443, None, "AI-Claude"),
-            ("downloads.claude.ai", "TCP", 443, None, "AI-Claude"),
-            ("api.anthropic.com", "TCP", 443, None, "AI-Claude"),
-            ("claude.com", "TCP", 443, None, "AI-Claude"),
-            ("claudeusercontent.com", "TCP", 443, None, "AI-Claude"),
-            ("clau.de", "TCP", 443, None, "AI-Claude"),
-            # Meta AI / Muse -> AI-US across all scenes
-            ("muse.ai", "TCP", 443, None, "AI-US"),
-            ("api.muse.ai", "TCP", 443, None, "AI-US"),
-            ("production.museai.com", "TCP", 443, None, "AI-US"),
-            ("api.meta.ai", "TCP", 443, None, "AI-US"),
-            ("hatch.metaaivm.com", "TCP", 443, None, "AI-US"),
-            ("genai-hatch-realtime.facebook.com", "TCP", 443, None, "AI-US"),
-            ("meta-ai-realtime.facebook.com", "TCP", 443, None, "AI-US"),
-            ("graph.meta.com", "TCP", 443, None, "AI-US"),
-            ("relay.fbpigeon.com", "TCP", 443, None, "AI-US"),
+            # Google / Gemini / Antigravity -> AI-US (在家/出门) / AI (出境)
+            ("gemini.google.com", "TCP", 443, None, expected_ai),
+            ("aistudio.google.com", "TCP", 443, None, expected_ai),
+            ("storage.googleapis.com", "TCP", 443, None, expected_ai),
+            ("generativelanguage.googleapis.com", "TCP", 443, None, expected_ai),
+            ("cloudcode-pa.googleapis.com", "TCP", 443, None, expected_ai),
+            ("daily-cloudcode-pa.googleapis.com", "TCP", 443, None, expected_ai),
+            ("antigravity-pa.googleapis.com", "TCP", 443, None, expected_ai),
+            ("antigravity.google", "TCP", 443, None, expected_ai),
+            ("accounts.google.com", "TCP", 443, None, expected_ai),
+            ("www.google.com", "TCP", 443, None, expected_ai),
+            ("ai.google.dev", "TCP", 443, None, expected_ai),
+            ("deepmind.google", "TCP", 443, None, expected_ai),
+            ("notebooklm.google.com", "TCP", 443, None, expected_ai),
+            ("www.gstatic.com", "TCP", 443, None, expected_ai),
+            # OpenAI / ChatGPT / Codex -> AI-US (在家/出门) / AI (出境)
+            ("chatgpt.com", "TCP", 443, None, expected_ai),
+            ("api.openai.com", "TCP", 443, None, expected_ai),
+            ("sora.com", "TCP", 443, None, expected_ai),
+            ("cdn.oaistatic.com", "TCP", 443, None, expected_ai),
+            ("persistent.oaistatic.com", "TCP", 443, None, expected_ai),
+            ("auth0.com", "TCP", 443, None, expected_ai),
+            ("arkoselabs.com", "TCP", 443, None, expected_ai),
+            ("workos.com", "TCP", 443, None, expected_ai),
+            # Claude / Anthropic -> AI-US (在家/出门) / AI (出境)
+            ("claude.ai", "TCP", 443, None, expected_ai),
+            ("downloads.claude.ai", "TCP", 443, None, expected_ai),
+            ("api.anthropic.com", "TCP", 443, None, expected_ai),
+            ("claude.com", "TCP", 443, None, expected_ai),
+            ("claudeusercontent.com", "TCP", 443, None, expected_ai),
+            ("clau.de", "TCP", 443, None, expected_ai),
+            # Meta AI / Muse -> AI-US (在家/出门) / AI (出境)
+            ("muse.ai", "TCP", 443, None, expected_ai),
+            ("api.muse.ai", "TCP", 443, None, expected_ai),
+            ("production.museai.com", "TCP", 443, None, expected_ai),
+            ("api.meta.ai", "TCP", 443, None, expected_ai),
+            ("hatch.metaaivm.com", "TCP", 443, None, expected_ai),
+            ("genai-hatch-realtime.facebook.com", "TCP", 443, None, expected_ai),
+            ("meta-ai-realtime.facebook.com", "TCP", 443, None, expected_ai),
+            ("graph.meta.com", "TCP", 443, None, expected_ai),
+            ("relay.fbpigeon.com", "TCP", 443, None, expected_ai),
             # General Meta / Facebook -> PROXY in 在家/出门, DIRECT in 出境
             ("www.facebook.com", "TCP", 443, None, expected_non_ai),
             ("graph.facebook.com", "TCP", 443, None, expected_non_ai),
@@ -519,7 +520,7 @@ def main():
         if scene != "出境":
             cases.extend([
                 ("", "UDP", 11010, "192.0.2.1", "DIRECT"),
-                ("imap.gmail.com", "TCP", 993, None, "AI-Google"),
+                ("imap.gmail.com", "TCP", 993, None, "AI-US"),
                 ("smtp.gmail.com", "TCP", 587, None, "Mail-SMTP"),
             ])
         else:

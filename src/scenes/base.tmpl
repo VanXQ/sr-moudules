@@ -10,7 +10,6 @@ TUN_EXCLUDED_BASE = 127.0.0.0/8, 169.254.0.0/16, 198.18.0.0/15, 224.0.0.0/4, 255
 ALWAYS_REAL_IP = controlplane.tailscale.com, derp*.tailscale.com, log.tailscale.com, *.tailscale.io, acme-v02.api.letsencrypt.org, mail.bjtu.edu.cn, edu.icoremail.net, appleimap.163.com, applesmtp.163.com, imap.qq.com, smtp.qq.com, imap.mail.me.com, smtp.mail.me.com, outlook.office365.com, smtp.office365.com, login.microsoftonline.com, login.live.com, account.live.com, graph.microsoft.com, autodiscover-s.outlook.com, eas.outlook.com, outlook.live.com
 
 AI_US_GROUP = AI-US = select, policy-regex-filter=(?i)^(?!.*(?:自动选择|剩余|到期|官网)).*(?:美国|美区|🇺🇸|\bUS\b|(?<![A-Za-z])US-|(?<![A-Za-z])USA), policy-select-name=美国 01-优化-GPT
-AI_JP_GROUP = AI-JP = select, policy-regex-filter=(?i)^(?!.*(?:自动选择|剩余|到期|官网)).*(?:日本|日区|🇯🇵|\bJP\b|JP-|Japan), policy-select-name=日本 02-优化-GPT
 
 [Block:mail-smtp-groups]
 # Gmail SMTP 587 专用隐藏容灾组（实测优化线均封禁 587 端口，仅 AWS AnyTLS 与 GLaDOS 放行）
@@ -81,76 +80,76 @@ AND,((DOMAIN-SUFFIX,youtubei.googleapis.com),(PROTOCOL,UDP),(DST-PORT,443)),REJE
 DOMAIN,play.googleapis.com,REJECT
 DOMAIN,youtubei.googleapis.com,${YOUTUBEI_POLICY}
 
-# Google 静态安装包国内 CDN 直连（Chrome / Gemini DMG / gcloud-cli，避免占用 AI-Google 流量；须置于 google.com 之前）
+# Google 静态安装包国内 CDN 直连（Chrome / Gemini DMG / gcloud-cli，避免占用 AI 固定出口流量；须置于 google.com 之前）
 DOMAIN,dl.google.com,DIRECT
 
-# Google / Gemini / Antigravity 固定出口（${AI_GOOGLE_COMMENT}）
-DOMAIN-SUFFIX,deepmind.com,AI-Google
-DOMAIN-SUFFIX,googledrive.com,AI-Google
-DOMAIN-SUFFIX,googleapis.com,AI-Google
-DOMAIN-SUFFIX,googleusercontent.com,AI-Google
-DOMAIN-SUFFIX,gstatic.com,AI-Google
-DOMAIN-SUFFIX,gvt1.com,AI-Google
-DOMAIN-SUFFIX,gvt2.com,AI-Google
-DOMAIN-SUFFIX,google.com,AI-Google
-DOMAIN-SUFFIX,google,AI-Google
-DOMAIN-SUFFIX,google.dev,AI-Google
-DOMAIN-SUFFIX,firebase.studio,AI-Google
-DOMAIN-SUFFIX,withgoogle.com,AI-Google
-DOMAIN-SUFFIX,googleblog.com,AI-Google
-DOMAIN-SUFFIX,google.cn,AI-Google
-DOMAIN-SUFFIX,googleapis.cn,AI-Google
-DOMAIN-SUFFIX,g.cn,AI-Google
+# Google / Gemini / Antigravity 固定出口（统一走 ${AI_POLICY}）
+DOMAIN-SUFFIX,deepmind.com,${AI_POLICY}
+DOMAIN-SUFFIX,googledrive.com,${AI_POLICY}
+DOMAIN-SUFFIX,googleapis.com,${AI_POLICY}
+DOMAIN-SUFFIX,googleusercontent.com,${AI_POLICY}
+DOMAIN-SUFFIX,gstatic.com,${AI_POLICY}
+DOMAIN-SUFFIX,gvt1.com,${AI_POLICY}
+DOMAIN-SUFFIX,gvt2.com,${AI_POLICY}
+DOMAIN-SUFFIX,google.com,${AI_POLICY}
+DOMAIN-SUFFIX,google,${AI_POLICY}
+DOMAIN-SUFFIX,google.dev,${AI_POLICY}
+DOMAIN-SUFFIX,firebase.studio,${AI_POLICY}
+DOMAIN-SUFFIX,withgoogle.com,${AI_POLICY}
+DOMAIN-SUFFIX,googleblog.com,${AI_POLICY}
+DOMAIN-SUFFIX,google.cn,${AI_POLICY}
+DOMAIN-SUFFIX,googleapis.cn,${AI_POLICY}
+DOMAIN-SUFFIX,g.cn,${AI_POLICY}
 
-# ChatGPT / OpenAI / Codex 固定美区出口（${AI_OPENAI_COMMENT}）
-DOMAIN-SUFFIX,openai.com,AI-US
-DOMAIN-SUFFIX,chatgpt.com,AI-US
-DOMAIN-SUFFIX,oaistatic.com,AI-US
-DOMAIN-SUFFIX,oaiusercontent.com,AI-US
-DOMAIN-SUFFIX,sora.com,AI-US
-DOMAIN-SUFFIX,ai.com,AI-US
-DOMAIN-SUFFIX,livekit.cloud,AI-US
-DOMAIN-SUFFIX,featuregates.org,AI-US
-DOMAIN-SUFFIX,arkoselabs.com,AI-US
-DOMAIN-SUFFIX,funcaptcha.com,AI-US
-DOMAIN-SUFFIX,auth0.com,AI-US
-DOMAIN-SUFFIX,identrust.com,AI-US
-DOMAIN-SUFFIX,launchdarkly.com,AI-US
-DOMAIN-SUFFIX,workos.com,AI-US
-DOMAIN,browser-intake-datadoghq.com,AI-US
-DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,AI-US
-DOMAIN,openaicomproductionae4b.blob.core.windows.net,AI-US
-DOMAIN,production-openaicom-storage.azureedge.net,AI-US
+# ChatGPT / OpenAI / Codex 固定出口（统一走 ${AI_POLICY}）
+DOMAIN-SUFFIX,openai.com,${AI_POLICY}
+DOMAIN-SUFFIX,chatgpt.com,${AI_POLICY}
+DOMAIN-SUFFIX,oaistatic.com,${AI_POLICY}
+DOMAIN-SUFFIX,oaiusercontent.com,${AI_POLICY}
+DOMAIN-SUFFIX,sora.com,${AI_POLICY}
+DOMAIN-SUFFIX,ai.com,${AI_POLICY}
+DOMAIN-SUFFIX,livekit.cloud,${AI_POLICY}
+DOMAIN-SUFFIX,featuregates.org,${AI_POLICY}
+DOMAIN-SUFFIX,arkoselabs.com,${AI_POLICY}
+DOMAIN-SUFFIX,funcaptcha.com,${AI_POLICY}
+DOMAIN-SUFFIX,auth0.com,${AI_POLICY}
+DOMAIN-SUFFIX,identrust.com,${AI_POLICY}
+DOMAIN-SUFFIX,launchdarkly.com,${AI_POLICY}
+DOMAIN-SUFFIX,workos.com,${AI_POLICY}
+DOMAIN,browser-intake-datadoghq.com,${AI_POLICY}
+DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,${AI_POLICY}
+DOMAIN,openaicomproductionae4b.blob.core.windows.net,${AI_POLICY}
+DOMAIN,production-openaicom-storage.azureedge.net,${AI_POLICY}
 
-# Claude / Anthropic 固定出口（${AI_CLAUDE_COMMENT}）
-DOMAIN-SUFFIX,claude.ai,AI-Claude
-DOMAIN-SUFFIX,claude.com,AI-Claude
-DOMAIN-SUFFIX,anthropic.com,AI-Claude
-DOMAIN-SUFFIX,claude.usercontent.com,AI-Claude
-DOMAIN-SUFFIX,claudeusercontent.com,AI-Claude
-DOMAIN-SUFFIX,clau.de,AI-Claude
-DOMAIN,servd-anthropic-website.b-cdn.net,AI-Claude
+# Claude / Anthropic 固定出口（统一走 ${AI_POLICY}）
+DOMAIN-SUFFIX,claude.ai,${AI_POLICY}
+DOMAIN-SUFFIX,claude.com,${AI_POLICY}
+DOMAIN-SUFFIX,anthropic.com,${AI_POLICY}
+DOMAIN-SUFFIX,claude.usercontent.com,${AI_POLICY}
+DOMAIN-SUFFIX,claudeusercontent.com,${AI_POLICY}
+DOMAIN-SUFFIX,clau.de,${AI_POLICY}
+DOMAIN,servd-anthropic-website.b-cdn.net,${AI_POLICY}
 
-# Meta AI / Muse 固定美区出口（${AI_META_COMMENT}）
-DOMAIN-SUFFIX,muse.ai,AI-US
-DOMAIN-SUFFIX,museai.com,AI-US
-DOMAIN-SUFFIX,meta.ai,AI-US
-DOMAIN-SUFFIX,metaaivm.com,AI-US
-DOMAIN,genai-hatch-realtime.facebook.com,AI-US
-DOMAIN,genai-kepler-realtime.facebook.com,AI-US
-DOMAIN,genai-waveform-realtime.facebook.com,AI-US
-DOMAIN,meta-ai-realtime.facebook.com,AI-US
-DOMAIN,mo-realtime.facebook.com,AI-US
-DOMAIN,graph.meta.com,AI-US
-DOMAIN,meta.graph.meta.com,AI-US
-DOMAIN,auth.meta.com,AI-US
-DOMAIN,accounts.meta.com,AI-US
-DOMAIN,accountscenter.meta.com,AI-US
-DOMAIN,graph.fbpigeon.com,AI-US
-DOMAIN,relay.fbpigeon.com,AI-US
+# Meta AI / Muse 固定出口（统一走 ${AI_POLICY}）
+DOMAIN-SUFFIX,muse.ai,${AI_POLICY}
+DOMAIN-SUFFIX,museai.com,${AI_POLICY}
+DOMAIN-SUFFIX,meta.ai,${AI_POLICY}
+DOMAIN-SUFFIX,metaaivm.com,${AI_POLICY}
+DOMAIN,genai-hatch-realtime.facebook.com,${AI_POLICY}
+DOMAIN,genai-kepler-realtime.facebook.com,${AI_POLICY}
+DOMAIN,genai-waveform-realtime.facebook.com,${AI_POLICY}
+DOMAIN,meta-ai-realtime.facebook.com,${AI_POLICY}
+DOMAIN,mo-realtime.facebook.com,${AI_POLICY}
+DOMAIN,graph.meta.com,${AI_POLICY}
+DOMAIN,meta.graph.meta.com,${AI_POLICY}
+DOMAIN,auth.meta.com,${AI_POLICY}
+DOMAIN,accounts.meta.com,${AI_POLICY}
+DOMAIN,accountscenter.meta.com,${AI_POLICY}
+DOMAIN,graph.fbpigeon.com,${AI_POLICY}
+DOMAIN,relay.fbpigeon.com,${AI_POLICY}
 
 [Block:domestic-tail]
-# 邮件服务分流（国内邮箱与 Outlook 直连+真实 IP 避开慢代理断流；Gmail 收信随 AI-Google 同出口，发信 587 走 Mail-SMTP）
+# 邮件服务分流（国内邮箱与 Outlook 直连+真实 IP 避开慢代理断流；Gmail 收信随 AI-US 同出口，发信 587 走 Mail-SMTP）
 DOMAIN,mail.bjtu.edu.cn,DIRECT
 DOMAIN,edu.icoremail.net,DIRECT
 DOMAIN,appleimap.163.com,DIRECT
@@ -166,7 +165,7 @@ DOMAIN,graph.microsoft.com,DIRECT
 DOMAIN,autodiscover-s.outlook.com,DIRECT
 DOMAIN,eas.outlook.com,DIRECT
 DOMAIN,outlook.live.com,DIRECT
-DOMAIN,imap.gmail.com,AI-Google
+DOMAIN,imap.gmail.com,AI-US
 DOMAIN,smtp.gmail.com,Mail-SMTP
 
 # 软件安装包 CDN 直连（避免 brew / MAU / VS Code / MacTeX 更新消耗数 GB 代理流量）
