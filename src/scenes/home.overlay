@@ -1,9 +1,6 @@
 @output configs/在家.conf
 @var YOUTUBEI_POLICY = PROXY
-@var AI_GOOGLE_COMMENT = 默认 AI-US 供主力美区账号；切换日区账号时手动切 AI-JP
-@var AI_OPENAI_COMMENT = 不随日常默认节点跳动
-@var AI_CLAUDE_COMMENT = 默认 AI-US；仅需跨区应急时切 AI-JP
-@var AI_META_COMMENT = 实时语音与听写需美区稳定节点，避免落入日常节点或 GEOIP 探测
+@var AI_POLICY = AI-US
 # 在家 · 通用局域网（10/172.16/192.168）直连，*.ts.net 与 100.64.0.0/10 走内置 Tailscale（优先局域网 P2P）；私有设备主机映射由本机私有模块 Local-NAS-Host.sgmodule 提供
 # 三档共用 App 内的节点、证书与模块化去广告开关。
 
@@ -26,11 +23,8 @@ dns-direct-fallback-proxy = true
 # nas.example.lan = 192.0.2.10
 
 [Proxy Group]
-# AI 账号固定地区出口：纯手动 select 长期死锁同一稳定节点，绝不后台自动跳 IP 降账号风控；通用正则自动收录现有与未来全部美/日节点
+# AI 单美区固定出口：纯手动 select 长期锁死同一稳定美区节点，绝不后台自动跳 IP 降风控；通用正则自动收录现有与未来全部美区节点
 ${AI_US_GROUP}
-${AI_JP_GROUP}
-AI-Google = select, AI-US, AI-JP, policy-select-name=AI-US
-AI-Claude = select, AI-US, AI-JP, policy-select-name=AI-US
 @include mail-smtp-groups
 
 [Rule]
