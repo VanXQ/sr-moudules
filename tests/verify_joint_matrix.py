@@ -185,13 +185,13 @@ def evaluate(scene, names, switches):
             domain = rule.startswith("DOMAIN,")
             probe("NAS",value if domain else "","TAILSCALE",port=18081,ip=None if domain else value,mitm=False)
     probe("NAS","controlplane.tailscale.com","DIRECT",mitm=False)
-    for host, policy in [("api.openai.com","AI-US"),("claude.ai","AI-Claude"),("gemini.google.com","AI-Google"),
-                         ("muse.ai","AI-US"),("api.meta.ai","AI-US"),("genai-hatch-realtime.facebook.com","AI-US")]:
+    ai_policy = "AI" if abroad else "AI-US"
+    for host in ("api.openai.com","claude.ai","gemini.google.com",
+                 "muse.ai","api.meta.ai","genai-hatch-realtime.facebook.com"):
         expected_pol = hits(scene,host,"TCP",443,None)[0][0]
-        if host in ("api.openai.com","claude.ai","gemini.google.com"):
-            assert expected_pol == policy
-        probe("AI",host,expected_pol,mitm=False)
-    for host,port,policy in [("imap.gmail.com",993,"AI-Google"),("smtp.gmail.com",587,"Mail-SMTP")]:
+        assert expected_pol == ai_policy, (scene,host,expected_pol,ai_policy)
+        probe("AI",host,ai_policy,mitm=False)
+    for host,port,policy in [("imap.gmail.com",993,"AI-US"),("smtp.gmail.com",587,"Mail-SMTP")]:
         probe("Mail",host,"DIRECT" if abroad else policy,port=port,mitm=False)
     for host in ("safebrowsing.googleapis.com","proxy.safebrowsing.apple","safebrowsing.g.applimg.com","safebrowsing.urlsec.qq.com"):
         probe("A01",host,hits(scene,host,"TCP",443,None)[0][0],mitm=False)
