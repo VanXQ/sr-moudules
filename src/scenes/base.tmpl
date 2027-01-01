@@ -148,6 +148,22 @@ DOMAIN,accountscenter.meta.com,${AI_POLICY}
 DOMAIN,graph.fbpigeon.com,${AI_POLICY}
 DOMAIN,relay.fbpigeon.com,${AI_POLICY}
 
+# xAI / Grok 固定出口（统一走 ${AI_POLICY}；仅精确收口 grok.x.com，不波及通用 x.com 信息流）
+DOMAIN-SUFFIX,x.ai,${AI_POLICY}
+DOMAIN-SUFFIX,grok.com,${AI_POLICY}
+DOMAIN,grok.x.com,${AI_POLICY}
+
+# Anysphere / Cursor / Grok Bot 固定出口（统一走 ${AI_POLICY}）
+DOMAIN-SUFFIX,cursor.sh,${AI_POLICY}
+DOMAIN-SUFFIX,cursor.com,${AI_POLICY}
+DOMAIN-SUFFIX,anysphere.co,${AI_POLICY}
+DOMAIN-SUFFIX,anysphere.inc,${AI_POLICY}
+
+# Cloudflare Turnstile 人机验证（与 AI 主站保持同出口，避免跨区转圈）
+DOMAIN,challenges.cloudflare.com,${AI_POLICY}
+DOMAIN,turnstile.cloudflare.com,${AI_POLICY}
+DOMAIN,cf-assets.www.cloudflare.com,${AI_POLICY}
+
 [Block:domestic-tail]
 # 邮件服务分流（国内邮箱与 Outlook 直连+真实 IP 避开慢代理断流；Gmail 收信随 AI-US 同出口，发信 587 走 Mail-SMTP）
 DOMAIN,mail.bjtu.edu.cn,DIRECT
@@ -180,9 +196,6 @@ DOMAIN,mirror.ctan.org,DIRECT
 DOMAIN-SUFFIX,sentry.io,PROXY
 DOMAIN-SUFFIX,intercom.io,PROXY
 DOMAIN-SUFFIX,intercomcdn.com,PROXY
-DOMAIN,challenges.cloudflare.com,PROXY
-DOMAIN,turnstile.cloudflare.com,PROXY
-DOMAIN,cf-assets.www.cloudflare.com,PROXY
 DOMAIN-SUFFIX,statsig.com,PROXY
 DOMAIN-SUFFIX,statsigapi.net,PROXY
 DOMAIN-SUFFIX,usefathom.com,PROXY

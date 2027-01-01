@@ -33,6 +33,8 @@ faults = {
     "AI-Google": (home, home_source.replace("[Proxy Group]\n", "[Proxy Group]\nAI-Google = select, AI-US, policy-select-name=AI-US\n")),
     "AI-US": (home, home_source.replace("policy-select-name=美国 01-优化-GPT", "policy-select-name=美国 01-优化-GPT, hidden=true")),
     "AI": (abroad, abroad_source.replace("AI = select, AI-US, DIRECT, policy-select-name=AI-US", "AI = select, AI-US, DIRECT, policy-select-name=DIRECT")),
+    "challenges.cloudflare.com": (home, home_source.replace("DOMAIN,challenges.cloudflare.com,AI-US", "DOMAIN,challenges.cloudflare.com,PROXY")),
+    "grok.com": (home, home_source.replace("DOMAIN-SUFFIX,grok.com,AI-US\n", "")),
 }
 passed = 0
 for label, (target, damaged) in faults.items():

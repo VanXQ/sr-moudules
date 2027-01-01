@@ -423,6 +423,20 @@ def main():
             ("meta-ai-realtime.facebook.com", "TCP", 443, None, expected_ai),
             ("graph.meta.com", "TCP", 443, None, expected_ai),
             ("relay.fbpigeon.com", "TCP", 443, None, expected_ai),
+            # xAI / Grok -> AI-US (在家/出门) / AI (出境), keeping general x.com non-AI
+            ("api.x.ai", "TCP", 443, None, expected_ai),
+            ("grok.com", "TCP", 443, None, expected_ai),
+            ("grok.x.com", "TCP", 443, None, expected_ai),
+            ("x.com", "TCP", 443, None, expected_non_ai),
+            # Anysphere / Cursor / Grok Bot -> AI-US (在家/出门) / AI (出境)
+            ("api2.cursor.sh", "TCP", 443, None, expected_ai),
+            ("api.cursor.com", "TCP", 443, None, expected_ai),
+            ("anysphere.co", "TCP", 443, None, expected_ai),
+            ("anysphere.inc", "TCP", 443, None, expected_ai),
+            # Cloudflare Turnstile -> same egress as AI hosts (avoids cross-region challenge loops)
+            ("challenges.cloudflare.com", "TCP", 443, None, expected_ai),
+            ("turnstile.cloudflare.com", "TCP", 443, None, expected_ai),
+            ("cf-assets.www.cloudflare.com", "TCP", 443, None, expected_ai),
             # General Meta / Facebook -> PROXY in 在家/出门, DIRECT in 出境
             ("www.facebook.com", "TCP", 443, None, expected_non_ai),
             ("graph.facebook.com", "TCP", 443, None, expected_non_ai),
@@ -430,7 +444,6 @@ def main():
             ("scontent.xx.fbcdn.net", "TCP", 443, None, expected_non_ai),
             ("www.meta.com", "TCP", 443, None, expected_non_ai),
             # Shared non-AI overseas stay PROXY in 在家/出门 and DIRECT in 出境
-            ("challenges.cloudflare.com", "TCP", 443, None, expected_non_ai),
             ("github.com", "TCP", 443, None, expected_non_ai),
             ("stripe.com", "TCP", 443, None, expected_non_ai),
             # Generic Tailscale MagicDNS, CGNAT/ULA supernets, STUN/WG ports & RFC 1918 LAN direct
