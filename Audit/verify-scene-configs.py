@@ -2,6 +2,7 @@
 """Static syntax, policy-group integrity, duplicate, and routing precedence verifier for Shadowrocket scene configs."""
 
 from collections import Counter
+from fnmatch import fnmatchcase
 from pathlib import Path
 import ipaddress
 import re
@@ -127,9 +128,13 @@ def main():
         groups = parse_proxy_groups(secs["Proxy Group"])
         valid_policies = BUILTIN_POLICIES | set(groups.keys())
 
-        # Verify General always-real-ip contains direct mail & Exchange/iCloud mail hosts
-        gen_kv = dict(line.split("=", 1) for _, line in secs["General"] if "=" in line)
-        real_ips = {x.strip() for x in gen_kv.get("always-real-ip ", gen_kv.get("always-real-ip", "")).split(",") if x.strip()}
+        # Verify General always-real-ip, skip-proxy, and tun-excluded-routes
+        gen_kv = {k.strip(): v.strip() for _, line in secs["General"] if "=" in line for k, v in [line.split("=", 1)]}
+        real_ips = {x.strip() for x in gen_kv.get("always-real-ip", "").split(",") if x.strip()}
+        skip_proxies = {x.strip() for x in gen_kv.get("skip-proxy", "").split(",") if x.strip()}
+        tun_excluded = {x.strip() for x in gen_kv.get("tun-excluded-routes", "").split(",") if x.strip()}
+        tun_excluded_nets = [ipaddress.ip_network(cidr, strict=False) for cidr in tun_excluded]
+
         for mail_host in (
             "mail.bjtu.edu.cn",
             "edu.icoremail.net",
@@ -150,6 +155,43 @@ def main():
             "outlook.live.com",
         ):
             assert mail_host in real_ips, f"{scene}: always-real-ip missing {mail_host}"
+
+        # APNs (apsd:5223) native bypass: prevent periodic KeepAliveFailed idle timeout inside user-space TUN
+        for apns_host in ("*.push.apple.com", "*.push-apple.com.akadns.net"):
+            assert apns_host in real_ips, f"{scene}: always-real-ip missing APNs host {apns_host}"
+            assert apns_host in skip_proxies, f"{scene}: skip-proxy missing APNs host {apns_host}"
+        for apns_cidr in ("17.0.0.0/8", "2620:149::/32"):
+            assert apns_cidr in tun_excluded, f"{scene}: tun-excluded-routes missing Apple APNs CIDR {apns_cidr}"
+        for apns_probe_ip in ("17.57.145.152", "2620:149::1"):
+            probe_addr = ipaddress.ip_address(apns_probe_ip)
+            assert any(probe_addr.version == net.version and probe_addr in net for net in tun_excluded_nets), (
+                f"{scene}: tun-excluded-routes must cover Apple APNs IP {apns_probe_ip}"
+            )
+
+        # Anti-regression guardrail: Apple PROXY exception domains must NEVER enter always-real-ip or skip-proxy
+        # (they must keep using Fake-IP through TUN so PROXY rules & Van-WeatherKit MITM remain intact)
+        for apple_proxy_host in (
+            "apple.news",
+            "news-events.apple.com",
+            "news-edge.apple.com",
+            "news-client.apple.com",
+            "news-assets.apple.com",
+            "weatherkit.apple.com",
+            "tv.apple.com",
+            "developer.apple.com",
+            "testflight.apple.com",
+            "blobstore.apple.com",
+            "mask.icloud.com",
+            "mask-api.icloud.com",
+            "mask-h2.icloud.com",
+        ):
+            assert not any(fnmatchcase(apple_proxy_host, pat) for pat in real_ips), (
+                f"{scene}: Apple PROXY exception {apple_proxy_host} must not match always-real-ip"
+            )
+            assert not any(fnmatchcase(apple_proxy_host, pat) for pat in skip_proxies), (
+                f"{scene}: Apple PROXY exception {apple_proxy_host} must not match skip-proxy"
+            )
+
         for cdn_host in (
             "onecdn.static.microsoft",
             "*.onecdn.static.microsoft",
