@@ -45,6 +45,11 @@ CANONICAL_TAILSCALE_BLOCKS = {
     "fd7a:115c:a1e0::/48",
 }
 
+CANONICAL_APPLE_APNS_BLOCKS = {
+    "17.0.0.0/8",
+    "2620:149::/32",
+}
+
 ALLOWED_DOC_OR_SYSTEM_IPV4_NETS = (
     ipaddress.ip_network("127.0.0.0/8"),
     ipaddress.ip_network("169.254.0.0/16"),
@@ -247,7 +252,11 @@ def _has_directive_public_endpoint(stripped: str) -> bool:
         if not tok or tok.startswith("${") or tok.startswith("%"):
             continue
         low = tok.lower()
-        if low in CANONICAL_RFC1918_BLOCKS or low in CANONICAL_TAILSCALE_BLOCKS:
+        if (
+            low in CANONICAL_RFC1918_BLOCKS
+            or low in CANONICAL_TAILSCALE_BLOCKS
+            or low in CANONICAL_APPLE_APNS_BLOCKS
+        ):
             continue
         try:
             net = ipaddress.ip_network(tok, strict=False)
@@ -407,6 +416,12 @@ def run_self_test() -> int:
         ),
         (
             "fixture.conf",
+            "[General]\ntun-excluded-routes = " + "17.0.0." + "1/32, 127.0.0.0/8\n",
+            "self-hosted-host-endpoint",
+            "17.0.0.1",
+        ),
+        (
+            "fixture.conf",
             "[Host]\nbox.example.lan = " + "198.18." + "0.9\n",
             "private-host-mapping",
             "198.18",
@@ -426,7 +441,7 @@ def run_self_test() -> int:
         [
             "[General]",
             "skip-proxy = 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 192.0.2.1/32, localhost",
-            "tun-excluded-routes = 127.0.0.0/8, 169.254.0.0/16, 198.18.0.0/15, 2001:db8::/32",
+            "tun-excluded-routes = 127.0.0.0/8, 169.254.0.0/16, 198.18.0.0/15, 2001:db8::/32, 17.0.0.0/8, 2620:149::/32",
             "[Rule]",
             "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
             "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
