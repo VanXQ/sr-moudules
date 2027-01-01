@@ -187,7 +187,8 @@ def evaluate(scene, names, switches):
     probe("NAS","controlplane.tailscale.com","DIRECT",mitm=False)
     ai_policy = "AI" if abroad else "AI-US"
     for host in ("api.openai.com","claude.ai","gemini.google.com",
-                 "muse.ai","api.meta.ai","genai-hatch-realtime.facebook.com"):
+                 "muse.ai","api.meta.ai","genai-hatch-realtime.facebook.com",
+                 "api.x.ai","grok.com","api.cursor.com","anysphere.co","challenges.cloudflare.com"):
         expected_pol = hits(scene,host,"TCP",443,None)[0][0]
         assert expected_pol == ai_policy, (scene,host,expected_pol,ai_policy)
         probe("AI",host,ai_policy,mitm=False)
