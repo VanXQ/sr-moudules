@@ -475,6 +475,22 @@ def main():
             ("grok.com", "TCP", 443, None, expected_ai),
             ("grok.x.com", "TCP", 443, None, expected_ai),
             ("x.com", "TCP", 443, None, expected_non_ai),
+            # X / Twitter video & media QUIC -> TCP fallback in 在家/出门 (DIRECT in 出境) + explicit PROXY
+            ("video.twimg.com", "UDP", 443, None, "DIRECT" if scene == "出境" else "REJECT-NO-DROP"),
+            ("pbs.twimg.com", "UDP", 443, None, "DIRECT" if scene == "出境" else "REJECT-NO-DROP"),
+            ("prod-fastly-us-west-2.video.pscp.tv", "UDP", 443, None, "DIRECT" if scene == "出境" else "REJECT-NO-DROP"),
+            ("x.com", "UDP", 443, None, "DIRECT" if scene == "出境" else "REJECT-NO-DROP"),
+            ("api.twitter.com", "UDP", 443, None, "DIRECT" if scene == "出境" else "REJECT-NO-DROP"),
+            ("video.twimg.com", "TCP", 443, None, expected_non_ai),
+            ("pbs.twimg.com", "TCP", 443, None, expected_non_ai),
+            ("prod-fastly-us-west-2.video.pscp.tv", "TCP", 443, None, expected_non_ai),
+            ("api.twitter.com", "TCP", 443, None, expected_non_ai),
+            ("syndication.twitter.com", "TCP", 443, None, expected_non_ai),
+            ("t.co", "TCP", 443, None, expected_non_ai),
+            ("periscope.tv", "TCP", 443, None, expected_non_ai),
+            ("twttr.com", "TCP", 443, None, expected_non_ai),
+            ("twvid.com", "TCP", 443, None, expected_non_ai),
+            ("cms-twdigitalassets.com", "TCP", 443, None, expected_non_ai),
             # Anysphere / Cursor / Grok Bot -> AI-US (在家/出门) / AI (出境)
             ("api2.cursor.sh", "TCP", 443, None, expected_ai),
             ("api.cursor.com", "TCP", 443, None, expected_ai),
@@ -596,6 +612,18 @@ def main():
                 failures += 1
             else:
                 passed += 1
+        if scene != "出境":
+            for x_host in (
+                "video.twimg.com",
+                "pbs.twimg.com",
+                "prod-fastly-us-west-2.video.pscp.tv",
+                "x.com",
+                "api.twitter.com",
+            ):
+                got, ln, rline = eval_rules(secs["Rule"], x_host, "TCP", 443, None)
+                if got != "PROXY" or not rline.startswith("DOMAIN-SUFFIX,"):
+                    print(f"FAIL {scene} ({x_host} TCP/443): expected explicit PROXY rule (non-FINAL), got={got} (line {ln}: {rline})")
+                    failures += 1
         print(f"PASS {scene}.conf | groups={len(groups)} | rules={len(secs['Rule']):>3} | cases={passed}/{len(cases)} | dups=0")
 
     if failures:
