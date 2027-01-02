@@ -24,9 +24,9 @@ DOMAIN,t-dsp.pinduoduo.com,REJECT
 DOMAIN,video-dsp.pddpic.com,REJECT
 DOMAIN-SUFFIX,adim.pinduoduo.com,REJECT
 DOMAIN-SUFFIX,dspsdk.pinduoduo.com,REJECT
-# 原位于 Van-Base 的拼多多裸 IP HTTPDNS 拦截，迁回按应用开关隔离
-AND,((URL-REGEX,"^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
-AND,((URL-REGEX,"^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?"),(USER-AGENT,"*com.xunmeng.pinduoduo*")),REJECT
+# 原位于 Van-Base 的拼多多裸 IP HTTPDNS 拦截，迁回按应用开关隔离（USER-AGENT 前置 O(1) 短路非拼多多流量）
+AND,((USER-AGENT,"*com.xunmeng.pinduoduo*"),(URL-REGEX,"^http:\/\/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\/d(\d)?")),REJECT
+AND,((USER-AGENT,"*com.xunmeng.pinduoduo*"),(URL-REGEX,"^http:\/\/\[[0-9a-fA-F:]+\]\/d(\d)?\?")),REJECT
 
 [URL Rewrite]
 ^https?:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash - reject-200

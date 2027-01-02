@@ -246,7 +246,8 @@ def evaluate(scene, names, switches):
                   **({"http-request":"weatherAlerts."+kind+"."} if match else {}))
     yt = "youtubei.googleapis.com/youtubei/v1/"
     probe("YT",yt+"player?alt=proto",normal,**{"http-response":"youtube.response"})
-    probe("YT",yt+"log_event?alt=proto",normal,**{"http-request":"youtube.request.log_event","http-response":"youtube.response"})
+    probe("YT",yt+"log_event?alt=proto",normal,**{"http-request":"youtube.request.log_event","http-response":"youtube.response.telemetry"})
+    probe("YT",yt+"config?alt=proto",normal,**{"http-response":"max-size=65536"})
     probe("YT","youtubei.googleapis.com","REJECT-NO-DROP","UDP")
     probe("YT","rr1.googlevideo.com","REJECT-NO-DROP","QUIC")
     probe("YT","rr1.googlevideo.com",normal)

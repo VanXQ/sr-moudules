@@ -83,6 +83,13 @@ for (const [name, [route, ad, expected, forbidden]] of Object.entries(fixtures))
       out => out === '{"cards":[{"card_group":[{"id":1}]}]}', undefined, 'https://api.weibo.cn/2/page?containerid=1');
   }
 
+  if (name === 'weibo_launch') {
+    test('sdkad truncated large brace payload O(N) fail-open', '{' + 'a'.repeat(100000),
+      null, undefined, 'https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php');
+    test('sdkad inverted braces fail-open', '} before {',
+      null, undefined, 'https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php');
+  }
+
   if (name === 'xiaohongshu') {
     // Verify ALL 6 unified jq -> JS endpoints preserve 64-bit ints and match original jq semantics!
     test('homefeed unified (all predicates + 64b int)',
@@ -93,8 +100,31 @@ for (const [name, [route, ad, expected, forbidden]] of Object.entries(fixtures))
       '{"data":[{"id":1,"model_type":"note"},{"recommend":{"track_id":"PGY_2"}}]}',
       out => out === '{"data":[{"id":1,"model_type":"note"}]}',
       undefined, 'https://rec.xiaohongshu.com/api/sns/v7/homefeed?cursor=1');
-    test('homefeed clean', '{"data":[{' + fields + ',"model_type":"note"}]}',
+    test('homefeed clean (fast-skip with benign falsy ad fields)',
+      '{"data":[{' + fields + ',"model_type":"note","is_ads":false,"has_related_goods":false,"card_icon":{},"related_ques":null,"note_attributes":["normal"]}]}',
       null, undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
+    test('homefeed related_ques truthy stripped (0.5 / object)',
+      '{"data":[{"id":1,"model_type":"note","related_ques":{"q":1}},{"id":2,"model_type":"note","related_ques":0.5}]}',
+      out => out === '{"data":[{"id":1,"model_type":"note"},{"id":2,"model_type":"note"}]}',
+      undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
+    test('homefeed non-empty card_icon stripped',
+      '{"data":[{"id":1,"model_type":"note"},{"id":2,"model_type":"note","card_icon":{"url":"x"}}]}',
+      out => out === '{"data":[{"id":1,"model_type":"note"}]}',
+      undefined, 'https://edith.xiaohongshu.com/api/sns/v6/homefeed');
+    test('followfeed_v4 clean fast-skip & dirty filter',
+      '{"data":{"items":[{"id":1,"recommend_reason":"friend"}]}}',
+      null, undefined, 'https://edith.xiaohongshu.com/api/sns/v4/followfeed');
+    test('followfeed_v4 removes recommend_user',
+      '{"data":{"items":[{"id":1},{"id":2,"recommend_reason":"recommend_user"}]}}',
+      out => out === '{"data":{"items":[{"id":1}]}}',
+      undefined, 'https://edith.xiaohongshu.com/api/sns/v4/followfeed');
+    test('follow_recommend empty rec_users fast-skip',
+      '{"data":{"rec_users":[]}}',
+      null, undefined, 'https://edith.xiaohongshu.com/api/sns/v5/recommend/user/follow_recommend?x=1');
+    test('search/notes missing model_type item not skipped',
+      '{"data":{"items":[{"model_type":"note","id":1},{"id":2}]}}',
+      out => out === '{"data":{"items":[{"model_type":"note","id":1}]}}',
+      undefined, 'https://so.xiaohongshu.com/api/sns/v10/search/notes?keyword=abc');
     test('videofeed v3 unified (strips live/ad/order_cooperate/cooperate/illegal_info/note_statement)',
       '{"data":[{' + fields + ',"illegal_info":"x","note_statement":"y"},{"model_type":"live"},{"ad":{}},{"order_cooperate":1},{"note_attributes":["cooperate"]}]}',
       out => out === '{"data":[{' + fields + '}]}',

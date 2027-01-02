@@ -23,6 +23,7 @@ Enforces structural, security, supply-chain, anti-heat, reachability, and consis
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import dataclass
 import hashlib
 import ipaddress
 from pathlib import Path
@@ -200,21 +201,56 @@ def mitm_covers_host(mitm: list[str], host: str) -> bool:
     return matched
 
 
-def rule_rejects_host(rules: list[tuple[int, str]], host: str) -> str | None:
-    host = host.lower()
+@dataclass(frozen=True)
+class RuleIndex:
+    domains: dict[str, tuple[int, str, bool]]
+    suffixes: dict[str, tuple[int, str, bool]]
+    keywords: tuple[tuple[int, str, str, bool], ...]
+
+
+def build_rule_index(rules: list[tuple[int, str]]) -> RuleIndex:
+    domains: dict[str, tuple[int, str, bool]] = {}
+    suffixes: dict[str, tuple[int, str, bool]] = {}
+    keywords: list[tuple[int, str, str, bool]] = []
     for ln, line in rules:
         parts = [x.strip() for x in line.split(",")]
         if parts[0] == "AND" or len(parts) < 3:
             continue
-        rtype, val, pol = parts[0], parts[1].lower(), parts[2].upper()
-        hit = (
-            (rtype == "DOMAIN" and host == val)
-            or (rtype == "DOMAIN-SUFFIX" and (host == val or host.endswith("." + val)))
-            or (rtype == "DOMAIN-KEYWORD" and val in host)
-        )
-        if hit:
-            return f"L{ln}:{line}" if pol.startswith("REJECT") else None
-    return None
+        rtype, val, is_reject = parts[0], parts[1].lower(), parts[2].upper().startswith("REJECT")
+        if rtype == "DOMAIN":
+            domains.setdefault(val, (ln, line, is_reject))
+        elif rtype == "DOMAIN-SUFFIX":
+            suffixes.setdefault(val, (ln, line, is_reject))
+        elif rtype == "DOMAIN-KEYWORD":
+            keywords.append((ln, val, line, is_reject))
+    return RuleIndex(domains, suffixes, tuple(keywords))
+
+
+def rule_rejects_host(rules: list[tuple[int, str]] | RuleIndex, host: str) -> str | None:
+    index = rules if isinstance(rules, RuleIndex) else build_rule_index(rules)
+    host = host.lower()
+    best: tuple[int, str, bool] | None = index.domains.get(host)
+
+    pos = 0
+    while True:
+        cand = index.suffixes.get(host[pos:])
+        if cand is not None and (best is None or cand[0] < best[0]):
+            best = cand
+        dot = host.find(".", pos)
+        if dot == -1:
+            break
+        pos = dot + 1
+
+    for ln, kw, line, is_reject in index.keywords:
+        if best is not None and ln >= best[0]:
+            break
+        if kw in host:
+            best = (ln, line, is_reject)
+            break
+
+    if best is None or not best[2]:
+        return None
+    return f"L{best[0]}:{best[1]}"
 
 
 def pattern_can_match_host(pat: str, host: str) -> bool:
@@ -329,6 +365,7 @@ def verify_all() -> dict[str, int]:
 
     base_headers, base_secs, _ = parse_module(ROOT / "Van-Base.sgmodule")
     base_rules = base_secs["Rule"]
+    base_rule_index = build_rule_index(base_rules)
     base_keywords = [
         l.split(",")[1].lower() for _, l in base_rules if l.startswith("DOMAIN-KEYWORD,") and l.endswith(",REJECT")
     ]
@@ -405,6 +442,7 @@ def verify_all() -> dict[str, int]:
         stats["rules"] += len(secs["Rule"])
 
         # URL Rewrite / Header Rewrite / Body Rewrite / Map Local hygiene & reachability
+        own_rule_index = build_rule_index(secs["Rule"])
         url_pats: set[str] = set()
         map_pats: set[str] = set()
         body_pats: list[tuple[int, str]] = []
@@ -450,7 +488,7 @@ def verify_all() -> dict[str, int]:
                     if len(h_cands) == 1:
                         lit = h_cands[0].replace(r"\.", ".").replace(r"\-", "-")
                         if re.fullmatch(r"[A-Za-z0-9.-]+", lit):
-                            why = rule_rejects_host(secs["Rule"], lit) or rule_rejects_host(base_rules, lit)
+                            why = rule_rejects_host(own_rule_index, lit) or rule_rejects_host(base_rule_index, lit)
                             assert not why, f"{rel}:{ln}: [{sec}] rule on {lit} is shadowed by [Rule] {why}"
                 if sec == "URL Rewrite":
                     url_pats.add(pat)
@@ -592,8 +630,20 @@ def verify_all() -> dict[str, int]:
         content = js_path.read_text(encoding="utf-8")
         assert not re.search(r"\beval\s*\(", content), f"{rel_script}: eval() is forbidden"
         assert not re.search(r"\bnew\s+Function\s*\(", content), f"{rel_script}: new Function() is forbidden"
-        proc = subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True)
-        assert proc.returncode == 0, f"{rel_script}: node --check failed:\n{proc.stderr}"
+    if js_files:
+        syntax_check = (
+            "const fs = require('fs'), vm = require('vm');\n"
+            "for (const f of process.argv.slice(1)) {\n"
+            "  try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); }\n"
+            "  catch (e) { console.error(f + ': ' + (e && e.stack || e)); process.exit(1); }\n"
+            "}\n"
+        )
+        proc = subprocess.run(
+            ["node", "-e", syntax_check, *(str(p) for p in js_files)],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, f"JS syntax check failed:\n{proc.stderr}"
 
     # 6. Byte-identical lossless JSON codec across src/lib/lossless.js and all 7 self-managed JSON scripts
     src_codec = SRC_LOSSLESS.read_text(encoding="utf-8").strip()
