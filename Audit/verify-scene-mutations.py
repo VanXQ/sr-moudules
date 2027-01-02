@@ -39,6 +39,8 @@ faults = {
     "17.0.0.0/8": (home, home_source.replace(", 17.0.0.0/8, 2620:149::/32", "")),
     "weatherkit.apple.com": (home, home_source.replace("always-real-ip = ", "always-real-ip = weatherkit.apple.com, ")),
     "RULE-SET": (home, home_source.replace("WeChat.list,DIRECT,no-resolve", "WeChat.list,DIRECT")),
+    "twimg.com": (home, home_source.replace("AND,((DOMAIN-SUFFIX,twimg.com),(PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP\n", "")),
+    "twitter.com": (home, home_source.replace("DOMAIN-SUFFIX,twitter.com,PROXY\n", "")),
 }
 passed = 0
 for label, (target, damaged) in faults.items():
