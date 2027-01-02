@@ -188,7 +188,7 @@ def evaluate(scene, names, switches):
     ai_policy = "AI" if abroad else "AI-US"
     for host in ("api.openai.com","claude.ai","gemini.google.com",
                  "muse.ai","api.meta.ai","genai-hatch-realtime.facebook.com",
-                 "api.x.ai","grok.com","api.cursor.com","anysphere.co","challenges.cloudflare.com"):
+                 "api.x.ai","grok.com","grok.x.com","api.cursor.com","anysphere.co","challenges.cloudflare.com"):
         expected_pol = hits(scene,host,"TCP",443,None)[0][0]
         assert expected_pol == ai_policy, (scene,host,expected_pol,ai_policy)
         probe("AI",host,ai_policy,mitm=False)
@@ -251,6 +251,11 @@ def evaluate(scene, names, switches):
     probe("YT","youtubei.googleapis.com","REJECT-NO-DROP","UDP")
     probe("YT","rr1.googlevideo.com","REJECT-NO-DROP","QUIC")
     probe("YT","rr1.googlevideo.com",normal)
+    for host in ("video.twimg.com","pbs.twimg.com","prod-fastly-us-west-2.video.pscp.tv","x.com","api.twitter.com"):
+        probe("X",host,normal,mitm=False)
+        probe("X",host,"DIRECT" if abroad else "REJECT-NO-DROP","QUIC",mitm=False)
+    for host in ("syndication.twitter.com","syndication-o.twitter.com"):
+        probe("X",host,normal,mitm=False)
     probe("playback","api5-normal-c-hl.amemv.com/aweme/v1/play/",mitm=False)
     probe("subscription","raw.githubusercontent.com/VanXQ/sr-moudules/codex/scene-configs/configs/test.conf",mitm=False)
     for target, script in (
