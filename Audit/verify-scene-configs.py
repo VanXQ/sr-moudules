@@ -386,6 +386,11 @@ def main():
                 if re.search(r"raw\.githubusercontent\.com/[^/]+/[^/]+/(?:master|main)/", val):
                     print(f"FAIL {scene}:{lineno}: floating branch URL (must pin commit SHA): {val}")
                     failures += 1
+            if rtype == "RULE-SET":
+                parts = [p.strip() for p in line.split(",")]
+                if "no-resolve" not in parts[3:]:
+                    print(f"FAIL {scene}:{lineno}: missing no-resolve on RULE-SET: {line}")
+                    failures += 1
             if rtype in ("IP-CIDR", "IP-CIDR6"):
                 parts = [p.strip() for p in line.split(",")]
                 try:

@@ -38,6 +38,7 @@ faults = {
     "*.push.apple.com": (home, home_source.replace(", *.push.apple.com", "", 1)),
     "17.0.0.0/8": (home, home_source.replace(", 17.0.0.0/8, 2620:149::/32", "")),
     "weatherkit.apple.com": (home, home_source.replace("always-real-ip = ", "always-real-ip = weatherkit.apple.com, ")),
+    "RULE-SET": (home, home_source.replace("WeChat.list,DIRECT,no-resolve", "WeChat.list,DIRECT")),
 }
 passed = 0
 for label, (target, damaged) in faults.items():
