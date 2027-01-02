@@ -139,8 +139,6 @@ DOMAIN-SUFFIX,tapjoy.cn,REJECT
 DOMAIN-SUFFIX,tapad.com,REJECT
 DOMAIN-SUFFIX,talkingdata.net,REJECT
 DOMAIN-SUFFIX,talkingdata.com,REJECT
-DOMAIN-SUFFIX,syndication.twitter.com,REJECT
-DOMAIN-SUFFIX,syndication-o.twitter.com,REJECT
 DOMAIN-SUFFIX,sync-dsp.ad-m.asia,REJECT
 DOMAIN-SUFFIX,swa.gtimg.com,REJECT
 DOMAIN-SUFFIX,sw.mobile.sogou.com,REJECT

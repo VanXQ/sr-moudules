@@ -116,6 +116,11 @@ CERT_REVOCATION_HOSTS = (
     "crl.microsoft.com",
 )
 
+NO_BLOCK_MEDIA_EMBED_HOSTS = (
+    "syndication.twitter.com",
+    "syndication-o.twitter.com",
+)
+
 MAX_BASE_KEYWORDS = 10
 MAX_ACTIVE_MITM = 215
 
@@ -422,6 +427,8 @@ def verify_all() -> dict[str, int]:
                 assert sb not in low, f"{rel}:{ln}: Safe Browsing host must not be blocked: {sb}"
             for crl in CERT_REVOCATION_HOSTS:
                 assert crl not in low, f"{rel}:{ln}: Certificate revocation host must not be blocked: {crl}"
+            for embed in NO_BLOCK_MEDIA_EMBED_HOSTS:
+                assert embed not in low, f"{rel}:{ln}: X/Twitter embed host must not be blocked: {embed}"
             if line.startswith(("IP-CIDR,", "IP-CIDR6,")):
                 assert "no-resolve" in low, f"{rel}:{ln}: IP-CIDR/IP-CIDR6 must include no-resolve"
                 cidr = line.split(",")[1].strip()
