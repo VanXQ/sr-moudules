@@ -136,9 +136,10 @@ function expireCachedAdItem(item) {
 }
 
 function handleSdkAd(raw) {
-	const m = raw.match(/\{[\s\S]*\}/);
-	if (!m) return null;
-	const data = lossless.parse(m[0]);
+	const first = raw.indexOf('{');
+	const last = raw.lastIndexOf('}');
+	if (first === -1 || last <= first) return null;
+	const data = lossless.parse(raw.slice(first, last + 1));
 	if (!isPlainObject(data)) return null;
 
 	let changed = false;

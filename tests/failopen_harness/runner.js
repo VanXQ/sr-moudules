@@ -21,7 +21,16 @@ const vm = require('vm');
 
 const SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'scripts');
 const VM_TIMEOUT_MS = 5000;
-const SETTLE_MS = 30; // let any microtask / stray async $done surface
+const SETTLE_MS = 30; // max wait when timers or async completion remain pending
+const scriptCache = new Map();
+
+function getCompiledScript(scriptName, code) {
+  const cached = scriptCache.get(scriptName);
+  if (cached && cached.code === code) return cached.script;
+  const script = new vm.Script(code, { filename: scriptName });
+  scriptCache.set(scriptName, { code, script });
+  return script;
+}
 
 function summariseDoneArg(arg) {
   if (arg === undefined) return '<no arg>';
@@ -54,13 +63,45 @@ function buildSandbox(c) {
   const rec = {
     doneCalls: [], storeWrites: [], notifications: [], httpCalls: [], consoleLines: [],
   };
+  const trackedTimers = new Set();
+  const trackedIntervals = new Set();
+  const trackedSetTimeout = (fn, delay, ...args) => {
+    const h = setTimeout((...a) => {
+      trackedTimers.delete(h);
+      if (typeof fn === 'function') fn(...a);
+    }, delay, ...args);
+    trackedTimers.add(h);
+    return h;
+  };
+  const trackedClearTimeout = (h) => {
+    trackedTimers.delete(h);
+    clearTimeout(h);
+  };
+  const trackedSetInterval = (fn, delay, ...args) => {
+    const h = setInterval(fn, delay, ...args);
+    trackedIntervals.add(h);
+    return h;
+  };
+  const trackedClearInterval = (h) => {
+    trackedIntervals.delete(h);
+    clearInterval(h);
+  };
+  const cleanupTimers = () => {
+    for (const h of trackedTimers) clearTimeout(h);
+    trackedTimers.clear();
+    for (const h of trackedIntervals) clearInterval(h);
+    trackedIntervals.clear();
+  };
   const sandbox = {
     console: {
       log: (...a) => { rec.consoleLines.push(a.map((x) => String(x)).join(' ').slice(0, 300)); },
       error: (...a) => { rec.consoleLines.push('[error] ' + a.map((x) => String(x)).join(' ').slice(0, 300)); },
       warn: (...a) => { rec.consoleLines.push('[warn] ' + a.map((x) => String(x)).join(' ').slice(0, 300)); },
     },
-    setTimeout, clearTimeout, setInterval, clearInterval,
+    setTimeout: trackedSetTimeout,
+    clearTimeout: trackedClearTimeout,
+    setInterval: trackedSetInterval,
+    clearInterval: trackedClearInterval,
     Uint8Array, JSON, Object, Array, Map, Set, Error, TypeError, RangeError,
     String, Number, Boolean, RegExp, Date, Math, Promise, Proxy, Symbol,
     TextEncoder, TextDecoder, DataView, ArrayBuffer, BigInt,
@@ -99,22 +140,32 @@ function buildSandbox(c) {
   };
   if ('argument' in c) sandbox.$argument = c.argument;
   if (c.globals) Object.assign(sandbox, c.globals);
-  return { sandbox, rec, store };
+  return { sandbox, rec, store, hasPendingTimers: () => trackedTimers.size > 0, cleanupTimers };
 }
 
 async function runCase(scriptName, code, c) {
-  const { sandbox, rec } = buildSandbox(c);
+  const { sandbox, rec, hasPendingTimers, cleanupTimers } = buildSandbox(c);
   const ctx = vm.createContext(sandbox);
   const t0 = Date.now();
   let uncaught = null;
   try {
-    vm.runInContext(code, ctx, { filename: scriptName, timeout: VM_TIMEOUT_MS });
+    const script = getCompiledScript(scriptName, code);
+    script.runInContext(ctx, { timeout: VM_TIMEOUT_MS });
   } catch (e) {
     uncaught = { message: String(e && e.message || e), stackTop: String((e && e.stack) || '').split('\n').slice(0, 3).join(' | ') };
   }
-  // Settle: catch a $done that arrives a tick late (none of the 9 scripts
-  // is async in its hot path, but a stray promise could still fire).
-  await new Promise((r) => setTimeout(r, c.settleMs || SETTLE_MS));
+  // Drain microtasks and immediate callbacks (handles sync scripts and Promise-based
+  // async scripts without idle sleep). Only sleep in 1 ms steps up to settleMs if
+  // timers are pending or an async case has not yet emitted $done.
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  const maxSettleMs = c.settleMs || SETTLE_MS;
+  const deadline = Date.now() + maxSettleMs;
+  while (Date.now() < deadline && (hasPendingTimers() || (c.settleMs && rec.doneCalls.length === 0))) {
+    await new Promise((r) => setTimeout(r, 1));
+    await new Promise((r) => setImmediate(r));
+  }
+  cleanupTimers();
   const elapsedMs = Date.now() - t0;
   return { id: c.id, script: scriptName, elapsedMs, uncaught, ...rec };
 }

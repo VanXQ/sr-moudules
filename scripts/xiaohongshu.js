@@ -96,6 +96,37 @@ const lossless = (() => {
 (() => {
   const AD_ATTR_RE = /(?:goods|cooperate|pgy)/i;
   const COMMENT_AD_KEY_RE = /^(?:pgy|ads|cooperate)_comment_component$/;
+  const HOMEFEED_KEY_HINT_RE = /"(?:live|ads_info"|is_ads"\s*:\s*true\b|card_icon"\s*:\s*(?!null\b|false\b|""|0(?![.0-9eE])|\{\s*\}|\[\s*\])|has_related_goods"\s*:\s*true\b|related_ques"\s*:\s*(?!null\b|false\b|""|0(?![.0-9eE])))/;
+  const HOMEFEED_ATTR_HINT_RE = /pgy|cooperate|goods/i;
+  const HOMEFEED_WORD_RE = /pgy|cooperate/i;
+  const HOMEFEED_ATTR_GOODS_RE = /"note_attributes"\s*:\s*\[[^\]]*goods/i;
+  const NON_EMPTY_REC_USERS_RE = /"rec_users"\s*:\s*\[\s*[^\s\]]/;
+  const EMPTY_ITEMS_RE = /^"items"\s*:\s*(?:\[\s*\]|null\b)/;
+
+  // 纯过滤路由（无缓存写入/无解锁改写）的无信号快通预检，跳过干净大包的 lossless.parse
+  function canSkipParse(route, raw) {
+    if (route === "homefeed") {
+      if (raw.indexOf('"data"') === -1) return true;
+      if (HOMEFEED_KEY_HINT_RE.test(raw)) return false;
+      if (HOMEFEED_ATTR_HINT_RE.test(raw)) {
+        if (HOMEFEED_WORD_RE.test(raw)) return false;
+        if (raw.indexOf('"note_attributes"') !== -1 && HOMEFEED_ATTR_GOODS_RE.test(raw)) return false;
+      }
+      return true;
+    }
+    if (route === "followfeed_v4") {
+      return raw.indexOf("recommend_user") === -1;
+    }
+    if (route === "follow_recommend") {
+      return raw.indexOf('"rec_users"') === -1 || !NON_EMPTY_REC_USERS_RE.test(raw);
+    }
+    if (route === "search_notes") {
+      const first = raw.indexOf('"items"');
+      if (first === -1) return true;
+      return first === raw.lastIndexOf('"items"') && EMPTY_ITEMS_RE.test(raw.slice(first));
+    }
+    return false;
+  }
   const SIDEBAR_KEEP = new Set([
     "sidebar_config_cart",
     "sidebar_config_creator_center_profile",
@@ -261,6 +292,8 @@ const lossless = (() => {
     else if (path.startsWith("/api/sns/v5/note/comment/list")) route = "comment_list";
     else if (path.startsWith("/api/sns/v10/note/video/save")) route = "video_save";
     else return $done({});
+
+    if (canSkipParse(route, $response.body)) return $done({});
 
     let obj = lossless.parse($response.body);
     if (!isPlainObj(obj) || obj.success === false) return $done({});
